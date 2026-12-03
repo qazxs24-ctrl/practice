@@ -794,6 +794,61 @@ function save() {
   S.updated = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
   clearTimeout(dbT); dbT = setTimeout(pushDb, 1500);
+  if (!ntBusy) { clearTimeout(ntT); ntT = setTimeout(syncNotify, 3000); }
+}
+/* ---------- 手機通知（ntfy 預約） ---------- */
+const NTFY = 'https://ntfy.sh/';
+let ntT = 0, ntBusy = false;
+function ntfyTopic() {
+  if (!S.ntfy || !S.ntfy.topic) { const a = new Uint8Array(12); crypto.getRandomValues(a); S.ntfy = { topic: 'ninja-' + Array.from(a, b => (b % 36).toString(36)).join('') }; }
+  return S.ntfy.topic;
+}
+function ntfyHTML() {
+  const L = S.ntfy && S.ntfy.last, tm = L ? new Date(L.at) : null;
+  return '<h3 style="color:var(--gold);font-weight:normal;margin:8px 0">手機通知</h3><div class="dim" style="margin-bottom:6px">1. 在 App Store 下載「ntfy」<br>2. 在 ntfy 按「＋」訂閱下面這個頻道名稱（伺服器用預設 ntfy.sh）<br>3. 按「發送測試通知」確認手機收得到<br>每次打開 app 會排好接下來 3 天的提醒；超過 3 天沒打開，提醒會暫停。頻道名稱等於鑰匙，請不要給別人。</div>' +
+    '<input type="text" id="ntTopic" readonly value="' + esc(ntfyTopic()) + '"><div class="row" style="flex-wrap:wrap"><button class="btn alt sm" data-a="ntCopy">複製頻道名稱</button><button class="btn alt sm" data-a="ntTest">發送測試通知</button><button class="btn alt sm" data-a="ntSync">重新排定提醒</button></div>' +
+    (L ? '<div class="dim">' + (L.err ? '<span style="color:#ff9b97">上次排定失敗，請確認網路</span>' : '已排定 ' + L.n + ' 則提醒') + '（' + (tm.getMonth() + 1) + '/' + tm.getDate() + ' ' + pad(tm.getHours()) + ':' + pad(tm.getMinutes()) + '）</div>' : '');
+}
+function startedOn(id, at) {
+  const k = dayKey(at);
+  if (S.active && S.active.skillId === id && dayKey(S.active.start) === k) return true;
+  if (S.pending && S.pending.skillId === id && dayKey(S.pending.start) === k) return true;
+  return S.sessions.some(x => x.skillId === id && !x.sim && dayKey(x.start) === k);
+}
+function ntfyWant(now) {
+  const want = {}, max = now + 3 * 864e5 - 120e3;
+  const add = (seq, t, m) => { if (t > now + 30e3 && t < max) want[seq] = { t, m }; };
+  for (const s of S.skills) {
+    if (!s.days || !s.remind || !s.remind.on) continue;
+    const mins = hm2m(s.remind.t), hm = s.remind.t, label = skillLabel(s), rank = skLv(s).rankName;
+    for (let i = 0; i < 4; i++) {
+      const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); d.setMinutes(mins);
+      if (!s.days.includes(d.getDay())) continue;
+      const at = d.getTime(); if (startedOn(s.id, at)) continue;
+      const base = s.id + '-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + pad(d.getHours()) + pad(d.getMinutes());
+      if (s.remind.pre !== false) add(base + 'p', at - 30 * 60e3, '接到一項' + rank + '級任務，請於' + hm + '開始修練「' + label + '」。');
+      add(base + 'a', at, '請開始修練「' + label + '」。');
+    }
+  }
+  return want;
+}
+async function syncNotify() {
+  if (ntBusy) return; ntBusy = true;
+  try {
+    const topic = encodeURIComponent(ntfyTopic()), now = Date.now(), want = ntfyWant(now), q = S.ntfyQ || {};
+    let err = false;
+    for (const seq of Object.keys(q)) {
+      if (q[seq].t <= now) { delete q[seq]; continue; }
+      if (!want[seq]) { try { const r = await fetch(NTFY + topic + '/' + seq + '/delete'); if (r.ok || r.status === 404) delete q[seq]; else err = true; } catch (e) { err = true; } }
+    }
+    for (const seq of Object.keys(want)) {
+      const w = want[seq], o = q[seq];
+      if (o && o.t === w.t && o.m === w.m) continue;
+      try { const r = await fetch(NTFY + topic + '/' + seq + '?at=' + Math.floor(w.t / 1000) + '&title=' + encodeURIComponent('練習'), { method: 'POST', body: w.m }); if (r.ok) q[seq] = w; else err = true; } catch (e) { err = true; }
+    }
+    S.ntfyQ = q; S.ntfy.last = { at: now, n: Object.keys(q).length, err };
+    save();
+  } finally { ntBusy = false; }
 }
 async function pushDb() { if (!dbDoc) return; try { await dbDoc.set({ json: JSON.stringify(S), updated: S.updated }); } catch (e) { } }
 function readSnap(snap) { if (!snap || snap.exists === false) return null; return typeof snap.data === 'function' ? snap.data() : (snap.data !== undefined ? snap.data : snap); }
@@ -1081,16 +1136,16 @@ function first7Card() {
 
 /* ---------- 技能 modal ---------- */
 let newCat = '忍術';
-let fm = null, newDiff = 'hard';
+let fm = null, newDiff = 'hard', newName = '';
 const WD = ['一', '二', '三', '四', '五', '六', '日'], WDN = [1, 2, 3, 4, 5, 6, 0];
 function fmFrom(s) {
-  return { days: s && s.days !== undefined ? (s.days ? s.days.slice() : []) : [0, 1, 2, 3, 4, 5, 6], free: !!(s && s.days === null), ron: s && s.remind ? !!s.remind.on : !s, rt: s && s.remind && s.remind.t ? s.remind.t : '20:00', goal: (s && s.goal) || goalMin() };
+  return { days: s && s.days !== undefined ? (s.days ? s.days.slice() : []) : [0, 1, 2, 3, 4, 5, 6], free: !!(s && s.days === null), ron: s && s.remind ? !!s.remind.on : !s, pre: s && s.remind ? s.remind.pre !== false : true, rt: s && s.remind && s.remind.t ? s.remind.t : '20:00', goal: (s && s.goal) || goalMin() };
 }
 function schedHTML() {
   const all = fm.days.length === 7 && !fm.free, gm = fm.goal;
   let h = '<div class="fset"><h4>固定修練日</h4><div class="chips"><button class="chip ' + (all ? 'on' : '') + '" data-a="fmAll">全選</button><button class="chip ' + (fm.free ? 'on' : '') + '" data-a="fmFree">不固定</button></div><div class="chips">' +
     WD.map((n, i) => '<button class="chip ' + (!fm.free && fm.days.includes(WDN[i]) ? 'on' : '') + (fm.free ? ' lock' : '') + '" data-a="fmDay" data-v="' + WDN[i] + '">' + n + '</button>').join('') + '</div></div>';
-  h += '<div class="fset ' + (fm.free ? 'off' : '') + '"><h4>修練提醒</h4><div class="row"><button class="btn alt sm" data-a="fmRem">' + (fm.ron ? '開啟' : '關閉') + '</button><span class="sp"></span><input type="time" id="fmT" value="' + fm.rt + '"' + (fm.ron ? '' : ' disabled') + ' style="' + (fm.ron ? '' : 'opacity:.4') + '"></div>' + (fm.free ? '<div class="dim" style="margin-top:4px">修練日不固定時無法設定提醒</div>' : '') + '<div class="dim" style="margin-top:4px">推播功能開發中，目前只會先存下設定</div></div>';
+  h += '<div class="fset ' + (fm.free ? 'off' : '') + '"><h4>修練提醒</h4><div class="row"><button class="btn alt sm" data-a="fmRem">' + (fm.ron ? '開啟' : '關閉') + '</button><span class="sp"></span><input type="time" id="fmT" value="' + fm.rt + '"' + (fm.ron ? '' : ' disabled') + ' style="' + (fm.ron ? '' : 'opacity:.4') + '"></div>' + (fm.free ? '<div class="dim" style="margin-top:4px">修練日不固定時無法設定提醒</div>' : '') + '<div class="row" style="margin-top:6px"><span style="font-size:14px">提前 30 分鐘通知</span><span class="sp"></span><button class="btn alt sm" data-a="fmPre"' + (fm.ron ? '' : ' disabled') + '>' + (fm.pre ? '開啟' : '關閉') + '</button></div><div class="dim" style="margin-top:4px">通知會透過 ntfy 發到手機，請先在「設定」完成手機通知設定</div></div>';
   h += '<div class="fset"><h4>預設修練時長</h4><div class="row"><button class="btn alt sm" data-a="fmGH" data-v="-1">−</button><b style="min-width:58px;text-align:center">' + Math.floor(gm / 60) + ' 小時</b><button class="btn alt sm" data-a="fmGH" data-v="1">＋</button><span class="sp"></span><button class="btn alt sm" data-a="fmGM" data-v="-15">−</button><b style="min-width:52px;text-align:center">' + (gm % 60) + ' 分</b><button class="btn alt sm" data-a="fmGM" data-v="15">＋</button></div><div class="dim" style="margin-top:4px">選擇這個技能修練時自動帶入，修練頁仍可調整</div></div>';
   return h;
 }
@@ -1098,14 +1153,30 @@ function redrawSched() { const t = document.getElementById('fmT'); if (t) fm.rt 
 function diffHTML() {
   return '<div class="diffs">' + Object.keys(DIFF).map(k => '<button class="cat ' + (k === newDiff ? 'on' : '') + '" data-a="pickDiff" data-v="' + k + '"><b>' + DIFF[k].name + '</b>' + (k === 'easy' ? '上限 A 級' : k === 'mid' ? '上限 S 級' : '可達 SS 級') + '</button>').join('') + '</div><div class="dim">依自己的標準選擇。<b style="color:#ff9b97;font-weight:normal">建立後無法修改。</b>簡單、中等達到上限後需要突破卷軸才能繼續升級，強度也較低。</div>';
 }
-function readSched() {
+function readSched(selfId) {
   const t = document.getElementById('fmT'); if (t && t.value) fm.rt = t.value;
   if (!fm.free && !fm.days.length) { toast('請選擇修練日，或選「不固定」'); return null; }
-  return { days: fm.free ? null : WDN.filter(d => fm.days.includes(d)), remind: { on: !fm.free && fm.ron, t: fm.rt }, goal: fm.goal };
+  const r = { days: fm.free ? null : WDN.filter(d => fm.days.includes(d)), remind: { on: !fm.free && fm.ron, t: fm.rt, pre: fm.pre }, goal: fm.goal };
+  if (r.remind.on) { const c = slotConflict(selfId, r.days, r.remind.t, r.goal); if (c) { modal('<h2>時段衝突</h2><div style="margin:8px 0 14px">這個時段已安排「' + esc(skillLabel(c)) + '」的修練</div><button class="btn" data-a="closeConflict">返回修改</button>'); return null; } }
+  return r;
 }
-function addSkillModal() {
-  newCat = '忍術'; newDiff = 'hard'; fm = fmFrom(null);
-  modal('<h2>新增技能</h2><div class="dim">名稱格式：類別．○○之術</div><input type="text" id="sn" maxlength="6" placeholder="例如：滑板、畫畫、日文" style="margin:10px 0"><div class="cats">' +
+const hm2m = t => { const [h, m] = String(t).split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+// 時段重疊檢查（以一週的分鐘計算，含跨日、跨週）
+function slotConflict(selfId, days, t, goal) {
+  const W = 10080;
+  for (const o of S.skills) {
+    if (o.id === selfId || !o.days || !o.remind || !o.remind.on) continue;
+    const og = o.goal || goalMin();
+    for (const da of days) for (const db of o.days) {
+      const a = da * 1440 + hm2m(t), b = db * 1440 + hm2m(o.remind.t);
+      for (const sh of [-W, 0, W]) if (a < b + sh + og && b + sh < a + goal) return o;
+    }
+  }
+  return null;
+}
+function addSkillModal(keep) {
+  if (!keep) { newCat = '忍術'; newDiff = 'hard'; fm = fmFrom(null); newName = ''; } fmCtx = { add: 1 };
+  modal('<h2>新增技能</h2><div class="dim">名稱格式：類別．○○之術</div><input type="text" id="sn" maxlength="6" placeholder="例如：滑板、畫畫、日文" style="margin:10px 0" value="' + esc(newName) + '"><div class="cats">' +
     Object.keys(CATS).map(c => '<button class="cat ' + (c === newCat ? 'on' : '') + '" data-a="pickCat" data-v="' + c + '"><b style="color:' + CATS[c].color + '">' + c + '</b>' + CATS[c].desc + '</button>').join('') +
     '</div><div class="dim">類別決定施展時的特效風格。新技能從 D 級 Lv.1 開始。</div><h3 style="color:var(--gold);font-weight:normal;margin:12px 0 0">難度</h3><div id="diffbox">' + diffHTML() + '</div><div id="sched">' + schedHTML() + '</div><button class="btn" data-a="createSkill">創立</button><button class="btn alt" data-a="closeModal">取消</button>');
 }
@@ -1130,7 +1201,7 @@ function drawFxChips() {
 }
 function settingsModal() {
   modal('<h2>設定</h2><div class="row" style="margin-bottom:10px"><span>音效</span><span class="sp"></span><button class="btn alt sm" data-a="toggleSound">' + (S.settings.sound ? '開啟' : '關閉') + '</button></div>' +
-    '<h3 style="color:var(--gold);font-weight:normal;margin:8px 0">備份</h3><div class="dim" style="margin-bottom:6px">複製下方文字存好，換裝置時貼到「還原」。（照片不含在備份內）</div><textarea id="bk" readonly style="min-height:60px">' + esc(JSON.stringify({ v: 1, skills: S.skills, sessions: S.sessions, gems: S.gems, claimed: S.claimed, settings: S.settings, owned: S.owned, equip: S.equip, login: S.login, first7: S.first7, bonusGems: S.bonusGems, items: S.items })) + '</textarea><button class="btn alt sm" data-a="copyBackup">複製備份</button>' +
+    ntfyHTML() + '<h3 style="color:var(--gold);font-weight:normal;margin:8px 0">備份</h3><div class="dim" style="margin-bottom:6px">複製下方文字存好，換裝置時貼到「還原」。（照片不含在備份內）</div><textarea id="bk" readonly style="min-height:60px">' + esc(JSON.stringify({ v: 1, skills: S.skills, sessions: S.sessions, gems: S.gems, claimed: S.claimed, settings: S.settings, owned: S.owned, equip: S.equip, login: S.login, first7: S.first7, bonusGems: S.bonusGems, items: S.items, ntfy: { topic: S.ntfy && S.ntfy.topic } })) + '</textarea><button class="btn alt sm" data-a="copyBackup">複製備份</button>' +
     '<h3 style="color:var(--gold);font-weight:normal;margin:10px 0 6px">還原</h3><textarea id="rs" placeholder="貼上備份文字" style="min-height:60px"></textarea><button class="btn alt sm" data-a="restore">還原資料</button>' +
     testSection() + '<h3 style="color:var(--gold);font-weight:normal;margin:10px 0 6px">重置</h3><button class="btn alt sm" data-a="reset" style="color:#ff9b97">清除所有資料</button><button class="btn" data-a="closeModal">關閉</button>');
 }
@@ -1165,8 +1236,9 @@ function schedText(s) {
   const rm = d !== null && s.remind && s.remind.on ? '　提醒 ' + s.remind.t : '　不提醒';
   return days + rm + '　預設 ' + goalText(s.goal || goalMin());
 }
-function schedModal(id) {
-  const s = skillById(id); if (!s) return; fm = fmFrom(s);
+let fmCtx = null;
+function schedModal(id, keep) {
+  const s = skillById(id); if (!s) return; if (!keep) fm = fmFrom(s); fmCtx = { edit: id };
   modal('<h2>修練設定</h2><div style="margin-bottom:4px">' + titleHTML(s, false) + '</div><div class="dim">難度：' + skDiff(s).name + '（建立後無法修改）</div><div id="sched">' + schedHTML() + '</div><button class="btn" data-a="saveSched" data-v="' + id + '">儲存</button><button class="btn alt" data-a="openSkill" data-v="' + id + '">取消</button>');
 }
 /* ---------- 技能突破（卷軸） ---------- */
@@ -1202,7 +1274,7 @@ async function breakthroughs(r) {
   if (r.levelUp) {
     const a = r.after, b = r.before;
     if (r.rankUp) await showBT({ grand: 1, color: a.color, big: a.rankName, h: '晉級！', body: '<div class="nm">' + titleHTML(sk, false) + '</div><div class="lv" style="color:' + a.color + '">' + b.rankName + '級 → ' + a.rankName + '級</div><div class="dim">解鎖特效「' + FXNAMES[sk.cat][a.rank] + '」</div>' });
-    else await showBT({ color: a.color, h: '突破！', body: '<div class="nm">' + titleHTML(sk, false) + '</div><div class="lv">Lv.' + b.lv + ' → Lv.' + a.lv + '</div>' });
+    else await showBT({ color: a.color, h: '升級！', body: '<div class="nm">' + titleHTML(sk, false) + '</div><div class="lv">Lv.' + b.lv + ' → Lv.' + a.lv + '</div>' });
   }
   if (r.ninjaUp) await showBT({ grand: 1, color: '#ffd43b', big: NINJA_RANKS[r.ninjaRank], h: '晉升！', body: '<div class="nm">你成為了 ' + NINJA_RANKS[r.ninjaRank] + '</div>' });
   if (r.gems) Sfx.gem();
@@ -1236,10 +1308,11 @@ const A = {
   addSkill() { addSkillModal(); },
   pickCat(v) { newCat = v; document.querySelectorAll('.cat').forEach(e => e.classList.toggle('on', e.dataset.v === v)); },
   createSkill() {
-    let n = (document.getElementById('sn').value || '').trim().replace(/\s+/g, '').replace(/之術$/, '');
+    newName = document.getElementById('sn').value || '';
+    let n = (newName || '').trim().replace(/\s+/g, '').replace(/之術$/, '');
     if (!n) { toast('請輸入技能名稱'); return; }
     if (S.skills.some(s => s.name === n && s.cat === newCat)) { toast('已有同名技能'); return; }
-    const sc = readSched(); if (!sc) return;
+    const sc = readSched(null); if (!sc) return;
     S.skills.push(Object.assign({ id: 'k' + Date.now().toString(36), name: n, cat: newCat, sec: 0, xp: 0, diff: newDiff, brk: 0, created: Date.now() }, sc));
     save(); closeModal(); if (tab === 'home' || tab === 'train') { selId = S.skills[S.skills.length - 1].id; } render(); toast('新增了 ' + newCat + '．' + n + '之術');
   },
@@ -1255,10 +1328,15 @@ const A = {
   fmFree() { fm.free = !fm.free; if (!fm.free && !fm.days.length) fm.days = [0, 1, 2, 3, 4, 5, 6]; redrawSched(); },
   fmDay(v) { if (fm.free) return; const d = +v; fm.days = fm.days.includes(d) ? fm.days.filter(x => x !== d) : fm.days.concat(d); redrawSched(); },
   fmRem() { fm.ron = !fm.ron; redrawSched(); },
+  fmPre() { fm.pre = !fm.pre; redrawSched(); },
+  closeConflict() { if (fmCtx && fmCtx.edit) schedModal(fmCtx.edit, true); else addSkillModal(true); },
+  ntCopy() { const t = document.getElementById('ntTopic'); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { } if (!ok && navigator.clipboard) { navigator.clipboard.writeText(t.value).then(() => toast('已複製'), () => toast('請手動選取複製')); return; } toast(ok ? '已複製' : '請手動選取複製'); },
+  async ntTest() { try { const r = await fetch(NTFY + encodeURIComponent(S.ntfy.topic) + '?title=' + encodeURIComponent('練習'), { method: 'POST', body: '這是一則測試通知，看到代表手機通知設定成功。' }); toast(r.ok ? '已送出，請看手機' : '送出失敗（' + r.status + '）'); } catch (e) { toast('送出失敗，請確認網路'); } },
+  async ntSync() { await syncNotify(); settingsModal(); },
   fmGH(v) { fm.goal = stepH(fm.goal, +v); redrawSched(); },
   fmGM(v) { fm.goal = stepM(fm.goal, +v); redrawSched(); },
   editSched(v) { schedModal(v); },
-  saveSched(v) { const s = skillById(v), sc = readSched(); if (!s || !sc) return; Object.assign(s, sc); if (tGoalFor === v) tGoalFor = null; save(); render(); skillModal(v); toast('已儲存修練設定'); },
+  saveSched(v) { const s = skillById(v), sc = readSched(v); if (!s || !sc) return; Object.assign(s, sc); if (tGoalFor === v) tGoalFor = null; save(); render(); skillModal(v); toast('已儲存修練設定'); },
   lbOpen(v) { lbModal(v); },
   lbYes(v) { lbDo(v); },
   lbBuy(v) { const s = skillById(v), o = lbInfo(s); if ((S.gems || 0) < o.sc.price) { toast('勾玉不足'); return; } S.gems -= o.sc.price; S.items = S.items || {}; S.items[o.d.scroll] = (S.items[o.d.scroll] || 0) + 1; save(); lbDo(v); },
@@ -1331,7 +1409,7 @@ document.addEventListener('change', async e => {
   if (e.target.id !== 'ph' || !e.target.files[0]) return;
   try { pendingPhoto = await resizePhoto(e.target.files[0]); document.getElementById('phbox').innerHTML = '<img class="photoprev" src="' + pendingPhoto + '">'; } catch (er) { toast('照片讀取失敗'); }
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); if (checkLogin()) { render(); loginPopup(); } } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); setTimeout(syncNotify, 1500); if (checkLogin()) { render(); loginPopup(); } } });
 setInterval(() => { if (checkLogin()) { render(); loginPopup(); } }, 60000);
 
 load(); Sfx.on = S.settings.sound !== false;
@@ -1340,5 +1418,6 @@ render();
 if (firstLogin) loginPopup();
 document.querySelectorAll('img[data-pid]').forEach(i => { if (!i.getAttribute('src')) fetchPhoto(i.dataset.pid, i); });
 initDb();
+setTimeout(syncNotify, 2000); setInterval(syncNotify, 3600e3);
 
 </script><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});}</script></body></html>
