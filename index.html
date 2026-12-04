@@ -58,6 +58,18 @@ textarea{min-height:90px;resize:vertical}
 .fset.off{opacity:.4;pointer-events:none}
 .fset h4{margin:0 0 6px;font-weight:normal;color:var(--gold);font-size:14px}
 input[type=time]{background:#0a0d26;color:var(--ink);border:0;box-shadow:inset 0 0 0 2px var(--ln);padding:8px;font:inherit;border-radius:0}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.calw{text-align:center;font-size:12px;color:var(--dim);padding:2px 0}
+.calc{position:relative;min-height:52px;background:#0a0d26;box-shadow:inset 0 0 0 1px var(--ln);padding:2px 2px 3px;display:flex;flex-direction:column;align-items:stretch;text-align:left}
+.calc.out{opacity:.35}
+.calc.today{box-shadow:inset 0 0 0 2px var(--gold)}
+.calc.sel{background:var(--p2);box-shadow:inset 0 0 0 2px #fff}
+.calc .cdn{font-size:12px;line-height:1.2}
+.calc .cmk{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0;margin-top:auto;justify-content:center}
+.calc .cmk img{width:12px;height:17px;image-rendering:pixelated}
+.calc .cmk i{font-style:normal;font-size:10px;color:var(--dim);line-height:14px}
+img.lg{width:12px;height:17px;image-rendering:pixelated;vertical-align:-2px;margin:0 2px 0 6px}
+input[type=date]{background:#0a0d26;color:var(--ink);border:0;box-shadow:inset 0 0 0 2px var(--ln);padding:8px;font:inherit;border-radius:0}
 .diffs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
 .timer{font-size:56px;text-align:center;letter-spacing:3px;margin:6px 0;text-shadow:0 4px 0 #000a}
 .heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px}
@@ -212,7 +224,7 @@ function ninjaRankIndex(skills) {
 }
 function skillTitle(s, withRank) {
   const li = skLv(s);
-  return (withRank ? li.rankName + '　' : '') + s.cat + '．' + s.name + '之術（Lv.' + li.lv + '）';
+  return (withRank ? li.rankName + '　' : '') + s.cat + '．「' + s.name + '」之術（Lv.' + li.lv + '）';
 }
 
 // 日期 (凌晨5點換日)
@@ -779,7 +791,7 @@ const FAMS = ['苦無'];
 const FXNAMES = { '苦無': ['苦無', '速射', '連發', '散射', '空落', '天降'], '忍術': ['火花', '火球', '炎輪', '炎陣', '龍炎', '業火'], '幻術': ['幻霧', '幻旋', '分身', '幻陣', '萬象', '天幻'], '體術': ['疾風', '殘影', '衝擊', '疾影', '氣焰', '雷神'] };
 const fxCat = s => (s && s.fam && FXNAMES[s.fam]) ? s.fam : (s ? s.cat : '忍術');
 const $app = document.getElementById('app'), $md = document.getElementById('md');
-function defaultState() { return { v: 1, skills: [], sessions: [], gems: 0, claimed: {}, active: null, pending: null, settings: { sound: true }, updated: 0, owned: { dog: 1, cat: 1 }, equip: { eyes: null, scarf: null, pet: null }, login: { last: '', days: 0 }, first7: {}, bonusGems: 0, items: {} }; }
+function defaultState() { return { v: 1, skills: [], sessions: [], gems: 0, claimed: {}, active: null, pending: null, settings: { sound: true }, updated: 0, owned: { dog: 1, cat: 1 }, equip: { eyes: null, scarf: null, pet: null }, login: { last: '', days: 0 }, first7: {}, bonusGems: 0, items: {}, events: [], petNames: {}, petNamed: {} }; }
 let S = defaultState();
 const LOOKS = [{ name: '入門忍者', need: '初始外型' }, { name: '下忍', need: '任一術達 C 級' }, { name: '中忍', need: '任一術達 B 級' }, { name: '上忍', need: '任一術達 A 級' }];
 const nowTs = () => Date.now() + (S.timeShift || 0);
@@ -826,8 +838,19 @@ function ntfyWant(now) {
       if (!s.days.includes(d.getDay())) continue;
       const at = d.getTime(); if (startedOn(s.id, at)) continue;
       const base = s.id + '-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + pad(d.getHours()) + pad(d.getMinutes());
-      if (s.remind.pre !== false) add(base + 'p', at - 30 * 60e3, '接到一項' + rank + '級任務，請於' + hm + '開始修練「' + label + '」。');
-      add(base + 'a', at, '請開始修練「' + label + '」。');
+      if (s.remind.pre !== false) add(base + 'p', at - 30 * 60e3, '接到一項' + rank + '級任務，請於' + hm + '開始修練『' + label + '』。');
+      add(base + 'a', at, '請開始修練『' + label + '』。');
+    }
+  }
+  for (const e of (S.events || [])) {
+    if (!e.remind || !e.remind.on) continue;
+    const hm = e.allDay ? e.remind.t : e.start, mins = hm2m(hm);
+    for (let i = 0; i < 4; i++) {
+      const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i);
+      if (!evOn(e, ymd(d))) continue; d.setMinutes(mins); const at = d.getTime();
+      const base = e.id + '-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + pad(d.getHours()) + pad(d.getMinutes());
+      if (e.remind.pre !== false) add(base + 'p', at - 30 * 60e3, myPetName() + '一臉驚恐，發現你今天' + hm + '有「' + e.title + '」行程！');
+      add(base + 'a', at, '做好「' + e.title + '」的準備了嗎？');
     }
   }
   return want;
@@ -896,6 +919,7 @@ function icon(name) {
     log: ['.rrrrrr.', 'rwwwwwwr', 'rwbbbbwr', 'rwwwwwwr', 'rwbbbbwr', 'rwwwwwwr', 'rwbbbwwr', '.rrrrrr.'],
     look: ['.nnnnnn.', 'nnyyyynn', 'nssssssn', 'nbwssbwn', 'nnssssnn', 'nnrrrrnn', 'nnnnnnnn', '.nnnnnn.'],
     pet: ['r......r', 'rr....rr', 'rrrrrrrr', 'rbrrrrbr', 'rrrrrrrr', 'rrryyrrr', 'rrrrrrrr', '.rrrrrr.'],
+    cal: ['.r....r.', 'wwwwwwww', 'rrrrrrrr', 'wwwwwwww', 'wbwwbwww', 'wwwwwwww', 'wwwbwwbw', 'wwwwwwww'],
     gate: ['rrrrrrrr', '.rrrrrr.', '..r..r..', 'rrrrrrrr', '..r..r..', '..r..r..', '..r..r..', '..r..r..'],
   }[name];
   return '<img src="' + spriteCanvas(g, PAL).toDataURL() + '" width="26" height="26" style="image-rendering:pixelated">';
@@ -903,7 +927,7 @@ function icon(name) {
 function skillById(id) { return S.skills.find(s => s.id === id); }
 function titleHTML(s, withRank) {
   const li = skLv(s);
-  return '<span style="color:' + li.color + '">' + (withRank ? li.rankName + '　' : '') + esc(s.cat) + '．' + esc(s.name) + '之術（Lv.' + li.lv + '）</span>';
+  return '<span style="color:' + li.color + '">' + (withRank ? li.rankName + '　' : '') + esc(s.cat) + '．「' + esc(s.name) + '」之術（Lv.' + li.lv + '）</span>';
 }
 function bestSkill() { return S.skills.slice().sort((a, b) => b.sec - a.sec)[0] || null; }
 function toast(msg) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
@@ -911,7 +935,7 @@ function modal(html) { closeModal(); $md.innerHTML = '<div class="modal"><div cl
 function closeModal() { if (modalStage) { modalStage.stop(); modalStage = null; } $md.innerHTML = ''; }
 function stats() { return computeStats(S.sessions, nowTs()); }
 const cfgJ = o => JSON.stringify(o).replace(/&/g, '&amp;').replace(/'/g, '&#39;');
-const skillLabel = s => s.cat + '．' + s.name + '之術';
+const skillLabel = s => s.cat + '．「' + s.name + '」之術';
 const rankColor = s => RANK_COLORS[skLv(s).rank];
 function fxTier(s) { const r = skLv(s).rank; return s.fx === undefined || s.fx === null ? r : Math.min(r, s.fx); }
 function lookIdx() { return ninjaRankIndex(S.skills); }
@@ -954,15 +978,15 @@ function topbar() {
   return '<div class="top"><span class="badge">' + NINJA_RANKS[nr] + '</span>' + (S.timeShift ? '<span class="badge" style="background:#6a3fc0">模擬 ' + dayKey(nowTs()).slice(5) + '</span>' : '') + '<span class="sp"></span><span class="gem"><i></i>' + (S.gems || 0) + '</span><button class="ibtn" data-a="settings">⚙</button></div>';
 }
 function nav() {
-  const items = [['home', '道場', 'home'], ['skills', '技能', 'skills'], ['train', '修練', 'train'], ['look', '外觀', 'look'], ['pet', '寵物', 'pet'], ['dungeon', '關卡', 'gate']];
-  return '<div class="nav">' + items.map(([k, l, ic]) => '<button data-a="tab" data-v="' + k + '" class="' + (tab === k || (k === 'home' && (tab === 'log' || tab === 'gallery')) ? 'on' : '') + '">' + icon(ic) + l + '</button>').join('') + '</div>';
+  const items = [['home', '道場', 'home'], ['skills', '技能', 'skills'], ['train', '修練', 'train'], ['cal', '行事曆', 'cal'], ['look', '外觀', 'look'], ['dungeon', '關卡', 'gate']];
+  return '<div class="nav">' + items.map(([k, l, ic]) => '<button data-a="tab" data-v="' + k + '" class="' + (tab === k || (k === 'home' && tab === 'gallery') ? 'on' : '') + '">' + icon(ic) + l + '</button>').join('') + '</div>';
 }
 function render() {
   if (stage) { stage.stop(); stage = null; }
   if (S.pending) tab = 'train';
   const locked = S.pending;
   let v = '';
-  if (tab === 'home') v = homeView(); else if (tab === 'skills') v = skillsView(); else if (tab === 'train') v = trainView(); else if (tab === 'log') v = logView(); else if (tab === 'pet') v = petView(); else if (tab === 'look') v = lookView(); else if (tab === 'gallery') v = galleryView();
+  if (tab === 'home') v = homeView(); else if (tab === 'skills') v = skillsView(); else if (tab === 'train') v = trainView(); else if (tab === 'cal') v = calView(); else if (tab === 'look') v = lookView(); else if (tab === 'gallery') v = galleryView();
   const gs0 = document.querySelector('.galscroll'), gsTop = gs0 ? gs0.scrollTop : 0;
   $app.innerHTML = (locked ? '' : topbar()) + '<div class="view' + (locked ? ' sa' : '') + '">' + (tab !== 'train' ? runBanner() : '') + v + '</div>' + (locked ? '' : nav());
   const gw = document.querySelector('.galwrap');
@@ -1018,7 +1042,7 @@ function homeView() {
   }
   h += '<div class="px"><h3>今日任務</h3><div class="row" style="margin-bottom:6px"><span>修練滿 15 分鐘</span><span class="sp"></span><span class="gem"><i></i>+' + QUEST_GEMS + '</span></div><div class="bar" style="--c:#ffd43b"><i style="width:' + (q * 100) + '%"></i></div><div class="dim" style="margin-top:5px">' + (done ? '✔ 今日任務完成' : fmtDur(st.todaySec) + ' / 15:00') + '</div>' + msg + '</div>';
   h += first7Card();
-  h += '<button class="btn" data-a="tab" data-v="train">' + (S.active ? '回到修練' : '開始修練') + '</button><div class="row"><button class="btn alt sm" data-a="go" data-v="log">修練紀錄</button><button class="btn alt sm" data-a="go" data-v="gallery">素材圖鑑</button></div>';
+  h += '<button class="btn" data-a="tab" data-v="train">' + (S.active ? '回到修練' : '開始修練') + '</button><div class="row"><button class="btn alt sm" data-a="go" data-v="gallery">素材圖鑑</button></div>';
   return h;
 }
 function skillsView() {
@@ -1034,6 +1058,11 @@ function trainView() {
   if (S.pending) return pendingView();
   if (S.active) return runningView();
   if (lastResult) return resultView();
+  const tt = tabsHTML('trainTab', trainTab, [['train', '修練'], ['log', '紀錄']]);
+  if (trainTab === 'log') return tt + logView();
+  return tt + trainPick();
+}
+function trainPick() {
   if (!S.skills.length) return '<div class="empty" style="padding-top:60px">先到「技能」新增一個忍術，才能開始修練。<button class="btn" data-a="addSkill">新增技能</button></div>';
   if (!selId || !skillById(selId)) selId = (S.sessions.length && skillById(S.sessions[S.sessions.length - 1].skillId)) ? S.sessions[S.sessions.length - 1].skillId : S.skills[0].id;
   const sel = skillById(selId), li = skLv(sel);
@@ -1064,7 +1093,7 @@ function resultView() {
 }
 function logView() {
   const st = stats();
-  let h = '<button class="btn alt sm" data-a="backHome" style="margin-top:12px">← 返回道場</button>' + '<div class="px"><h3>修練紀錄</h3><div class="grid3" style="grid-template-columns:repeat(5,1fr)"><div class="stat"><b>' + st.days + '</b><span>累積天</span></div><div class="stat"><b>' + st.streak + '</b><span>連續</span></div><div class="stat"><b>' + st.best + '</b><span>最長</span></div><div class="stat"><b>' + fmtHours(st.totalSec) + '</b><span>小時</span></div><div class="stat"><b>' + flowCount() + '</b><span>心流</span></div></div></div>';
+  let h = '<div class="px"><h3>修練紀錄</h3><div class="grid3" style="grid-template-columns:repeat(5,1fr)"><div class="stat"><b>' + st.days + '</b><span>累積天</span></div><div class="stat"><b>' + st.streak + '</b><span>連續</span></div><div class="stat"><b>' + st.best + '</b><span>最長</span></div><div class="stat"><b>' + fmtHours(st.totalSec) + '</b><span>小時</span></div><div class="stat"><b>' + flowCount() + '</b><span>心流</span></div></div></div>';
   h += '<div class="px"><h3>近 7 日修練時間</h3>' + weekChart(st) + '</div>';
   const hrs = st.totalSec / 3600, cl = S.claimed || {};
   const ms = (arr, pre, val, unit) => arr.map(([n, g]) => '<div class="ms ' + (val >= n ? 'ok' : '') + '"><span>' + (val >= n ? '✔ ' : '') + (pre === 'hour' ? '累積 ' + n + ' 小時' : pre === 'streak' ? '連續 ' + n + ' 天' : '累積 ' + n + ' 天') + '</span><span>' + g + ' 勾玉</span></div>').join('');
@@ -1120,12 +1149,29 @@ function stageBlock() {
 function slotGrid(items) {
   return '<div class="eqgrid">' + items.map(it => { const own = !!S.owned[it.id], on = S.equip[it.slot] === it.id; return '<button class="eqcell ' + (own ? '' : 'lock') + (on ? ' on' : '') + '" data-a="item" data-v="' + it.id + '"><img class="eqi" src="' + itemIcon(it) + '"><div class="eqn">' + esc(it.name) + '</div>' + (on ? '<span class="eqb">已裝備</span>' : '') + (own ? '' : '<span class="eqlk">🔒</span>') + '</button>'; }).join('') + '</div>';
 }
-function lookView() { return stageBlock() + '<div class="px"><h3>外觀裝備</h3>' + slotGrid(ITEMS.filter(i => i.slot !== 'pet')) + '</div>'; }
+let lookTab = 'gear', trainTab = 'train';
+const tabsHTML = (act, cur, list) => '<div class="chips" style="margin:12px 0 0">' + list.map(([k, l]) => '<button class="chip ' + (cur === k ? 'on' : '') + '" style="color:var(--gold);font-size:15px;padding:6px 16px" data-a="' + act + '" data-v="' + k + '">' + l + '</button>').join('') + '</div>';
+function lookView() { return tabsHTML('lookTab', lookTab, [['gear', '裝備'], ['pet', '寵物']]) + (lookTab === 'pet' ? petView() : stageBlock() + '<div class="px"><h3>外觀裝備</h3>' + slotGrid(ITEMS.filter(i => i.slot !== 'pet')) + '</div>'); }
 function petView() { return stageBlock() + '<div class="px"><h3>寵物</h3>' + slotGrid(ITEMS.filter(i => i.slot === 'pet')) + '<div class="dim" style="margin-top:8px">寵物會站在忍者左側，施展忍術時會氣呼呼的。</div></div>'; }
 function eqState(it) { const own = !!S.owned[it.id], cur = S.equip[it.slot]; if (!own) return { t: '尚未取得', d: 1 }; if (cur === it.id) return { t: '卸下' }; if (cur) return { t: '替換' }; return { t: '裝備' }; }
+const petName = id => (S.petNames && S.petNames[id]) || (itemById(id) || {}).name || '柴犬';
+function myPetName() { const p = S.equip.pet || Object.keys(S.owned || {}).find(k => (itemById(k) || {}).slot === 'pet'); return p ? petName(p) : '柴犬'; }
+function nameModal(id, rename) {
+  const it = itemById(id);
+  modal('<h2>' + (rename ? '為寵物改名' : '為寵物取名') + '</h2><div class="dim">' + esc(it.name) + (rename ? '　目前名字：' + esc(petName(id)) : '') + '</div><input type="text" id="pn" maxlength="6" placeholder="最多 6 個字" value="' + esc(rename ? '' : it.name) + '" style="margin:10px 0"><div class="dim">' + (rename ? '將消耗 1 張「寵物更名卷軸」。' : '') + '名字確定後不能修改，之後需要「寵物更名卷軸」才能改名。</div><button class="btn" data-a="petNameOk" data-v="' + id + (rename ? '|r' : '') + '">確定</button><button class="btn alt" data-a="closeModal">取消</button>');
+}
 function itemModal(id) {
   const it = itemById(id); if (!it) return; const st = eqState(it);
+  if (it.slot === 'pet' && S.owned[id] && !(S.petNamed || {})[id]) { nameModal(id); return; }
   modal('<div class="eqm"><div class="eqleft"><h2 style="margin:0 0 8px">' + esc(it.name) + '</h2><img class="eqimg" src="' + itemIcon(it) + '"></div><div class="eqdesc"><div>' + esc(it.desc) + '</div><div class="dim" style="margin-top:12px">部位：' + SLOT_NAMES[it.slot] + '</div><div class="dim">取得方式：' + (ITEM_SOURCE[it.id] || '尚未開放（之後可由商店或抽獎取得）') + '</div></div></div><button class="btn" ' + (st.d ? 'disabled' : 'data-a="eqDo" data-v="' + it.id + '"') + '>' + st.t + '</button><button class="btn alt" data-a="closeModal">關閉</button>');
+}
+function petExtra(id) {
+  const it = itemById(id); if (!it || it.slot !== 'pet' || !S.owned[id]) return;
+  const box = document.querySelector('.modal .eqdesc'); if (!box) return;
+  const have = (S.items || {}).petRename || 0, poor = (S.gems || 0) < 300;
+  const d = document.createElement('div'); d.style.marginTop = '10px';
+  d.innerHTML = '<div>名字：<b style="font-weight:normal;color:var(--gold)">' + esc(petName(id)) + '</b></div><button class="btn alt sm" data-a="petRename" data-v="' + id + '"' + (!have && poor ? ' disabled' : '') + '>' + (have ? '改名（持有更名卷軸 ' + have + ' 張）' : '改名（以 300 勾玉購買更名卷軸）') + '</button>';
+  box.appendChild(d);
 }
 function first7Card() {
   if ([1, 2, 3, 4, 5, 6, 7].every(i => S.first7[i])) return '';
@@ -1134,6 +1180,123 @@ function first7Card() {
   return '<div class="px"><h3>首七日獎勵</h3><div class="f7">' + cells + '</div><div class="dim" style="margin-top:6px">累積登入 ' + Math.min(n, 7) + ' / 7 天，每天零點刷新</div></div>';
 }
 
+/* ---------- 行事曆 ---------- */
+let calY = new Date().getFullYear(), calM = new Date().getMonth(), calSel = null, ef = null;
+const KUNAI_ICON = {};
+function kunaiIcon(fill, line) {
+  const k = fill + line; if (KUNAI_ICON[k]) return KUNAI_ICON[k];
+  // 直立苦無（尖端在上）再往右斜切，做出微斜
+  const up = ['..f..', '..f..', '.fff.', '.fff.', 'fffff', 'fffff', '.fff.', '..f..', '.fff.', '..f..', '..f..', '..f..', '.fff.', 'f...f', '.fff.'];
+  const H = up.length + 2, W = 5 + 5 + 2, m = [];
+  for (let y = 0; y < H; y++) m.push(new Array(W).fill(false));
+  up.forEach((r, y) => { const sh = Math.round((up.length - 1 - y) * 0.34); for (let x = 0; x < 5; x++) if (r[x] === 'f') m[y + 1][x + 1 + sh] = true; });
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (m[y][x]) { g.fillStyle = fill; g.fillRect(x, y, 1, 1); continue; }
+    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => m[y + b] && m[y + b][x + a])) { g.fillStyle = line; g.fillRect(x, y, 1, 1); }
+  }
+  return KUNAI_ICON[k] = c.toDataURL();
+}
+let SHURI = null;
+function shurikenIcon() {
+  if (SHURI) return SHURI;
+  const g = ['.....o.....', '....ofo....', '....ofo....', '...offo....', '.ooffffoo..', 'offff.ffffo', '..ooffffoo.', '....offo...', '....ofo....', '....ofo....', '.....o.....'];
+  SHURI = spriteCanvas(g, { '.': null, o: '#8a93b8', f: '#05060c' }).toDataURL(); return SHURI;
+}
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+function evOn(e, k) {
+  if (k < e.date) return false;
+  const d = keyToDate(k);
+  if (!e.rep || e.rep.type === 'none') return k === e.date;
+  if (e.rep.type === 'week') return (e.rep.days || []).includes(d.getDay());
+  if (e.rep.type === 'month') return d.getDate() === e.rep.mday;
+  return false;
+}
+// 某天的標記：已修練（黑／心流金）、排程未練（淺灰）、一般行程（手裏劍）
+function dayMarks(k) {
+  const marks = [], wd = keyToDate(k).getDay(), today = dayKey(nowTs());
+  const ses = S.sessions.filter(x => dayKey(x.start) === k);
+  for (const x of ses) { const sk = skillById(x.skillId); if (!sk) continue; marks.push({ r: skLv(sk).rank, img: kunaiIcon(x.flow ? '#ffd43b' : '#05060c', rankColor(sk)) }); }
+  for (const sk of S.skills) {
+    if (!sk.days || !sk.days.includes(wd)) continue;
+    if (sk.created && k < dayKey(sk.created)) continue;
+    if (ses.some(x => x.skillId === sk.id)) continue;
+    if (S.active && S.active.skillId === sk.id && k === today) continue;
+    marks.push({ r: skLv(sk).rank, img: kunaiIcon('#c9ccd6', rankColor(sk)) });
+  }
+  marks.sort((a, b) => b.r - a.r);
+  for (const e of (S.events || [])) if (evOn(e, k)) marks.push({ r: -1, img: shurikenIcon() });
+  return marks;
+}
+function calView() {
+  const today = dayKey(nowTs()); if (!calSel) calSel = today;
+  const first = new Date(calY, calM, 1), start = new Date(calY, calM, 1 - first.getDay());
+  let h = '<div class="px" style="padding:10px"><div class="row" style="margin-bottom:8px"><button class="btn alt sm" data-a="calNav" data-v="-1">◀</button><span class="sp"></span><b style="font-weight:normal;font-size:17px;color:var(--gold)">' + calY + ' 年 ' + (calM + 1) + ' 月</b><span class="sp"></span><button class="btn alt sm" data-a="calNav" data-v="1">▶</button></div>' +
+    '<div class="calg">' + '日一二三四五六'.split('').map(w => '<div class="calw">' + w + '</div>').join('');
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i); const k = ymd(d), mk = dayMarks(k);
+    if (i === 35 && d.getMonth() !== calM) break;
+    h += '<button class="calc' + (d.getMonth() !== calM ? ' out' : '') + (k === today ? ' today' : '') + (k === calSel ? ' sel' : '') + '" data-a="calPick" data-v="' + k + '"><span class="cdn">' + d.getDate() + '</span><span class="cmk">' + mk.slice(0, 3).map(m => '<img src="' + m.img + '">').join('') + (mk.length > 3 ? '<i>+' + (mk.length - 3) + '</i>' : '') + '</span></button>';
+  }
+  h += '</div><div class="row" style="margin-top:6px"><button class="btn alt sm" data-a="calToday">今天</button><span class="sp"></span><span class="dim"><img src="' + kunaiIcon('#05060c', '#ffd43b') + '" class="lg">已修練 <img src="' + kunaiIcon('#c9ccd6', '#ffd43b') + '" class="lg">排程 <img src="' + shurikenIcon() + '" class="lg">行程</span></div></div>';
+  return h + calDay(calSel);
+}
+function calDay(k) {
+  const d = keyToDate(k), wd = d.getDay(), today = dayKey(nowTs());
+  let h = '<div class="px"><h3>' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日（' + '日一二三四五六'[wd] + '）' + (k === today ? '　今天' : '') + '</h3>';
+  const ses = S.sessions.filter(x => dayKey(x.start) === k).sort((a, b) => a.start - b.start);
+  const plan = S.skills.filter(sk => sk.days && sk.days.includes(wd) && !(sk.created && k < dayKey(sk.created))).sort((a, b) => hm2m(a.remind && a.remind.on ? a.remind.t : '99:99') - hm2m(b.remind && b.remind.on ? b.remind.t : '99:99'));
+  const evs = (S.events || []).filter(e => evOn(e, k)).sort((a, b) => (a.allDay ? -1 : hm2m(a.start)) - (b.allDay ? -1 : hm2m(b.start)));
+  h += '<div class="dim" style="margin:4px 0">修練排程</div>';
+  if (!plan.length) h += '<div class="dim" style="margin-bottom:6px">（無）</div>';
+  for (const sk of plan) {
+    const done = ses.some(x => x.skillId === sk.id), past = k < today;
+    h += '<div class="log"><div class="dim">' + (sk.remind && sk.remind.on ? sk.remind.t : '未定時間') + '　預設 ' + goalText(sk.goal || goalMin()) + '　' + (done ? '<span style="color:#7fe08a">已完成</span>' : past ? '<span style="color:#ff9b97">未完成</span>' : '待修練') + '</div><div>' + titleHTML(sk, true) + '</div></div>';
+  }
+  h += '<div class="dim" style="margin:8px 0 4px">修練紀錄</div>';
+  if (!ses.length) h += '<div class="dim" style="margin-bottom:6px">（無）</div>';
+  for (const x of ses) {
+    const sk = skillById(x.skillId), t = new Date(x.start);
+    h += '<div class="log"><div class="dim">' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + '　' + Math.max(1, Math.round(x.sec / 60)) + ' 分鐘' + (x.flow ? '　<span style="color:#ffeeb0">心流</span>' : '') + '</div><div>' + (sk ? titleHTML(sk, false) : '（已刪除的技能）') + '</div>' + (x.note ? '<div style="font-size:14px;margin-top:3px;white-space:pre-wrap">' + esc(x.note) + '</div>' : '') + '</div>';
+  }
+  h += '<div class="dim" style="margin:8px 0 4px">行程</div>';
+  if (!evs.length) h += '<div class="dim" style="margin-bottom:6px">（無）</div>';
+  for (const e of evs) h += '<button class="skill" style="margin:6px 0;padding:10px" data-a="evEdit" data-v="' + e.id + '"><div class="dim"><img src="' + shurikenIcon() + '" class="lg">' + (e.allDay ? '全天' : e.start + (e.end ? '～' + e.end : '')) + (e.rep && e.rep.type === 'week' ? '　每週' : e.rep && e.rep.type === 'month' ? '　每月 ' + e.rep.mday + ' 日' : '') + (e.remind && e.remind.on ? '　🔔' : '') + '</div><div>' + esc(e.title) + '</div>' + (e.note ? '<div class="dim" style="white-space:pre-wrap">' + esc(e.note) + '</div>' : '') + '</button>';
+  return h + '<button class="btn" data-a="evNew" data-v="' + k + '">＋ 新增行程</button></div>';
+}
+function evModal(id, dateKey) {
+  const e = id ? (S.events || []).find(x => x.id === id) : null; if (id && !e) return;
+  const dk = e ? e.date : dateKey;
+  ef = e ? { id: e.id, title: e.title, date: e.date, allDay: !!e.allDay, start: e.start || '20:00', end: e.end || '', note: e.note || '', rep: (e.rep && e.rep.type) || 'none', wd: (e.rep && e.rep.days) ? e.rep.days.slice() : [keyToDate(dk).getDay()], mday: (e.rep && e.rep.mday) || keyToDate(dk).getDate(), ron: !!(e.remind && e.remind.on), rt: (e.remind && e.remind.t) || '09:00', pre: !(e.remind && e.remind.pre === false) }
+    : { id: null, title: '', date: dk, allDay: false, start: '20:00', end: '21:00', note: '', rep: 'none', wd: [keyToDate(dk).getDay()], mday: keyToDate(dk).getDate(), ron: true, rt: '09:00', pre: true };
+  modal('<h2>' + (e ? '編輯行程' : '新增行程') + '</h2><div id="evf">' + evForm() + '</div><button class="btn" data-a="evSave">儲存</button>' + (e ? '<button class="btn alt sm" data-a="evDel" data-v="' + e.id + '" style="color:#ff9b97">刪除行程</button>' : '') + '<button class="btn alt" data-a="closeModal">取消</button>');
+}
+function evRead() {
+  const g = id => document.getElementById(id);
+  if (g('evT')) ef.title = g('evT').value; if (g('evD') && g('evD').value) ef.date = g('evD').value; if (g('evS') && g('evS').value) ef.start = g('evS').value; if (g('evE')) ef.end = g('evE').value;
+  if (g('evN')) ef.note = g('evN').value; if (g('evM')) ef.mday = Math.max(1, Math.min(31, parseInt(g('evM').value, 10) || ef.mday)); if (g('evRT') && g('evRT').value) ef.rt = g('evRT').value;
+}
+function evRedraw() { evRead(); document.getElementById('evf').innerHTML = evForm(); }
+function evForm() {
+  const f = ef;
+  let h = '<input type="text" id="evT" maxlength="20" placeholder="行程名稱" value="' + esc(f.title) + '" style="margin:4px 0 8px">' +
+    '<div class="fset"><div class="row"><span>日期</span><span class="sp"></span><input type="date" id="evD" value="' + f.date + '"></div>' +
+    '<div class="row" style="margin-top:8px"><button class="btn alt sm" data-a="evAll">' + (f.allDay ? '全天' : '指定時間') + '</button><span class="sp"></span>' + (f.allDay ? '' : '<input type="time" id="evS" value="' + f.start + '"><span>～</span><input type="time" id="evE" value="' + f.end + '">') + '</div></div>';
+  h += '<div class="fset"><h4>重複</h4><div class="chips">' + [['none', '不重複'], ['week', '每週'], ['month', '每月']].map(([k, l]) => '<button class="chip ' + (f.rep === k ? 'on' : '') + '" data-a="evRep" data-v="' + k + '">' + l + '</button>').join('') + '</div>' +
+    (f.rep === 'week' ? '<div class="chips">' + '日一二三四五六'.split('').map((w, i) => '<button class="chip ' + (f.wd.includes(i) ? 'on' : '') + '" data-a="evWd" data-v="' + i + '">' + w + '</button>').join('') + '</div>' : '') +
+    (f.rep === 'month' ? '<div class="row">每月 <input type="text" inputmode="numeric" id="evM" value="' + f.mday + '" style="width:64px"> 日</div><div class="dim">該月沒有這一天時會略過</div>' : '') + '</div>';
+  h += '<div class="fset"><h4>提醒</h4><div class="row"><button class="btn alt sm" data-a="evRem">' + (f.ron ? '開啟' : '關閉') + '</button><span class="sp"></span>' + (f.allDay ? '<input type="time" id="evRT" value="' + f.rt + '"' + (f.ron ? '' : ' disabled style="opacity:.4"') + '>' : '<span class="dim">行程開始時通知</span>') + '</div>' +
+    '<div class="row" style="margin-top:6px"><span style="font-size:14px">提前 30 分鐘通知</span><span class="sp"></span><button class="btn alt sm" data-a="evPre"' + (f.ron ? '' : ' disabled') + '>' + (f.pre ? '開啟' : '關閉') + '</button></div></div>';
+  return h + '<textarea id="evN" placeholder="備註（選填）" style="min-height:60px">' + esc(f.note) + '</textarea>';
+}
+function evSave() {
+  evRead(); const f = ef, t = f.title.trim();
+  if (!t) { toast('請輸入行程名稱'); return; }
+  if (f.rep === 'week' && !f.wd.length) { toast('請選擇每週哪幾天'); return; }
+  if (!f.allDay && f.end && hm2m(f.end) <= hm2m(f.start)) { toast('結束時間要晚於開始時間'); return; }
+  const e = { id: f.id || 'e' + Date.now().toString(36), title: t, date: f.date, allDay: f.allDay, start: f.allDay ? '' : f.start, end: f.allDay ? '' : f.end, note: f.note.trim(), rep: f.rep === 'week' ? { type: 'week', days: f.wd.slice().sort() } : f.rep === 'month' ? { type: 'month', mday: f.mday } : { type: 'none' }, remind: { on: f.ron, t: f.allDay ? f.rt : f.start, pre: f.pre } };
+  S.events = (S.events || []).filter(x => x.id !== e.id).concat(e); calSel = f.date; save(); closeModal(); render(); toast('已儲存行程');
+}
 /* ---------- 技能 modal ---------- */
 let newCat = '忍術';
 let fm = null, newDiff = 'hard', newName = '';
@@ -1157,7 +1320,7 @@ function readSched(selfId) {
   const t = document.getElementById('fmT'); if (t && t.value) fm.rt = t.value;
   if (!fm.free && !fm.days.length) { toast('請選擇修練日，或選「不固定」'); return null; }
   const r = { days: fm.free ? null : WDN.filter(d => fm.days.includes(d)), remind: { on: !fm.free && fm.ron, t: fm.rt, pre: fm.pre }, goal: fm.goal };
-  if (r.remind.on) { const c = slotConflict(selfId, r.days, r.remind.t, r.goal); if (c) { modal('<h2>時段衝突</h2><div style="margin:8px 0 14px">這個時段已安排「' + esc(skillLabel(c)) + '」的修練</div><button class="btn" data-a="closeConflict">返回修改</button>'); return null; } }
+  if (r.remind.on) { const c = slotConflict(selfId, r.days, r.remind.t, r.goal); if (c) { modal('<h2>時段衝突</h2><div style="margin:8px 0 14px">這個時段已安排『' + esc(skillLabel(c)) + '』的修練</div><button class="btn" data-a="closeConflict">返回修改</button>'); return null; } }
   return r;
 }
 const hm2m = t => { const [h, m] = String(t).split(':').map(Number); return (h || 0) * 60 + (m || 0); };
@@ -1176,7 +1339,7 @@ function slotConflict(selfId, days, t, goal) {
 }
 function addSkillModal(keep) {
   if (!keep) { newCat = '忍術'; newDiff = 'hard'; fm = fmFrom(null); newName = ''; } fmCtx = { add: 1 };
-  modal('<h2>新增技能</h2><div class="dim">名稱格式：類別．○○之術</div><input type="text" id="sn" maxlength="6" placeholder="例如：滑板、畫畫、日文" style="margin:10px 0" value="' + esc(newName) + '"><div class="cats">' +
+  modal('<h2>新增技能</h2><div class="dim">名稱格式：類別．「○○」之術</div><input type="text" id="sn" maxlength="6" placeholder="例如：滑板、畫畫、日文" style="margin:10px 0" value="' + esc(newName) + '"><div class="cats">' +
     Object.keys(CATS).map(c => '<button class="cat ' + (c === newCat ? 'on' : '') + '" data-a="pickCat" data-v="' + c + '"><b style="color:' + CATS[c].color + '">' + c + '</b>' + CATS[c].desc + '</button>').join('') +
     '</div><div class="dim">類別決定施展時的特效風格。新技能從 D 級 Lv.1 開始。</div><h3 style="color:var(--gold);font-weight:normal;margin:12px 0 0">難度</h3><div id="diffbox">' + diffHTML() + '</div><div id="sched">' + schedHTML() + '</div><button class="btn" data-a="createSkill">創立</button><button class="btn alt" data-a="closeModal">取消</button>');
 }
@@ -1201,7 +1364,7 @@ function drawFxChips() {
 }
 function settingsModal() {
   modal('<h2>設定</h2><div class="row" style="margin-bottom:10px"><span>音效</span><span class="sp"></span><button class="btn alt sm" data-a="toggleSound">' + (S.settings.sound ? '開啟' : '關閉') + '</button></div>' +
-    ntfyHTML() + '<h3 style="color:var(--gold);font-weight:normal;margin:8px 0">備份</h3><div class="dim" style="margin-bottom:6px">複製下方文字存好，換裝置時貼到「還原」。（照片不含在備份內）</div><textarea id="bk" readonly style="min-height:60px">' + esc(JSON.stringify({ v: 1, skills: S.skills, sessions: S.sessions, gems: S.gems, claimed: S.claimed, settings: S.settings, owned: S.owned, equip: S.equip, login: S.login, first7: S.first7, bonusGems: S.bonusGems, items: S.items, ntfy: { topic: S.ntfy && S.ntfy.topic } })) + '</textarea><button class="btn alt sm" data-a="copyBackup">複製備份</button>' +
+    ntfyHTML() + '<h3 style="color:var(--gold);font-weight:normal;margin:8px 0">備份</h3><div class="dim" style="margin-bottom:6px">複製下方文字存好，換裝置時貼到「還原」。（照片不含在備份內）</div><textarea id="bk" readonly style="min-height:60px">' + esc(JSON.stringify({ v: 1, skills: S.skills, sessions: S.sessions, gems: S.gems, claimed: S.claimed, settings: S.settings, owned: S.owned, equip: S.equip, login: S.login, first7: S.first7, bonusGems: S.bonusGems, items: S.items, events: S.events, petNames: S.petNames, petNamed: S.petNamed, ntfy: { topic: S.ntfy && S.ntfy.topic } })) + '</textarea><button class="btn alt sm" data-a="copyBackup">複製備份</button>' +
     '<h3 style="color:var(--gold);font-weight:normal;margin:10px 0 6px">還原</h3><textarea id="rs" placeholder="貼上備份文字" style="min-height:60px"></textarea><button class="btn alt sm" data-a="restore">還原資料</button>' +
     testSection() + '<h3 style="color:var(--gold);font-weight:normal;margin:10px 0 6px">重置</h3><button class="btn alt sm" data-a="reset" style="color:#ff9b97">清除所有資料</button><button class="btn" data-a="closeModal">關閉</button>');
 }
@@ -1287,7 +1450,30 @@ const A = {
   tab(v) { if (v === 'dungeon') { modal('<h2>關卡</h2><div style="margin:10px 0 16px;font-size:17px;text-align:center">關卡功能開發中</div><button class="btn alt" data-a="closeModal">好</button>'); return; } tab = v; lastResult = null; render(); window.scrollTo(0, 0); },
   go(v) { tab = v; render(); window.scrollTo(0, 0); },
   gal(v) { const i = v.indexOf(':'), k = v.slice(0, i), x = v.slice(i + 1); if (k === 'look') galLook = +x; else if (k === 'cat') galCat = x; else if (k === 'eyes') galEyes = x || null; else if (k === 'scarf') galScarf = x || null; else if (k === 'pet') galPet = x || null; else galTier = +x; render(); },
-  item(v) { itemModal(v); },
+  item(v) { itemModal(v); petExtra(v); },
+  lookTab(v) { lookTab = v; render(); },
+  trainTab(v) { trainTab = v; render(); window.scrollTo(0, 0); },
+  petRename(v) { nameModal(v, true); },
+  petNameOk(v) {
+    const [id, r] = v.split('|'); const n = (document.getElementById('pn').value || '').trim().replace(/\s+/g, '');
+    if (!n) { toast('請輸入名字'); return; }
+    S.items = S.items || {}; S.petNames = S.petNames || {}; S.petNamed = S.petNamed || {};
+    if (r) { if (!S.items.petRename) { if ((S.gems || 0) < 300) { toast('勾玉不足'); return; } S.gems -= 300; S.items.petRename = 1; } S.items.petRename--; }
+    S.petNames[id] = n; S.petNamed[id] = 1; save(); render(); itemModal(id); petExtra(id); toast((r ? '改名為「' : '取名為「') + n + '」');
+  },
+  calNav(v) { const d = new Date(calY, calM + (+v), 1); calY = d.getFullYear(); calM = d.getMonth(); render(); },
+  calToday() { const d = new Date(nowTs()); calY = d.getFullYear(); calM = d.getMonth(); calSel = dayKey(nowTs()); render(); },
+  calPick(v) { calSel = v; render(); },
+  evNew(v) { evModal(null, v); },
+  evEdit(v) { evModal(v); },
+  evAll() { ef.allDay = !ef.allDay; evRedraw(); },
+  evRep(v) { ef.rep = v; evRedraw(); },
+  evWd(v) { const d = +v; ef.wd = ef.wd.includes(d) ? ef.wd.filter(x => x !== d) : ef.wd.concat(d); evRedraw(); },
+  evRem() { ef.ron = !ef.ron; evRedraw(); },
+  evPre() { ef.pre = !ef.pre; evRedraw(); },
+  evSave(v) { evSave(v); },
+  evDel(v) { confirmModal('刪除這個行程？重複的行程會全部刪除。', 'evDelYes', '刪除', '取消', v); },
+  evDelYes(v) { S.events = (S.events || []).filter(e => e.id !== v); save(); closeModal(); render(); toast('已刪除行程'); },
   eqDo(v) {
     const it = itemById(v); if (!it || !S.owned[v]) return; const was = S.equip[it.slot] === v;
     S.equip[it.slot] = was ? null : v; save(); closeModal(); render(); toast(was ? '已卸下「' + it.name + '」' : '已裝備「' + it.name + '」');
@@ -1314,7 +1500,7 @@ const A = {
     if (S.skills.some(s => s.name === n && s.cat === newCat)) { toast('已有同名技能'); return; }
     const sc = readSched(null); if (!sc) return;
     S.skills.push(Object.assign({ id: 'k' + Date.now().toString(36), name: n, cat: newCat, sec: 0, xp: 0, diff: newDiff, brk: 0, created: Date.now() }, sc));
-    save(); closeModal(); if (tab === 'home' || tab === 'train') { selId = S.skills[S.skills.length - 1].id; } render(); toast('新增了 ' + newCat + '．' + n + '之術');
+    save(); closeModal(); if (tab === 'home' || tab === 'train') { selId = S.skills[S.skills.length - 1].id; } render(); toast('新增了 ' + newCat + '．「' + n + '」之術');
   },
   openSkill(v) { skillModal(v); },
   fx(v) { const i = +v, s = modalStage.skill, li = skLv(s); if (i > li.rank) { toast('達到 ' + RANKS[i] + ' 級解鎖'); return; } skFx = i; s.fx = i; save(); modalStage.set(fxCat(s), i, true, lookIdx(), true); drawFxChips(); toast('已裝備「' + FXNAMES[fxCat(s)][i] + '」'); },
@@ -1413,6 +1599,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { ti
 setInterval(() => { if (checkLogin()) { render(); loginPopup(); } }, 60000);
 
 load(); Sfx.on = S.settings.sound !== false;
+S.petNamed = S.petNamed || {}; if (S.equip && S.equip.pet && !S.petNamed[S.equip.pet]) S.petNamed[S.equip.pet] = 1;
 const firstLogin = checkLogin();
 render();
 if (firstLogin) loginPopup();
