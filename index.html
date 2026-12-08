@@ -70,6 +70,7 @@ input[type=time]{background:#0a0d26;color:var(--ink);border:0;box-shadow:inset 0
 .calc .cmk i{font-style:normal;font-size:10px;color:var(--dim);line-height:14px}
 img.lg{width:12px;height:17px;image-rendering:pixelated;vertical-align:-2px;margin:0 2px 0 6px}
 input[type=date]{background:#0a0d26;color:var(--ink);border:0;box-shadow:inset 0 0 0 2px var(--ln);padding:8px;font:inherit;border-radius:0}
+select{background:#0a0d26;color:var(--ink);border:0;box-shadow:inset 0 0 0 2px var(--ln);padding:8px;font:inherit;border-radius:0;margin-right:6px}
 .diffs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
 .timer{font-size:56px;text-align:center;letter-spacing:3px;margin:6px 0;text-shadow:0 4px 0 #000a}
 .heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px}
@@ -812,13 +813,13 @@ function save() {
 const NTFY = 'https://ntfy.sh/';
 let ntT = 0, ntBusy = false;
 function ntfyTopic() {
-  if (!S.ntfy || !S.ntfy.topic) { const a = new Uint8Array(12); crypto.getRandomValues(a); S.ntfy = { topic: 'ninja-' + Array.from(a, b => (b % 36).toString(36)).join('') }; }
+  if (!S.ntfy || !S.ntfy.topic) { const a = new Uint8Array(12); crypto.getRandomValues(a); S.ntfy = { topic: 'ninja-' + Array.from(a, b => (b % 36).toString(36)).join('') }; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
   return S.ntfy.topic;
 }
 function ntfyHTML() {
   const L = S.ntfy && S.ntfy.last, tm = L ? new Date(L.at) : null;
   return '<h3 style="color:var(--gold);font-weight:normal;margin:8px 0">手機通知</h3><div class="dim" style="margin-bottom:6px">1. 在 App Store 下載「ntfy」<br>2. 在 ntfy 按「＋」訂閱下面這個頻道名稱（伺服器用預設 ntfy.sh）<br>3. 按「發送測試通知」確認手機收得到<br>每次打開 app 會排好接下來 3 天的提醒；超過 3 天沒打開，提醒會暫停。頻道名稱等於鑰匙，請不要給別人。</div>' +
-    '<input type="text" id="ntTopic" readonly value="' + esc(ntfyTopic()) + '"><div class="row" style="flex-wrap:wrap"><button class="btn alt sm" data-a="ntCopy">複製頻道名稱</button><button class="btn alt sm" data-a="ntTest">發送測試通知</button><button class="btn alt sm" data-a="ntSync">重新排定提醒</button><button class="btn alt sm" data-a="ntTest2">預約測試（1 分鐘後）</button></div>' +
+    '<input type="text" id="ntTopic" value="' + esc(ntfyTopic()) + '" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="dim" style="font-size:12px">頻道名稱變了的話（例如還原舊備份後），可以改回 ntfy 訂閱的那個再按「儲存頻道名稱」。</div><div class="row" style="flex-wrap:wrap"><button class="btn alt sm" data-a="ntCopy">複製頻道名稱</button><button class="btn alt sm" data-a="ntSave">儲存頻道名稱</button><button class="btn alt sm" data-a="ntTest">發送測試通知</button><button class="btn alt sm" data-a="ntSync">重新排定提醒</button><button class="btn alt sm" data-a="ntTest2">預約測試（1 分鐘後）</button></div>' +
     (L ? '<div class="dim">' + (L.err ? '<span style="color:#ff9b97">上次排定失敗（' + (L.err === 'net' ? '連線失敗' : '代碼 ' + L.err) + '）</span>' : '已排定 ' + L.n + ' 則提醒') + '（' + (tm.getMonth() + 1) + '/' + tm.getDate() + ' ' + pad(tm.getHours()) + ':' + pad(tm.getMinutes()) + '）</div>' : '');
 }
 function startedOn(id, at) {
@@ -971,7 +972,7 @@ function loginPopup() {
 function runBanner() {
   if (!S.active) return '';
   const s = skillById(S.active.skillId);
-  return '<div class="runbar" data-a="tab" data-v="train"><span class="blink">●</span> 修練中… 已持續 <b class="runtm">' + fmtDur((Date.now() - S.active.start) / 1000) + '</b>' + (s ? '<div style="font-size:13px;margin-top:2px">' + titleHTML(s, false) + '</div>' : '') + '<div class="dim" style="font-size:12px">點此回到修練畫面</div></div>';
+  return '<div class="runbar" data-a="tab" data-v="train"><span class="blink">●</span> ' + (S.active.rest ? '休息中… 已修練' : '修練中… 已持續') + ' <b class="runtm">' + fmtDur(actSec(S.active)) + '</b>' + (s ? '<div style="font-size:13px;margin-top:2px">' + titleHTML(s, false) + '</div>' : '') + '<div class="dim" style="font-size:12px">點此回到修練畫面</div></div>';
 }
 
 /* ---------- 畫面 ---------- */
@@ -1009,9 +1010,23 @@ function render() {
   clearInterval(tickT);
   if (S.active) { tickT = setInterval(tick, 500); tick(); } else document.title = '練習';
 }
+const MAX_SES = 10 * 3600e3, MANUAL_TAG = '　<span style="color:#9fb4ff">補登</span>';
+// 修練中扣掉休息的實際秒數
+function restMs(rests, from, to) { let t = 0; for (const [a, b] of rests || []) t += Math.max(0, Math.min(b, to) - Math.max(a, from)); return t; }
+function activeRests(a, now) { const r = (a.rests || []).slice(); if (a.rest) r.push([a.rest.start, Math.min(now, a.rest.until)]); return r; }
+function actSec(a, now) { now = now || Date.now(); return Math.max(0, Math.floor((now - a.start - restMs(activeRests(a, now), a.start, now)) / 1000)); }
+function restSeq() { return 'rest-' + S.active.start.toString(36); }
+function endRest(early) {
+  const a = S.active; if (!a || !a.rest) return;
+  const now = Date.now(); a.rests = (a.rests || []).concat([[a.rest.start, Math.min(now, a.rest.until)]]);
+  if (early && S.ntfy && S.ntfy.topic) fetch(NTFY + encodeURIComponent(S.ntfy.topic) + '/' + restSeq(), { method: 'DELETE' }).catch(() => { });
+  a.rest = null; save();
+}
 function tick() {
   if (!S.active) return;
-  const sec = Math.floor((Date.now() - S.active.start) / 1000);
+  if (S.active.rest && Date.now() >= S.active.rest.until) { const s0 = skillById(S.active.skillId); endRest(false); Sfx.alert(); modal('<h2>休息結束</h2><div style="margin:8px 0 14px">休息時間結束！繼續修練『' + esc(s0 ? skillLabel(s0) : '') + '』吧！</div><button class="btn" data-a="closeModal">繼續修練</button>'); if (tab === 'train') render(); }
+  const sec = actSec(S.active);
+  const rb = document.getElementById('rst'); if (rb && S.active.rest) rb.textContent = fmtDur(Math.max(0, (S.active.rest.until - Date.now()) / 1000));
   const el = document.getElementById('tm'); if (el) el.textContent = fmtDur(sec);
   document.querySelectorAll('.runtm').forEach(e => e.textContent = fmtDur(sec));
   const hint = document.getElementById('qh'); if (hint) hint.textContent = sec >= QUALIFY_SEC ? '✔ 今日修練已達成（連續天數延續）' : '再修練 ' + fmtDur(QUALIFY_SEC - sec) + ' 即可延續連續天數';
@@ -1072,17 +1087,32 @@ function trainPick() {
   for (const s of S.skills) h += '<button class="skill ' + (s.id === selId ? 'sel' : '') + '" data-a="selSkill" data-v="' + s.id + '"><div class="nm" style="margin:0">' + titleHTML(s, false) + '</div></button>';
   const gm = curGoal();
   h += '<div class="px"><h3>預設時間</h3><div class="row"><button class="btn alt sm" data-a="goalH" data-v="-1">−</button><b style="min-width:64px;text-align:center">' + Math.floor(gm / 60) + ' 小時</b><button class="btn alt sm" data-a="goalH" data-v="1">＋</button><span class="sp"></span><button class="btn alt sm" data-a="goalM" data-v="-15">−</button><b style="min-width:64px;text-align:center">' + (gm % 60) + ' 分</b><button class="btn alt sm" data-a="goalM" data-v="15">＋</button></div><div class="dim" style="font-size:13px;margin-top:6px">時間到會提醒（目前只在打開 app 時）。不影響計時，經驗值照算；超過預設時間 15 分鐘進入心流狀態。</div></div>' +
-    '<button class="btn" data-a="startTrain">開始修練</button><div class="dim" style="text-align:center">計時以實際時間為準，切換頁面或鎖屏也不會停止</div>';
+    '<button class="btn" data-a="startTrain">開始修練</button><div class="dim" style="text-align:center">計時以實際時間為準，切換頁面或鎖屏也不會停止</div><button class="btn alt sm" data-a="manOpen" style="margin-top:10px">補上今天的修練紀錄</button>';
   return h;
 }
 function runningView() {
   const s = skillById(S.active.skillId), li = skLv(s);
-  return '<div style="padding-top:14px;text-align:center"><div style="font-size:17px;margin:6px 0">' + titleHTML(s, false) + '</div><div class="stagewrap"><canvas id="st" class="stage" data-cfg=\'' + cfgJ({ cat: fxCat(s), tier: fxTier(s), train: 1, ...eqCfg(), bonus: skDmg(s), label: skillLabel(s), lcolor: rankColor(s) }) + '\'></canvas><div id="flowfx" class="flowfx"></div></div><div class="timer" id="tm">00:00</div><div class="dim" id="gh"></div><div class="dim" id="fh" style="color:#ffeeb0"></div><div class="dim" id="qh"></div><button class="btn gold" data-a="finish">完成修練</button><button class="btn alt sm" data-a="giveup">放棄</button><div class="dim" style="margin-top:8px">可以先去其他頁面看看，計時不會停止</div></div>';
+  return '<div style="padding-top:14px;text-align:center"><div style="font-size:17px;margin:6px 0">' + titleHTML(s, false) + '</div><div class="stagewrap"><canvas id="st" class="stage" data-cfg=\'' + cfgJ({ cat: fxCat(s), tier: fxTier(s), train: 1, ...eqCfg(), bonus: skDmg(s), label: skillLabel(s), lcolor: rankColor(s) }) + '\'></canvas><div id="flowfx" class="flowfx"></div></div><div class="timer" id="tm">00:00</div><div class="dim" id="gh"></div><div class="dim" id="fh" style="color:#ffeeb0"></div><div class="dim" id="qh"></div>' + (S.active.rest ? '<div class="px" style="margin:10px 0"><h3>休息中</h3><div class="timer" id="rst" style="font-size:26px">' + fmtDur(Math.max(0, (S.active.rest.until - Date.now()) / 1000)) + '</div><div class="dim">休息時計時暫停</div><button class="btn" data-a="restEnd">繼續修練</button></div>' : '<button class="btn alt" data-a="restOpen">休息一下</button>') + '<button class="btn gold" data-a="finish">完成修練</button><button class="btn alt sm" data-a="giveup">放棄</button><div class="dim" style="margin-top:8px">可以先去其他頁面看看，計時不會停止</div></div>';
 }
+function hourOpts(from, to, sel) {
+  let h = ''; const d = new Date(from); d.setMinutes(0, 0, 0);
+  for (let t = d.getTime(); t <= to; t += 3600e3) { const x = new Date(t); h += '<option value="' + t + '"' + (t === sel ? ' selected' : '') + '>' + pad(x.getHours()) + ' 時</option>'; }
+  return h;
+}
+const minOpts = sel => Array.from({ length: 60 }, (_, m) => '<option value="' + m + '"' + (m === sel ? ' selected' : '') + '>' + pad(m) + ' 分</option>').join('');
+const hourOf = t => { const d = new Date(t); d.setMinutes(0, 0, 0); return d.getTime(); };
+function timePick(idH, idM, ts, from, to, act) {
+  return '<select id="' + idH + '" data-ch="' + act + '">' + hourOpts(from, to, hourOf(ts)) + '</select><select id="' + idM + '" data-ch="' + act + '">' + minOpts(new Date(ts).getMinutes()) + '</select>';
+}
+function readPick(idH, idM, from, to) { const h = +document.getElementById(idH).value, m = +document.getElementById(idM).value; return Math.max(from, Math.min(to, h + m * 60e3)); }
+function pendSec(p) { return Math.max(0, Math.floor((p.end - p.start - restMs(p.rests, p.start, p.end)) / 1000)); }
 function pendingView() {
-  const p = S.pending, s = skillById(p.skillId);
-  return '<div style="padding-top:16px"><div class="px"><h3>修練完成</h3><div style="font-size:16px">' + titleHTML(s, false) + '</div><div style="font-size:30px;margin:8px 0">' + fmtDur(p.sec) + '</div>' +
-    (p.sec < QUALIFY_SEC ? '<div class="warn" style="font-size:13px">未滿 5 分鐘，不計入連續天數（時數仍會累積）</div>' : '') + '</div>' +
+  const p = S.pending, s = skillById(p.skillId), st = new Date(p.start);
+  const max = Math.min(p.real || p.end, p.start + MAX_SES);
+  return '<div style="padding-top:16px"><div class="px"><h3>修練完成</h3><div style="font-size:16px">' + titleHTML(s, false) + '</div><div style="font-size:30px;margin:8px 0" id="pdur">' + fmtDur(p.sec) + '</div>' +
+    (p.over ? '<div class="warn" style="font-size:13px">修練超過 10 小時，請確認結束時間</div>' : '') +
+    '<div id="pwarn">' + (p.sec < QUALIFY_SEC ? '<div class="warn" style="font-size:13px">未滿 5 分鐘，收功時不會獲得經驗值，也不會被記錄</div>' : '') + '</div>' +
+    '<div class="dim" style="margin-top:8px">開始 ' + pad(st.getHours()) + ':' + pad(st.getMinutes()) + '　結束時間</div><div class="row" style="margin-top:4px">' + timePick('peH', 'peM', p.end, p.start, max, 'pendEnd') + '</div><div class="dim" style="font-size:12px;margin-top:4px">忘記按結束時，可以把結束時間往前調（最早到開始時間）</div></div>' +
     '<div class="px"><h3>修練筆記（可略過）</h3><textarea id="note" placeholder="今天練了什麼、有什麼心得？"></textarea><div id="phbox">' + (pendingPhoto ? '<img class="photoprev" src="' + pendingPhoto + '">' : '') + '</div><div class="btn alt sm fileb">附上一張照片<input type="file" id="ph" accept="image/*"></div></div><button class="btn gold" data-a="savePending">收功</button></div>';
 }
 function resultView() {
@@ -1105,7 +1135,7 @@ function logView() {
   if (!list.length) h += '<div class="empty">還沒有修練紀錄</div>';
   for (const s of list) {
     const sk = skillById(s.skillId), d = new Date(s.end);
-    h += '<div class="log"><div class="dim">' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '　' + Math.max(1, Math.round(s.sec / 60)) + ' 分鐘' + (s.flow ? '　<span style="color:#ffeeb0">心流</span>' : '') + '</div><div>' + (sk ? titleHTML(sk, false) : '（已刪除的技能）') + '</div>' + (s.note ? '<div style="font-size:14px;margin-top:3px;white-space:pre-wrap">' + esc(s.note) + '</div>' : '') + (s.photo ? '<img data-a="bigPhoto" data-v="' + s.photo + '" data-pid="' + s.photo + '" src="' + (getPhoto(s.photo) || '') + '" alt="">' : '') + '</div>';
+    h += '<div class="log"><div class="dim">' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '　' + Math.max(1, Math.round(s.sec / 60)) + ' 分鐘' + (s.flow ? '　<span style="color:#ffeeb0">心流</span>' : '') + (s.manual ? MANUAL_TAG : '') + '</div><div>' + (sk ? titleHTML(sk, false) : '（已刪除的技能）') + '</div>' + (s.note ? '<div style="font-size:14px;margin-top:3px;white-space:pre-wrap">' + esc(s.note) + '</div>' : '') + (s.photo ? '<img data-a="bigPhoto" data-v="' + s.photo + '" data-pid="' + s.photo + '" src="' + (getPhoto(s.photo) || '') + '" alt="">' : '') + '</div>';
   }
   return h + '</div>';
 }
@@ -1259,7 +1289,7 @@ function calDay(k) {
   if (!ses.length) h += '<div class="dim" style="margin-bottom:6px">（無）</div>';
   for (const x of ses) {
     const sk = skillById(x.skillId), t = new Date(x.start);
-    h += '<div class="log"><div class="dim">' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + '　' + Math.max(1, Math.round(x.sec / 60)) + ' 分鐘' + (x.flow ? '　<span style="color:#ffeeb0">心流</span>' : '') + '</div><div>' + (sk ? titleHTML(sk, false) : '（已刪除的技能）') + '</div>' + (x.note ? '<div style="font-size:14px;margin-top:3px;white-space:pre-wrap">' + esc(x.note) + '</div>' : '') + '</div>';
+    h += '<div class="log"><div class="dim">' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + '　' + Math.max(1, Math.round(x.sec / 60)) + ' 分鐘' + (x.flow ? '　<span style="color:#ffeeb0">心流</span>' : '') + (x.manual ? MANUAL_TAG : '') + '</div><div>' + (sk ? titleHTML(sk, false) : '（已刪除的技能）') + '</div>' + (x.note ? '<div style="font-size:14px;margin-top:3px;white-space:pre-wrap">' + esc(x.note) + '</div>' : '') + '</div>';
   }
   h += '<div class="dim" style="margin:8px 0 4px">行程</div>';
   if (!evs.length) h += '<div class="dim" style="margin-bottom:6px">（無）</div>';
@@ -1391,6 +1421,24 @@ async function setHours(id, hours) {
   if (r && (r.levelUp || r.ninjaUp || r.capHit) && await breakthroughs(r)) return;
   settingsModal();
 }
+let manF = null;
+function dayStartTs(now) { const k = dayKey(now), d = keyToDate(k); d.setHours(DAY_START_HOUR, 0, 0, 0); return d.getTime(); }
+function manModal() {
+  const now = nowTs(), from = dayStartTs(now);
+  if (!manF) manF = { skillId: selId || S.skills[0].id, start: Math.max(from, now - 3600e3), end: now, note: '' };
+  manF.start = Math.max(from, Math.min(now, manF.start)); manF.end = Math.max(from, Math.min(now, manF.end));
+  modal('<h2>補上今天的修練紀錄</h2><div class="dim">只能補登今天（清晨 5 點換日）的紀錄，不能和已有的紀錄重疊。</div>' +
+    '<div class="fset"><h4>技能</h4><select id="mfS" style="width:100%">' + S.skills.map(k => '<option value="' + k.id + '"' + (k.id === manF.skillId ? ' selected' : '') + '>' + esc(skillLabel(k)) + '</option>').join('') + '</select></div>' +
+    '<div class="fset"><h4>開始時間</h4><div class="row">' + timePick('mfSH', 'mfSM', manF.start, from, now, 'manCh') + '</div><h4 style="margin-top:8px">結束時間</h4><div class="row">' + timePick('mfEH', 'mfEM', manF.end, from, now, 'manCh') + '</div><div class="dim" id="mfD" style="margin-top:6px"></div></div>' +
+    '<textarea id="mfN" placeholder="修練筆記（選填）">' + esc(manF.note) + '</textarea><button class="btn gold" data-a="manSave">補登</button><button class="btn alt" data-a="manClose">取消</button>');
+  manDur();
+}
+function manRead() {
+  const now = nowTs(), from = dayStartTs(now);
+  manF.skillId = document.getElementById('mfS').value; manF.note = document.getElementById('mfN').value;
+  manF.start = readPick('mfSH', 'mfSM', from, now); manF.end = readPick('mfEH', 'mfEM', from, now);
+}
+function manDur() { const el = document.getElementById('mfD'); if (!el) return; manRead(); const sec = Math.floor((manF.end - manF.start) / 1000); el.textContent = sec > 0 ? '共 ' + fmtDur(sec) : '結束時間要晚於開始時間'; }
 function confirmModal(msg, yesAct, yesLabel, noLabel, v) {
   modal('<h2>確認</h2><div style="margin:8px 0 14px">' + msg + '</div><button class="btn" data-a="' + yesAct + '" data-v="' + (v || '') + '">' + yesLabel + '</button><button class="btn alt" data-a="closeModal">' + (noLabel || '取消') + '</button>');
 }
@@ -1541,14 +1589,50 @@ const A = {
   goalM(v) { tGoal = stepM(curGoal(), +v); render(); },
   startTrain() { Sfx.init(); Sfx.start(); S.active = { skillId: selId, start: Date.now(), goal: curGoal() }; tGoalFor = null; tab = 'train'; save(); render(); },
   finish() {
-    const sec = Math.floor((Date.now() - S.active.start) / 1000);
-    if (sec < QUALIFY_SEC) { modal('<h2>時間太短</h2><div style="margin:8px 0 14px">修練不滿 5 分鐘，不會獲得經驗值，也不會被記錄。</div><button class="btn" data-a="closeModal">繼續修練</button><button class="btn alt" data-a="giveupYes">放棄這次</button>'); return; }
-    S.pending = { skillId: S.active.skillId, start: S.active.start, end: nowTs(), sec, flow: sec >= (S.active.goal || goalMin()) * 60 + FLOW_SEC ? 1 : 0 }; S.active = null; pendingPhoto = null; save(); render();
+    const sec = actSec(S.active);
+    if (sec < QUALIFY_SEC && Date.now() - S.active.start < MAX_SES) { modal('<h2>時間太短</h2><div style="margin:8px 0 14px">修練不滿 5 分鐘，不會獲得經驗值，也不會被記錄。</div><button class="btn" data-a="closeModal">繼續修練</button><button class="btn alt" data-a="giveupYes">放棄這次</button>'); return; }
+    endRest(true);
+    const a = S.active, now = Date.now(), over = now - a.start > MAX_SES, end = over ? a.start + MAX_SES : now;
+    const p = { skillId: a.skillId, start: a.start, end, real: now, rests: a.rests || [], goal: a.goal || goalMin(), over: over ? 1 : 0 };
+    p.sec = pendSec(p); p.flow = p.sec >= p.goal * 60 + FLOW_SEC ? 1 : 0;
+    S.pending = p; S.active = null; pendingPhoto = null; save(); render();
   },
+  restOpen() { let m = 10; const draw = () => modal('<h2>休息一下</h2><div class="row" style="justify-content:center;margin:12px 0"><button class="btn alt sm" data-a="restM" data-v="-5">−</button><b style="min-width:80px;text-align:center;font-size:20px" id="rm">' + m + ' 分鐘</b><button class="btn alt sm" data-a="restM" data-v="5">＋</button></div><div class="dim">休息時計時暫停，最多 30 分鐘。時間到會發通知提醒你。</div><button class="btn" data-a="restGo">開始休息</button><button class="btn alt" data-a="closeModal">取消</button>'); A._restM = v => { m = Math.max(5, Math.min(30, m + (+v))); document.getElementById('rm').textContent = m + ' 分鐘'; }; A._restGo = () => {
+      const a = S.active; if (!a) return; const now = Date.now(); a.rest = { start: now, until: now + m * 60e3 };
+      const sk = skillById(a.skillId);
+      if (S.ntfy && S.ntfy.topic) fetch(NTFY + encodeURIComponent(S.ntfy.topic) + '?at=' + Math.floor(a.rest.until / 1000) + '&title=' + encodeURIComponent('練習') + '&sequence-id=' + restSeq(), { method: 'POST', body: '休息時間結束！繼續修練『' + (sk ? skillLabel(sk) : '') + '』吧！' }).catch(() => { });
+      save(); closeModal(); render(); toast('開始休息 ' + m + ' 分鐘'); }; draw(); },
+  restM(v) { A._restM(v); },
+  restGo() { A._restGo(); },
+  restEnd() { endRest(true); render(); toast('繼續修練'); },
+  pendEnd() { const p = S.pending; if (!p) return; const max = Math.min(p.real || p.end, p.start + MAX_SES); p.end = readPick('peH', 'peM', p.start, max); p.sec = pendSec(p); p.flow = p.sec >= (p.goal || goalMin()) * 60 + FLOW_SEC ? 1 : 0; save();
+    const n = document.getElementById('note'), keep = n ? n.value : ''; render(); const n2 = document.getElementById('note'); if (n2) n2.value = keep; },
+  pendDrop() { S.pending = null; pendingPhoto = null; save(); closeModal(); tab = 'train'; render(); toast('已放棄這次修練'); },
+  manOpen() { manF = null; manModal(); },
+  manCh() { manDur(); },
+  manClose() { manF = null; closeModal(); },
+  manSave() {
+    manRead(); const f = manF, sec = Math.floor((f.end - f.start) / 1000), sk = skillById(f.skillId);
+    if (!sk) return;
+    if (sec <= 0) { toast('結束時間要晚於開始時間'); return; }
+    if (sec < QUALIFY_SEC) { toast('不滿 5 分鐘，不能補登'); return; }
+    if (f.end - f.start > MAX_SES) { toast('一次最多 10 小時'); return; }
+    const clash = S.sessions.find(x => x.start < f.end && x.end > f.start) || (S.active && S.active.start < f.end ? S.active : null);
+    if (clash) { toast('這段時間和已有的修練紀錄重疊'); return; }
+    const r = addSession(S, f.skillId, sec, f.start, f.end, (f.note || '').trim(), null);
+    r.session.manual = 1; if (sec >= (sk.goal || goalMin()) * 60 + FLOW_SEC) r.session.flow = 1;
+    manF = null; closeModal(); lastResult = r; tab = 'train'; trainTab = 'train'; save(); render();
+    setTimeout(() => { const b = document.getElementById('rbar'); if (b) b.style.width = (r.after.progress * 100) + '%'; }, 100);
+    breakthroughs(r);
+  },
+  ntSave() { const v = (document.getElementById('ntTopic').value || '').trim(); if (!/^[A-Za-z0-9_-]{1,64}$/.test(v)) { toast('頻道名稱只能用英文、數字、- 和 _'); return; } if (v === S.ntfy.topic) { toast('頻道名稱沒有變更'); return; }
+    const old = encodeURIComponent(S.ntfy.topic); for (const seq of Object.keys(S.ntfyQ || {})) fetch(NTFY + old + '/' + seq, { method: 'DELETE' }).catch(() => { });
+    S.ntfy.topic = v; S.ntfyQ = {}; save(); settingsModal(); toast('已更新頻道名稱，提醒會重新排定'); },
   giveup() { confirmModal('放棄這次修練？時間不會被記錄。', 'giveupYes', '放棄', '繼續修練'); },
-  giveupYes() { S.active = null; save(); closeModal(); tab = 'train'; render(); },
+  giveupYes() { endRest(true); S.active = null; save(); closeModal(); tab = 'train'; render(); },
   savePending() {
     const p = S.pending; if (!p) return;
+    if (p.sec < QUALIFY_SEC) { confirmModal('結束時間調整後不滿 5 分鐘，不會獲得經驗值，也不會被記錄。確定放棄這次修練？', 'pendDrop', '放棄', '返回修改'); return; }
     const note = (document.getElementById('note') || {}).value || '';
     let pid = null; if (pendingPhoto) { pid = 'p' + p.end.toString(36); savePhoto(pid, pendingPhoto); }
     const r = addSession(S, p.skillId, p.sec, p.start, p.end, note.trim(), pid); if (p.flow) r.session.flow = 1;
@@ -1600,6 +1684,7 @@ document.addEventListener('click', e => {
   Sfx.init(); if (t.dataset.a !== 'startTrain') Sfx.tap();
   const f = A[t.dataset.a]; if (f) f(t.dataset.v, t, e);
 });
+document.addEventListener('change', e => { const c = e.target.dataset && e.target.dataset.ch; if (c && A[c]) A[c](e.target.value, e.target, e); });
 document.addEventListener('change', async e => {
   if (e.target.id !== 'ph' || !e.target.files[0]) return;
   try { pendingPhoto = await resizePhoto(e.target.files[0]); document.getElementById('phbox').innerHTML = '<img class="photoprev" src="' + pendingPhoto + '">'; } catch (er) { toast('照片讀取失敗'); }
