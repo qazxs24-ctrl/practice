@@ -71,6 +71,9 @@ input[type=time]{background:#0a0d26;color:var(--ink);border:0;box-shadow:inset 0
 img.lg{width:12px;height:17px;image-rendering:pixelated;vertical-align:-2px;margin:0 2px 0 6px}
 input[type=date]{background:#0a0d26;color:var(--ink);border:0;box-shadow:inset 0 0 0 2px var(--ln);padding:8px;font:inherit;border-radius:0}
 select{background:#0a0d26;color:var(--ink);border:0;box-shadow:inset 0 0 0 2px var(--ln);padding:8px;font:inherit;border-radius:0;margin-right:6px}
+.scrollbtn{position:absolute;right:8px;top:8px;width:46px;height:46px;border-radius:50%;background:#1b2150;box-shadow:0 0 0 2px var(--gold),0 3px 0 2px var(--shadow);display:flex;align-items:center;justify-content:center;z-index:4;padding:0}
+.scrollbtn img{width:32px;height:18px;image-rendering:pixelated}
+.scrollbtn i{position:absolute;right:-4px;top:-4px;min-width:18px;height:18px;border-radius:9px;background:#e03131;color:#fff;font-style:normal;font-size:12px;line-height:18px;text-align:center;padding:0 4px}
 .diffs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
 .timer{font-size:56px;text-align:center;letter-spacing:3px;margin:6px 0;text-shadow:0 4px 0 #000a}
 .heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px}
@@ -214,10 +217,12 @@ function skDmg(s) {
 }
 const lvNote = li => li.isMax ? '已達最高境界' : li.capped ? '已滿等，突破後才能繼續升級' : '下一級還需 ' + (li.need - li.into).toFixed(1) + ' 小時';
 function damageBonus(hours) { return 1 + 0.0018 * Math.min(Math.max(hours, 0), MAX_HOURS); }
+// 只看 app 內實際修練時數的階級（起始程度不算），也不超過技能本身的階級
+function actRank(s) { return Math.min(skLv(s).rank, levelInfo(s.sec / 3600).rank); }
 function ninjaRankIndex(skills) {
   let best = 0;
   for (const s of skills) {
-    const r = skLv(s).rank;
+    const r = actRank(s);
     const n = r >= 3 ? 3 : r >= 2 ? 2 : r >= 1 ? 1 : 0;
     if (n > best) best = n;
   }
@@ -284,6 +289,8 @@ function pendingRewards(state, now) {
   for (const k of Object.keys(dm)) if (dm[k].sec >= QUEST_SEC && !claimed['q:' + k]) out.push({ key: 'q:' + k, gems: QUEST_GEMS, label: '每日任務達成' });
   return out;
 }
+const isAch = r => !r.key.startsWith('q:');
+function claimableAch(state, now) { return pendingRewards(state, now || nowTs()).filter(isAch); }
 function applyRewards(state, list) {
   state.claimed = state.claimed || {};
   let g = 0;
@@ -306,9 +313,9 @@ function addSession(state, skillId, sec, startTs, endTs, note, photoId) {
   const ses = { id: 's' + endTs.toString(36), skillId, start: startTs, end: endTs, sec, note: note || '', photo: photoId || null };
   state.sessions.push(ses);
   const after = skLv(sk), nrAfter = ninjaRankIndex(state.skills);
-  const rewards = pendingRewards(state, endTs);
-  const gems = applyRewards(state, rewards);
-  return { session: ses, before, after, levelUp: after.idx > before.idx, rankUp: after.rank > before.rank, ninjaUp: nrAfter > nrBefore, ninjaRank: nrAfter, capHit: after.capped && !before.capped, rewards, gems };
+  const rewards = pendingRewards(state, endTs).filter(r => !isAch(r));
+  const gems = applyRewards(state, rewards), achNew = claimableAch(state, endTs).length;
+  return { session: ses, before, after, levelUp: after.idx > before.idx, rankUp: after.rank > before.rank, ninjaUp: nrAfter > nrBefore, ninjaRank: nrAfter, capHit: after.capped && !before.capped, rewards, gems, achNew };
 }
 
 if (false) module.exports = { RANKS, RANK_COLORS, HOURS_PER_LV, LEVEL_STARTS, levelInfo, damageBonus, ninjaRankIndex, dayKey, addDays, computeStats, pendingRewards, applyRewards, addSession, skillTitle, fmtDur, NINJA_RANKS, CATS };
@@ -940,7 +947,7 @@ function stats() { return computeStats(S.sessions, nowTs()); }
 const cfgJ = o => JSON.stringify(o).replace(/&/g, '&amp;').replace(/'/g, '&#39;');
 const skillLabel = s => s.cat + '．「' + s.name + '」之術';
 const rankColor = s => RANK_COLORS[skLv(s).rank];
-function fxTier(s) { const r = skLv(s).rank; return s.fx === undefined || s.fx === null ? r : Math.min(r, s.fx); }
+function fxTier(s) { const r = actRank(s); return s.fx === undefined || s.fx === null ? r : Math.min(r, s.fx); }
 function lookIdx() { return ninjaRankIndex(S.skills); }
 const SLOT_NAMES = { eyes: '眼睛', scarf: '領巾', pet: '寵物' };
 const ITEMS = [].concat(EYES.map(e => Object.assign({ slot: 'eyes' }, e)), SCARVES.map(e => Object.assign({ slot: 'scarf' }, e)), PETS.map(e => Object.assign({ slot: 'pet' }, e)));
@@ -982,14 +989,14 @@ function topbar() {
 }
 function nav() {
   const items = [['home', '道場', 'home'], ['skills', '技能', 'skills'], ['train', '修練', 'train'], ['cal', '行事曆', 'cal'], ['look', '外觀', 'look'], ['dungeon', '關卡', 'gate']];
-  return '<div class="nav">' + items.map(([k, l, ic]) => '<button data-a="tab" data-v="' + k + '" class="' + (tab === k || (k === 'home' && tab === 'gallery') ? 'on' : '') + '">' + icon(ic) + l + '</button>').join('') + '</div>';
+  return '<div class="nav">' + items.map(([k, l, ic]) => '<button data-a="tab" data-v="' + k + '" class="' + (tab === k || (k === 'home' && (tab === 'gallery' || tab === 'scroll')) ? 'on' : '') + '">' + icon(ic) + l + '</button>').join('') + '</div>';
 }
 function render() {
   if (stage) { stage.stop(); stage = null; }
   if (S.pending) tab = 'train';
   const locked = S.pending;
   let v = '';
-  if (tab === 'home') v = homeView(); else if (tab === 'skills') v = skillsView(); else if (tab === 'train') v = trainView(); else if (tab === 'cal') v = calView(); else if (tab === 'look') v = lookView(); else if (tab === 'gallery') v = galleryView();
+  if (tab === 'home') v = homeView(); else if (tab === 'skills') v = skillsView(); else if (tab === 'train') v = trainView(); else if (tab === 'cal') v = calView(); else if (tab === 'scroll') v = scrollView(); else if (tab === 'look') v = lookView(); else if (tab === 'gallery') v = galleryView();
   const gs0 = document.querySelector('.galscroll'), gsTop = gs0 ? gs0.scrollTop : 0;
   $app.innerHTML = (locked ? '' : topbar()) + '<div class="view' + (locked ? ' sa' : '') + '">' + (tab !== 'train' ? runBanner() : '') + v + '</div>' + (locked ? '' : nav());
   const gw = document.querySelector('.galwrap');
@@ -1044,7 +1051,7 @@ function tick() {
 function homeView() {
   const st = stats(), b = bestSkill();
   const cat = b ? fxCat(b) : '忍術', tier = b ? fxTier(b) : 0;
-  let h = '<div class="stagewrap"><canvas id="st" class="stage" data-cfg=\'' + cfgJ({ cat, tier, tap: 1, ...eqCfg(), label: b ? skillLabel(b) : '', lcolor: b ? rankColor(b) : '#fff' }) + '\'></canvas><div class="ov">' + (b ? titleHTML(b, true) : '見習忍者') + '</div></div>';
+  let h = '<div class="stagewrap"><canvas id="st" class="stage" data-cfg=\'' + cfgJ({ cat, tier, tap: 1, ...eqCfg(), label: b ? skillLabel(b) : '', lcolor: b ? rankColor(b) : '#fff' }) + '\'></canvas><div class="ov">' + (b ? titleHTML(b, true) : '見習忍者') + '</div>' + (S.skills.length ? '<button class="scrollbtn" data-a="openScroll" data-v="ach"><img src="' + scrollIcon() + '">' + (claimableAch(S).length ? '<i>' + claimableAch(S).length + '</i>' : '') + '</button>' : '') + '</div>';
   if (!S.skills.length) {
     h += '<div class="px"><h3>歡迎，見習忍者</h3><div class="dim" style="font-size:14px">每一次真實的修練，都會讓你的忍術升級。<br>先選定一項想精進的事，把它變成你的第一個忍術。</div><button class="btn" data-a="addSkill">創立第一個忍術</button></div>' + first7Card();
     return h;
@@ -1119,6 +1126,7 @@ function resultView() {
   const r = lastResult, s = skillById(r.session.skillId), li = r.after;
   let h = '<div style="padding-top:16px"><div class="px" style="text-align:center"><h3>本次修練</h3><div style="font-size:17px">' + titleHTML(s, true) + '</div><div style="font-size:34px;margin:8px 0">+' + (r.session.sec / 60).toFixed(r.session.sec >= 3600 ? 0 : 1) + ' 分</div><div class="bar" style="--c:' + li.color + '"><i id="rbar" style="width:' + ((r.levelUp ? 0 : r.before.progress) * 100) + '%"></i></div><div class="dim" style="margin-top:6px">' + lvNote(li) + '</div></div>';
   if (r.rewards.length) h += '<div class="px"><h3>獲得勾玉 +' + r.gems + '</h3>' + r.rewards.map(x => '<div class="ms ok"><span>' + esc(x.label) + '</span><span>+' + x.gems + '</span></div>').join('') + '</div>';
+  if (r.achNew) h += '<button class="px" style="display:block;width:100%;text-align:left" data-a="openScroll" data-v="ach"><h3>成就達成</h3><div>有 ' + r.achNew + ' 個成就可以領取，點這裡前往</div></button>';
   const st = stats();
   h += '<div class="px"><div class="grid3"><div class="stat"><b>' + st.streak + '</b><span>連續天數</span></div><div class="stat"><b>' + st.days + '</b><span>累積天數</span></div><div class="stat"><b>' + skDmg(s).toFixed(2) + '×</b><span>傷害加成</span></div></div></div>';
   return h + '<button class="btn" data-a="backHome">回到道場</button></div>';
@@ -1129,7 +1137,10 @@ function logView() {
   h += '<div class="px"><h3>近 7 日修練時間</h3>' + weekChart(st) + '</div>';
   const hrs = st.totalSec / 3600, cl = S.claimed || {};
   const ms = (arr, pre, val, unit) => arr.map(([n, g]) => '<div class="ms ' + (val >= n ? 'ok' : '') + '"><span>' + (val >= n ? '✔ ' : '') + (pre === 'hour' ? '累積 ' + n + ' 小時' : pre === 'streak' ? '連續 ' + n + ' 天' : '累積 ' + n + ' 天') + '</span><span>' + g + ' 勾玉</span></div>').join('');
-  h += '<div class="px"><h3>里程碑</h3>' + ms(STREAK_MS, 'streak', st.best) + '<div style="height:6px"></div>' + ms(DAYS_MS, 'days', st.days) + '<div style="height:6px"></div>' + ms(HOUR_MS, 'hour', hrs) + '</div>';
+  const real = S.sessions.filter(x => !x.sim), n = real.length, longest = n ? Math.max(...real.map(x => x.sec)) : 0;
+  const row = (a, b) => '<div class="ms"><span>' + a + '</span><span>' + b + '</span></div>';
+  h += '<div class="px"><h3>統計</h3>' + row('修練次數', n + ' 次') + row('平均每次', n ? fmtDur(real.reduce((a, x) => a + x.sec, 0) / n) : '—') + row('最長一次', n ? fmtDur(longest) : '—') + row('心流次數', flowCount() + ' 次') + row('補登次數', real.filter(x => x.manual).length + ' 次') + row('最長連續', st.best + ' 天') +
+    '<div class="dim" style="margin:8px 0 4px">各技能實際修練時數</div>' + S.skills.slice().sort((a, b) => b.sec - a.sec).map(k => row(titleHTML(k, false), fmtHours(k.sec) + ' 小時')).join('') + '</div>';
   h += '<div class="px"><h3>歷程</h3>';
   const list = S.sessions.slice().reverse().slice(0, 40);
   if (!list.length) h += '<div class="empty">還沒有修練紀錄</div>';
@@ -1139,9 +1150,26 @@ function logView() {
   }
   return h + '</div>';
 }
+let scrollTab = 'ach';
+let SCROLL_IC = null;
+function scrollIcon() {
+  if (SCROLL_IC) return SCROLL_IC;
+  const g = ['.oo..........oo.', 'orroooooooooorro', 'orrpppppppppprro', 'orrpkkkkkkkkprro', 'orrpppppppppprro', 'orrpkkkkkkppprro', 'orrpppppppppprro', 'orroooooooooorro', '.oo..........oo.'];
+  SCROLL_IC = spriteCanvas(g, { '.': null, o: '#2a1a10', r: '#c0392b', p: '#f3e6c4', k: '#8a7a5a' }).toDataURL(); return SCROLL_IC;
+}
+function scrollView() {
+  let h = '<button class="btn alt sm" data-a="backHome" style="margin-top:12px">← 返回道場</button>' + tabsHTML('scrollTab', scrollTab, [['quest', '任務'], ['ach', '成就']]);
+  if (scrollTab === 'quest') return h + '<div class="px"><h3>任務</h3><div class="empty">任務功能待更新</div></div>';
+  const st = stats(), cl = S.claimed || {}, can = {}; for (const r of claimableAch(S)) can[r.key] = 1;
+  const grp = (title, arr, pre, val, lab) => '<div class="px"><h3>' + title + '</h3>' + arr.map(([n, g]) => {
+    const k = pre + n, done = !!cl[k], ok = !!can[k];
+    return '<div class="ms ' + (done ? 'ok' : '') + '"><span>' + (done ? '✔ ' : '') + lab(n) + (done || ok ? '' : '<span class="dim">　' + Math.floor(Math.min(val, n)) + '／' + n + '</span>') + '</span><span>' + (ok ? '<button class="btn sm" style="margin:0;padding:4px 10px" data-a="claim" data-v="' + k + '">領取 ' + g + ' 勾玉</button>' : g + ' 勾玉') + '</span></div>';
+  }).join('') + '</div>';
+  return h + grp('連續修練', STREAK_MS, 'streak', st.best, n => '連續 ' + n + ' 天') + grp('累積天數', DAYS_MS, 'days', st.days, n => '累積 ' + n + ' 天') + grp('累積時數', HOUR_MS, 'hour', st.totalSec / 3600, n => '累積 ' + n + ' 小時');
+}
 function galleryView() {
   if (galLook === null) galLook = lookIdx();
-  const nr = lookIdx(), bestRank = c => Math.max(-1, ...S.skills.filter(s => s.cat === c).map(s => skLv(s).rank));
+  const nr = lookIdx(), bestRank = c => Math.max(-1, ...S.skills.filter(s => s.cat === c).map(s => actRank(s)));
   const lookOK = galLook <= nr, fxOK = galTier <= bestRank(galCat);
   let h = '<div class="galwrap"><div class="galfix"><button class="btn alt sm" data-a="backHome" style="margin-top:12px">← 返回道場</button><h3 style="color:var(--gold);font-weight:normal;margin:6px 0">素材圖鑑</h3><div class="stagewrap"><canvas id="st" class="stage" data-cfg=\'' + cfgJ({ cat: galCat, tier: galTier, train: 1, look: galLook, eyes: galEyes, scarf: galScarf, pet: galPet, label: galCat + '．' + FXNAMES[galCat][galTier], lcolor: RANK_COLORS[galTier] }) + '\'></canvas></div>';
   h += '<div class="px"><div>' + galCat + '．' + FXNAMES[galCat][galTier] + '　<span style="color:' + RANK_COLORS[galTier] + '">' + RANKS[galTier] + '級</span>　<span class="dim">' + (fxOK ? '已解鎖' : '未解鎖（' + RANKS[galTier] + ' 級解鎖）') + '</span></div><div style="margin-top:4px">' + LOOKS[galLook].name + '　<span class="dim">' + LOOKS[galLook].need + '　' + (lookOK ? '已解鎖' : '未解鎖') + '</span></div></div>';
@@ -1331,7 +1359,7 @@ function evSave() {
 }
 /* ---------- 技能 modal ---------- */
 let newCat = '忍術';
-let fm = null, newDiff = 'hard', newName = '';
+let fm = null, newDiff = 'hard', newName = '', newBase = 0;
 const WD = ['一', '二', '三', '四', '五', '六', '日'], WDN = [1, 2, 3, 4, 5, 6, 0];
 function fmFrom(s) {
   return { days: s && s.days !== undefined ? (s.days ? s.days.slice() : []) : [0, 1, 2, 3, 4, 5, 6], free: !!(s && s.days === null), ron: s && s.remind ? !!s.remind.on : !s, pre: s && s.remind ? s.remind.pre !== false : true, rt: s && s.remind && s.remind.t ? s.remind.t : '20:00', goal: (s && s.goal) || goalMin() };
@@ -1345,6 +1373,12 @@ function schedHTML() {
   return h;
 }
 function redrawSched() { const t = document.getElementById('fmT'); if (t) fm.rt = t.value || fm.rt; const b = document.getElementById('sched'); if (b) b.innerHTML = schedHTML(); }
+const diffMax = d => d === 'easy' ? 3 : d === 'mid' ? 4 : 5;
+function baseHTML() {
+  const mx = diffMax(newDiff); if (newBase > mx) newBase = mx;
+  return '<h3 style="color:var(--gold);font-weight:normal;margin:12px 0 0">已掌握的程度</h3><div class="chips">' + [0, 1, 2, 3, 4, 5].map(r => '<button class="chip ' + (r === newBase ? 'on' : '') + (r > mx ? ' lock' : '') + '" style="color:' + RANK_COLORS[r] + '" data-a="pickBase" data-v="' + r + '">' + (r ? RANKS[r] : '從頭開始') + '</button>').join('') + '</div>' +
+    '<div class="dim">' + (newBase ? '選 ' + RANKS[newBase] + '：代表已經修練過約 ' + LEVEL_STARTS[newBase * 5] + ' 小時，從 ' + RANKS[newBase] + ' 級 Lv.1 開始。' : '從 D 級 Lv.1 開始。') + '<br>C 約 50 小時、B 約 135 小時、A 約 265 小時、S 約 455 小時、SS 約 720 小時。' + (mx < 5 ? DIFF[newDiff].name + '難度最高只能選到 ' + RANKS[mx] + '，建立後就會滿等，需要突破才能繼續。' : '') + '<br><b style="color:#ff9b97;font-weight:normal">建立後無法修改。</b>起始程度不算進累積時數、成就、忍者階級和特效解鎖，這些只看在 app 內實際修練的時數。</div>';
+}
 function diffHTML() {
   return '<div class="diffs">' + Object.keys(DIFF).map(k => '<button class="cat ' + (k === newDiff ? 'on' : '') + '" data-a="pickDiff" data-v="' + k + '"><b>' + DIFF[k].name + '</b>' + (k === 'easy' ? '上限 A 級' : k === 'mid' ? '上限 S 級' : '可達 SS 級') + '</button>').join('') + '</div><div class="dim">依自己的標準選擇。<b style="color:#ff9b97;font-weight:normal">建立後無法修改。</b>簡單、中等達到上限後需要突破卷軸才能繼續升級，強度也較低。</div>';
 }
@@ -1370,10 +1404,10 @@ function slotConflict(selfId, days, t, goal) {
   return null;
 }
 function addSkillModal(keep) {
-  if (!keep) { newCat = '忍術'; newDiff = 'hard'; fm = fmFrom(null); newName = ''; } fmCtx = { add: 1 };
+  if (!keep) { newCat = '忍術'; newDiff = 'hard'; fm = fmFrom(null); newName = ''; newBase = 0; } fmCtx = { add: 1 };
   modal('<h2>新增技能</h2><div class="dim">名稱格式：類別．「○○」之術</div><input type="text" id="sn" maxlength="6" placeholder="例如：滑板、畫畫、日文" style="margin:10px 0" value="' + esc(newName) + '"><div class="cats">' +
     Object.keys(CATS).map(c => '<button class="cat ' + (c === newCat ? 'on' : '') + '" data-a="pickCat" data-v="' + c + '"><b style="color:' + CATS[c].color + '">' + c + '</b>' + CATS[c].desc + '</button>').join('') +
-    '</div><div class="dim">類別決定施展時的特效風格。新技能從 D 級 Lv.1 開始。</div><h3 style="color:var(--gold);font-weight:normal;margin:12px 0 0">難度</h3><div id="diffbox">' + diffHTML() + '</div><div id="sched">' + schedHTML() + '</div><button class="btn" data-a="createSkill">創立</button><button class="btn alt" data-a="closeModal">取消</button>');
+    '</div><div class="dim">類別決定施展時的特效風格。新技能從 D 級 Lv.1 開始。</div><h3 style="color:var(--gold);font-weight:normal;margin:12px 0 0">難度</h3><div id="diffbox">' + diffHTML() + '</div><div id="basebox">' + baseHTML() + '</div><div id="sched">' + schedHTML() + '</div><button class="btn" data-a="createSkill">創立</button><button class="btn alt" data-a="closeModal">取消</button>');
 }
 let skFx = 0;
 function skillModal(id) {
@@ -1381,7 +1415,7 @@ function skillModal(id) {
   const li = skLv(s);
   const bonus = skDmg(s);
   let h = '<h2>' + titleHTML(s, true) + '</h2><div class="chips">' + RANKS.map((r, i) => '<span class="chip ' + (i === li.rank ? 'on' : '') + '" style="color:' + RANK_COLORS[i] + '">' + r + '</span>').join('') + '</div>' +
-    '<div class="bar" style="--c:' + li.color + '"><i style="width:' + (li.progress * 100) + '%"></i></div><div class="dim" style="margin:6px 0">難度 ' + skDiff(s).name + '　累積 ' + fmtHours(s.sec) + ' 小時　傷害加成 ' + (bonus * 100).toFixed(0) + '%<br>' + lvNote(li) + '</div>' + (li.capped ? '<button class="btn gold" data-a="lbOpen" data-v="' + s.id + '">突破</button>' : '') + '<div class="dim" style="margin:2px 0 4px">' + schedText(s) + '</div><button class="btn alt sm" data-a="editSched" data-v="' + s.id + '">修練設定</button>' +
+    '<div class="bar" style="--c:' + li.color + '"><i style="width:' + (li.progress * 100) + '%"></i></div><div class="dim" style="margin:6px 0">難度 ' + skDiff(s).name + (s.base ? '　起始 ' + RANKS[levelInfo(s.base / 3600).rank] + '（' + fmtHours(s.base) + ' 小時）' : '') + '　實際修練 ' + fmtHours(s.sec) + ' 小時　傷害加成 ' + (bonus * 100).toFixed(0) + '%<br>' + lvNote(li) + '</div>' + (li.capped ? '<button class="btn gold" data-a="lbOpen" data-v="' + s.id + '">突破</button>' : '') + '<div class="dim" style="margin:2px 0 4px">' + schedText(s) + '</div><button class="btn alt sm" data-a="editSched" data-v="' + s.id + '">修練設定</button>' +
     '<h3 style="color:var(--gold);font-weight:normal;margin:12px 0 4px">施術特效</h3><div class="chips" id="famchips" style="margin-bottom:6px"></div><div class="stagewrap"><canvas id="mst" class="stage"></canvas></div><div class="chips" id="fxchips"></div><div class="dim">點選已解鎖的特效即可裝備（◆ 為目前裝備），修練畫面會用它攻擊木樁</div>' +
     '<button class="btn alt" data-a="closeModal">關閉</button><button class="btn alt sm" data-a="delSkill" data-v="' + s.id + '" style="color:#ff9b97">刪除技能</button>';
   modal(h);
@@ -1392,7 +1426,7 @@ function skillModal(id) {
 function drawFxChips() {
   const s = modalStage.skill, li = skLv(s);
   document.getElementById('famchips').innerHTML = '<button class="chip ' + (!s.fam ? 'on' : '') + '" data-a="fam" data-v="">' + s.cat + '特效</button>' + FAMS.map(f => '<button class="chip ' + (s.fam === f ? 'on' : '') + '" data-a="fam" data-v="' + f + '">' + f + '系列</button>').join('');
-  document.getElementById('fxchips').innerHTML = FXNAMES[fxCat(s)].map((n, i) => '<button class="chip ' + (i <= li.rank ? '' : 'lock') + (i === skFx ? ' on' : '') + '" style="color:' + RANK_COLORS[i] + '" data-a="fx" data-v="' + i + '">' + (i <= li.rank ? '' : '🔒') + (i === fxTier(s) ? '◆' : '') + n + '</button>').join('');
+  document.getElementById('fxchips').innerHTML = FXNAMES[fxCat(s)].map((n, i) => '<button class="chip ' + (i <= actRank(s) ? '' : 'lock') + (i === skFx ? ' on' : '') + '" style="color:' + RANK_COLORS[i] + '" data-a="fx" data-v="' + i + '">' + (i <= li.rank ? '' : '🔒') + (i === fxTier(s) ? '◆' : '') + n + '</button>').join('');
 }
 function settingsModal() {
   modal('<h2>設定</h2><div class="row" style="margin-bottom:10px"><span>音效</span><span class="sp"></span><button class="btn alt sm" data-a="toggleSound">' + (S.settings.sound ? '開啟' : '關閉') + '</button></div>' +
@@ -1416,7 +1450,7 @@ async function setHours(id, hours) {
   const target = Math.round(hours * 3600), delta = target - Math.round(k.sec);
   let r = null;
   if (delta > 0) { const end = nowTs(); r = addSession(S, id, delta, end - delta * 1000, end, '（模擬）'); r.session.sim = 1; }
-  else { k.sec = target; k.xp = Math.min(skXp(k), target); }
+  else { k.sec = target; k.xp = Math.min(skXp(k), target + (k.base || 0)); }
   save(); closeModal(); render();
   if (r && (r.levelUp || r.ninjaUp || r.capHit) && await breakthroughs(r)) return;
   settingsModal();
@@ -1425,20 +1459,32 @@ let manF = null;
 function dayStartTs(now) { const k = dayKey(now), d = keyToDate(k); d.setHours(DAY_START_HOUR, 0, 0, 0); return d.getTime(); }
 function manModal() {
   const now = nowTs(), from = dayStartTs(now);
-  if (!manF) manF = { skillId: selId || S.skills[0].id, start: Math.max(from, now - 3600e3), end: now, note: '' };
+  if (!manF) manF = { live: false, skillId: selId || S.skills[0].id, start: Math.max(from, now - 3600e3), end: now, note: '' };
+  if (manF.live) {
+    const lf = Math.max(from, now - MAX_SES);
+    manF.start = Math.max(lf, Math.min(now, manF.start));
+    modal('<h2>補上今天的修練紀錄</h2>' + manTabs() + '<div class="dim">忘了按開始？選擇開始時間後會直接進入修練畫面，從那時候接著計時。</div>' +
+      '<div class="fset"><h4>技能</h4><select id="mfS" style="width:100%">' + S.skills.map(k => '<option value="' + k.id + '"' + (k.id === manF.skillId ? ' selected' : '') + '>' + esc(skillLabel(k)) + '</option>').join('') + '</select></div>' +
+      '<div class="fset"><h4>開始時間</h4><div class="row">' + timePick('mfSH', 'mfSM', manF.start, lf, now, 'manCh') + '</div><div class="dim" id="mfD" style="margin-top:6px"></div></div>' +
+      '<button class="btn gold" data-a="manLive">從這個時間開始修練</button><button class="btn alt" data-a="manClose">取消</button>');
+    manDur(); return;
+  }
   manF.start = Math.max(from, Math.min(now, manF.start)); manF.end = Math.max(from, Math.min(now, manF.end));
-  modal('<h2>補上今天的修練紀錄</h2><div class="dim">只能補登今天（清晨 5 點換日）的紀錄，不能和已有的紀錄重疊。</div>' +
+  modal('<h2>補上今天的修練紀錄</h2>' + manTabs() + '<div class="dim">只能補登今天（清晨 5 點換日）的紀錄，不能和已有的紀錄重疊。</div>' +
     '<div class="fset"><h4>技能</h4><select id="mfS" style="width:100%">' + S.skills.map(k => '<option value="' + k.id + '"' + (k.id === manF.skillId ? ' selected' : '') + '>' + esc(skillLabel(k)) + '</option>').join('') + '</select></div>' +
     '<div class="fset"><h4>開始時間</h4><div class="row">' + timePick('mfSH', 'mfSM', manF.start, from, now, 'manCh') + '</div><h4 style="margin-top:8px">結束時間</h4><div class="row">' + timePick('mfEH', 'mfEM', manF.end, from, now, 'manCh') + '</div><div class="dim" id="mfD" style="margin-top:6px"></div></div>' +
     '<textarea id="mfN" placeholder="修練筆記（選填）">' + esc(manF.note) + '</textarea><button class="btn gold" data-a="manSave">補登</button><button class="btn alt" data-a="manClose">取消</button>');
   manDur();
 }
+const manTabs = () => '<div class="chips" style="margin:6px 0">' + [[0, '已結束'], [1, '進行中']].map(([k, l]) => '<button class="chip ' + (!!manF.live === !!k ? 'on' : '') + '" data-a="manMode" data-v="' + k + '">' + l + '</button>').join('') + '</div>';
 function manRead() {
   const now = nowTs(), from = dayStartTs(now);
-  manF.skillId = document.getElementById('mfS').value; manF.note = document.getElementById('mfN').value;
+  manF.skillId = document.getElementById('mfS').value;
+  if (manF.live) { manF.start = readPick('mfSH', 'mfSM', Math.max(from, now - MAX_SES), now); return; }
+  manF.note = document.getElementById('mfN').value;
   manF.start = readPick('mfSH', 'mfSM', from, now); manF.end = readPick('mfEH', 'mfEM', from, now);
 }
-function manDur() { const el = document.getElementById('mfD'); if (!el) return; manRead(); const sec = Math.floor((manF.end - manF.start) / 1000); el.textContent = sec > 0 ? '共 ' + fmtDur(sec) : '結束時間要晚於開始時間'; }
+function manDur() { const el = document.getElementById('mfD'); if (!el) return; manRead(); if (manF.live) { el.textContent = '已經修練 ' + fmtDur((nowTs() - manF.start) / 1000); return; } const sec = Math.floor((manF.end - manF.start) / 1000); el.textContent = sec > 0 ? '共 ' + fmtDur(sec) : '結束時間要晚於開始時間'; }
 function confirmModal(msg, yesAct, yesLabel, noLabel, v) {
   modal('<h2>確認</h2><div style="margin:8px 0 14px">' + msg + '</div><button class="btn" data-a="' + yesAct + '" data-v="' + (v || '') + '">' + yesLabel + '</button><button class="btn alt" data-a="closeModal">' + (noLabel || '取消') + '</button>');
 }
@@ -1549,17 +1595,23 @@ const A = {
     if (!n) { toast('請輸入技能名稱'); return; }
     if (S.skills.some(s => s.name === n && s.cat === newCat)) { toast('已有同名技能'); return; }
     const sc = readSched(null); if (!sc) return;
-    S.skills.push(Object.assign({ id: 'k' + Date.now().toString(36), name: n, cat: newCat, sec: 0, xp: 0, diff: newDiff, brk: 0, created: Date.now() }, sc));
-    save(); closeModal(); if (tab === 'home' || tab === 'train') { selId = S.skills[S.skills.length - 1].id; } render(); toast('新增了 ' + newCat + '．「' + n + '」之術');
+    const base = newBase ? LEVEL_STARTS[newBase * 5] * 3600 : 0, nk = Object.assign({ id: 'k' + Date.now().toString(36), name: n, cat: newCat, sec: 0, xp: base, base, diff: newDiff, brk: 0, created: Date.now() }, sc);
+    S.skills.push(nk);
+    save(); closeModal(); if (tab === 'home' || tab === 'train') { selId = nk.id; } render(); toast('新增了 ' + newCat + '．「' + n + '」之術');
+    if (skLv(nk).capped) setTimeout(() => lbModal(nk.id), 600);
   },
   openSkill(v) { skillModal(v); },
-  fx(v) { const i = +v, s = modalStage.skill, li = skLv(s); if (i > li.rank) { toast('達到 ' + RANKS[i] + ' 級解鎖'); return; } skFx = i; s.fx = i; save(); modalStage.set(fxCat(s), i, true, lookIdx(), true); drawFxChips(); toast('已裝備「' + FXNAMES[fxCat(s)][i] + '」'); },
+  fx(v) { const i = +v, s = modalStage.skill, li = skLv(s); if (i > actRank(s)) { toast('在 app 內修練累積 ' + LEVEL_STARTS[i * 5] + ' 小時解鎖'); return; } skFx = i; s.fx = i; save(); modalStage.set(fxCat(s), i, true, lookIdx(), true); drawFxChips(); toast('已裝備「' + FXNAMES[fxCat(s)][i] + '」'); },
   fam(v) { const s = modalStage.skill; s.fam = v || null; save(); modalStage.set(fxCat(s), skFx, true, lookIdx(), true); drawFxChips(); toast(v ? '已切換為「' + v + '」特效系列' : '已改回依類別特效'); },
   delSkill(v) { confirmModal('刪除這個技能？已累積的時數會一併消失，修練歷程保留。', 'delSkillYes', '確定刪除', '取消', v); },
   delSkillYes(v) { S.skills = S.skills.filter(s => s.id !== v); save(); closeModal(); render(); },
   closeModal() { closeModal(); },
   selSkill(v) { selId = v; render(); },
-  pickDiff(v) { newDiff = v; document.getElementById('diffbox').innerHTML = diffHTML(); },
+  pickDiff(v) { newDiff = v; document.getElementById('diffbox').innerHTML = diffHTML(); document.getElementById('basebox').innerHTML = baseHTML(); },
+  pickBase(v) { const r = +v; if (r > diffMax(newDiff)) { toast(DIFF[newDiff].name + '難度最高只能選到 ' + RANKS[diffMax(newDiff)]); return; } newBase = r; document.getElementById('basebox').innerHTML = baseHTML(); },
+  openScroll(v) { scrollTab = v || 'ach'; tab = 'scroll'; render(); window.scrollTo(0, 0); },
+  scrollTab(v) { scrollTab = v; render(); },
+  claim(v) { const r = claimableAch(S).find(x => x.key === v); if (!r) return; const g = applyRewards(S, [r]); save(); render(); Sfx.gem(); toast('獲得 ' + g + ' 勾玉'); },
   fmAll() { fm.free = false; fm.days = fm.days.length === 7 ? [] : [0, 1, 2, 3, 4, 5, 6]; redrawSched(); },
   fmFree() { fm.free = !fm.free; if (!fm.free && !fm.days.length) fm.days = [0, 1, 2, 3, 4, 5, 6]; redrawSched(); },
   fmDay(v) { if (fm.free) return; const d = +v; fm.days = fm.days.includes(d) ? fm.days.filter(x => x !== d) : fm.days.concat(d); redrawSched(); },
@@ -1593,7 +1645,7 @@ const A = {
     if (sec < QUALIFY_SEC && Date.now() - S.active.start < MAX_SES) { modal('<h2>時間太短</h2><div style="margin:8px 0 14px">修練不滿 5 分鐘，不會獲得經驗值，也不會被記錄。</div><button class="btn" data-a="closeModal">繼續修練</button><button class="btn alt" data-a="giveupYes">放棄這次</button>'); return; }
     endRest(true);
     const a = S.active, now = Date.now(), over = now - a.start > MAX_SES, end = over ? a.start + MAX_SES : now;
-    const p = { skillId: a.skillId, start: a.start, end, real: now, rests: a.rests || [], goal: a.goal || goalMin(), over: over ? 1 : 0 };
+    const p = { skillId: a.skillId, start: a.start, end, real: now, rests: a.rests || [], goal: a.goal || goalMin(), over: over ? 1 : 0, manual: a.manual ? 1 : 0 };
     p.sec = pendSec(p); p.flow = p.sec >= p.goal * 60 + FLOW_SEC ? 1 : 0;
     S.pending = p; S.active = null; pendingPhoto = null; save(); render();
   },
@@ -1609,6 +1661,16 @@ const A = {
     const n = document.getElementById('note'), keep = n ? n.value : ''; render(); const n2 = document.getElementById('note'); if (n2) n2.value = keep; },
   pendDrop() { S.pending = null; pendingPhoto = null; save(); closeModal(); tab = 'train'; render(); toast('已放棄這次修練'); },
   manOpen() { manF = null; manModal(); },
+  manMode(v) { manRead(); manF.live = v === '1'; manModal(); },
+  manLive() {
+    manRead(); const f = manF, now = nowTs();
+    if (S.active) { toast('已經有修練在進行中'); return; }
+    if (f.start >= now) { toast('開始時間要早於現在'); return; }
+    if (S.sessions.find(x => x.end > f.start && x.start < now)) { toast('這段時間和已有的修練紀錄重疊'); return; }
+    const sk = skillById(f.skillId); if (!sk) return;
+    S.active = { skillId: f.skillId, start: f.start, goal: sk.goal || goalMin(), manual: 1 };
+    selId = f.skillId; manF = null; closeModal(); tab = 'train'; trainTab = 'train'; save(); render(); toast('從 ' + pad(new Date(f.start).getHours()) + ':' + pad(new Date(f.start).getMinutes()) + ' 開始計時');
+  },
   manCh() { manDur(); },
   manClose() { manF = null; closeModal(); },
   manSave() {
@@ -1635,7 +1697,7 @@ const A = {
     if (p.sec < QUALIFY_SEC) { confirmModal('結束時間調整後不滿 5 分鐘，不會獲得經驗值，也不會被記錄。確定放棄這次修練？', 'pendDrop', '放棄', '返回修改'); return; }
     const note = (document.getElementById('note') || {}).value || '';
     let pid = null; if (pendingPhoto) { pid = 'p' + p.end.toString(36); savePhoto(pid, pendingPhoto); }
-    const r = addSession(S, p.skillId, p.sec, p.start, p.end, note.trim(), pid); if (p.flow) r.session.flow = 1;
+    const r = addSession(S, p.skillId, p.sec, p.start, p.end, note.trim(), pid); if (p.flow) r.session.flow = 1; if (p.manual) r.session.manual = 1;
     S.pending = null; pendingPhoto = null; lastResult = r; save(); render();
     setTimeout(() => { const b = document.getElementById('rbar'); if (b) b.style.width = (r.after.progress * 100) + '%'; }, 100);
     breakthroughs(r);
