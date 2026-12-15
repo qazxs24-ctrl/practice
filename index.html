@@ -411,9 +411,23 @@ function spriteCanvas(rows, pal, extra) {
   if (extra) for (const [i, j, k] of extra) { x.clearRect(i, j, 1, 1); x.fillStyle = pal[k] || k; x.fillRect(i, j, 1, 1); }
   return c;
 }
+
+/* ===== 新角色像素圖（168×105 新舞台） ===== */
+const NPAL = {"K": "#020202", "D": "#141c32", "N": "#27365a", "M": "#435777", "L": "#516591", "H": "#7387a7", "I": "#b9c3d7", "S": "#fbcba3", "s": "#e9977a", "R": "#c52930", "r": "#8e1b21", "E": "#4e2f19", "W": "#f4f4f4", "X": "#ff3b3b"};
+const NROWS = {"stand": [".......DDDDDDDDDD.......", "....DDDNNNNNNNNNNDD.....", "...DNNNNNNNNNNNNNNND....", "..DNNNNDNNNNNNNNNNDND...", ".DNNNNDNNNNNNNNNNNNDND..", ".DNDNDDNNDDDDDDDDDDDDND.", ".DDNNDDDDHHIIHHHHHHHDDD.", "DDDNNDMMHHHIHHHHHHHHHMDD", "DDNNNDMMDDDDDDDDDDDDDMDD", "DDNNNDDDsDDDssssssDDsDDD", "DDNNNDsssDDDDSSSSDDDsDDD", "DDDNNDsSDWDDSSSSSDDWDDDD", "DDDNNDsSSWEESSSSSEEWSDDD", "DDDNNDsSSSSSDDDDDSSSSDDD", ".DDDNNDsSDDDNNNNNDDDSDD.", ".DDDDNDDDNNNNNNNNNNNDDD.", "..DDDDNDNNNNNNNNNNNNDD..", "...DDDDDDNNNNNNNNNNDD...", "....DDDDDDDNNNNNNNDD....", ".....DrrDDDDDDDDDDD.....", "....DDDRrDDDsssDDDRD....", "...DNNDrRDDNDSDNDNRDD...", "..DNNNNDRDNDNDNDNNrDD...", ".DNNNNNDrDNNDNDNNNDDND..", "DNNNDNDDDNNDNDNNNNDDNND.", "DDNNNDDDNNDNDNNNNNDDDND.", ".DDDDDDDNDNDNNNNDNNDDD..", "..DDDDDDDNDNNNNDNNDDDD..", "..DNDDDDDDDDDDDDDDDDND..", "..DDDDrrRRRRRRRRRrDDDD..", "..DSSDDDDDDDDDDDDDDSSD..", "..DSsDDNDNNDDDDNNDNDSD..", "...DDDNDNNDNNNNDNDNDD...", "...DDNDNNDNNDDDNDNDND...", "...DDDDNNDNDDDNNDNDND...", "....DDDDDDDD.DDDDDDD....", ".....DDDDDD..DDDDDD.....", "......DNND....DDND......", "......DDDD....DDDD......", ".....DNNDD....DDNND.....", ".....DDDDD....DDDDD....."], "seal": [".......DDDDDDDDDD.......", "....DDDNNNNNNNNNNDD.....", "...DNNNNNNNNNNNNNNND....", "..DNNNNDNNNNNNNNNNDND...", ".DNNNNDNNNNNNNNNNNNDND..", ".DNDNDDNNDDDDDDDDDDDDND.", ".DDNNDDDDHHIIHHHHHHHDDD.", "DDDNNDLMHHHIHHHHHHHHHMDD", "DDNNNDMMDDDDDDDDDDDDDMDD", "DDNNNDDDsDDDssssssDDsDDD", "DDNNNDsssDDDDSSSSDDDsDDD", "DDDNNDsSDWDDSSSSSDDWDDDD", "DDDNNDsSSWNNSSSSSNNWSDDD", "DDDNNDsSSSSSDDDDDSSSSDDD", ".DDDNNDsSDDDNNNNNDDDSND.", ".DDDDNDDDNNNNNNNNNNNDDD.", "..DDDDNDNNNNNNNNNNNNDD..", "...DDDDDDNNNNNDNNNNDD...", "....DDDDDDDNNDSDNNDD....", ".....DrrDDDDDDSDDDD.....", "....DNDrrDDDsEsDDDRD....", "...DNNNDRDDNDSSSDNRDD...", "...DNNNNDDNDDSSsDNrDND..", "...DNNNDNNDDDSSDDNDNND..", "...DDNNNNDNNDsESSDDDNND.", "...DDDNNNDDDDDssSDNNDND.", "....DDDDDDDDDDDssDNNDDD.", ".....DDDDDDNDNNDDDDDND..", ".....DDDDDDDDDDDDDDDD...", ".....DrrRRRRRRRRRrD.....", ".....DDDDDDDDDDDDDD.....", "....DDDNNDNNNNNNNDND....", "....DDNNNNNNNDDDNNNND...", "...DDNNNNNNDDDDNNNNNND..", "...DDDNNNNDD.DDDNNNNDD..", "...DDDDDDDD...DDDDDDD...", "....DDDDDD.....DDDDD....", "....DNNDD.......DDND....", "...DDDDD........DDDDD...", "..DNNNDD........DDNNND..", "..DDDDDD........DDDDDD.."], "throw": ["............DDDDDDDDDD........", ".........DDDNNNNNNNNNNDD......", "........DNNNNNNNNNNNNNNND.....", ".......DNNNNDNNNNNNNNNNDND....", ".......DDNNDNNNNNNNNNNNNDND...", "......DDNNDDNNDDDDDDDDDDDDND..", "......DDNNDDDDHHIIHHHHHHHDDD..", ".....DDNNNDMMHHHIHHHHHHHHHMND.", ".....DDNNNDMMDDDDDDDDDDDDDMDD.", ".....DDNNNDDDsDDDssssssDDsDDD.", ".....DDDNNDsssDDDDSSSSDDDsDND.", ".....DDDNNDsSDWDDSSSSSDDWDDND.", ".....DDDNNDsSSWNNSSSSSNNWSDND.", ".....DDDDNDsSSSSSDDDDDSSSSDND.", "......DDDNNDsSDDDNNNNNDDDSDD..", ".......DDDNDDDNNNNNNNNNNNNND..", "........DDDNDNNNNNNNNNNNNDD...", ".........DDDDDNNNNNNNNNNDD....", "......DDDDIMDDDDNNNNNNNDD.....", "....DDNDSDMNDDDDDDDDDDrDND....", "...DNNDSSSDrNNDsssDDDrrDNND...", "...DDDSSSsDDNDNDSDNDNRDNNNND..", "...DDDsSsDsDNNDNDNDNNDDDNDNND.", "...DIMDsDNDDNNNDNDNNDSSDDDDNND", "..DIMMDDDDDDNNDNDNNDSSSSDNNDND", ".DIMMDD...DDNDNDNNNDsSSSSDNDDD", ".IMDD.....DDDNDNNNNNDsSssDDND.", "DDD........DDDDDDDDDDDDDDDDD..", "..........DrrrRRRRRRrrrD......", ".........DDDDDDDDDDDDDDDD.....", "........DNNNNNNNNNNDDNNNND....", ".......DNNNNNDDDNNNNNNNNNND...", "......DNNNNNNDDDDDDDNNNNNNDD..", "......DDDNNDDDD...DDDNNNNDDD..", "......DDDDDDDD.....DDDDDDDD...", ".......DDDDDD.......DDDDDDD...", "........DNND...........DNNND..", ".......DDDDD............DDDDD.", "......DNNNND............DDNNND", "......DDDDDD............DDDDDD"], "charge": ["........DDDDDDDDDD.......", ".....DDDNNNNNNNNNNDD.....", "....DNNNNNNNNNNNNNNND....", "...DNNNNDNNNNNNNNNNDND...", "..DNNNNDNNNNNNNNNNNNDND..", "..DNDNDDNNDDDDDDDDDDDDND.", "..DDNNDDDDHHIIHHHHHHHDDD.", ".DDDNNDLMHHHIHHHHHHHHHLDD", ".DDNNNDMMDDDDDDDDDDDDDLDD", ".DDNNNDDDsDDDssssssDDsDND", ".DDNNNDsssDDDDSSSSDDDsDND", ".DDDNNDsSDWDDSSSSSDDWDDND", ".DDDNNDsSSWNNSSSSSNNWSDND", ".DDDNNDsSSSSSDDDDDSSSSDDD", "..DDDNNDsSDDDNNNNNDDDSND.", "..DDDDNDDDNNNNNNNNNNNDDD.", "...DDDDNDNNNNNNNNNNNNDD..", "....DDDDDDNNNNNNNNNNDD...", ".....DDDDDDDNNNNNNNDD....", ".....DrrrDDDDDDDDDDD.....", ".....DDNDRDNDsssDNRDD....", "....DDNNNDNDNDSDNNDDDD...", "....DDNNNNDNDNDNDDNNND...", "....DDNNNNNDNDNDDNNNDD...", ".....DDNNNNNDNDDNNNNDD...", ".....DDNNNDDDDDDDDNDD....", ".....DDDNDDNNDDNNNDDD....", "......DDDDDNNNDDDDDD.....", ".....DrDDDDDNDLSSDD......", ".....DDrrrDDDDSSSSDDD....", "....DDNDDDsssDsSssDNND...", "...DDNNNNDsSssDssDNNNND..", "..DNNNNNNNDssDNDDNNNNNND.", "..DDNNNNNDDDDDDDDDDNNDDD.", "..DDDNNNDDD.....DDDDDDDD.", "...DDDDDDD.......DDDDDD..", "..DNDDDDD.........DNND...", ".DDDDD............DDDDD..", "DNNND.............DDNNND.", "DDDDD.............DDDDDD."]};
+const NANCH = { stand: 11.5, seal: 11.5, throw: 16.5, charge: 12.5 }, NEYEDX = { stand: 0, seal: 0, throw: 5, charge: 1 };
+const EYEPATCH = {"base": ["sDDDD", "DWDDS", "SWEES"], "half": ["sDDDD", "DDDDS", "SWEES"], "closed": ["sDDDD", "DSSSS", "SDDDS"], "eye1": ["DDSSS", "SDDDD", "SWEED"], "eye2": ["SSSSS", "SSDSS", "SDSDS"], "eye3": ["DDDDS", "DWEES", "DEEWS"], "eye4": ["SSSSS", "DDDDS", "SWEES"], "eye5": ["sDDDD", "DWDDS", "SWXXS"]};
+function eyeRows(rows, dx, key) {
+  const g = rows.map(r => r.split('')), p = EYEPATCH[key] || EYEPATCH.base;
+  p.forEach((row, dy) => [...row].forEach((ch, i) => { const y = 10 + dy, x = 8 + dx + i; g[y][x] = ch; g[y][28 + 2 * dx - x] = ch; }));
+  return g.map(r => r.join(''));
+}
+const NSPC = {};
+function npose(k, eyes) { const key = k + '|' + (eyes || ''); if (NSPC[key]) return NSPC[key]; const c = spriteCanvas(eyeRows(NROWS[k], NEYEDX[k], eyes), NPAL); c.anch = NANCH[k]; return (NSPC[key] = c); }
+const BGIMG = new Image(); BGIMG.src = 'data:image/png;base64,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';
 const LOOKPAL = [{}, { N: '#2f6a4a', M: '#46906a' }, { N: '#2f5fa8', M: '#4a82d0' }, { N: '#5a2f8a', M: '#7a4ab0', g: '#ffd43b' }];
 const LOOKEXTRA = [[], [], [[10, 20, 'y'], [21, 20, 'y'], [10, 23, 'y'], [21, 23, 'y']], [[10, 20, 'y'], [21, 20, 'y'], [10, 23, 'y'], [21, 23, 'y'], [15, 2, 'y'], [16, 2, 'y'], [15, 3, 'y'], [16, 3, 'y']]];
-/* ===== 裝備素材清單（之後新增的眼睛／領巾／寵物只要加在這裡，就會出現在外觀頁與素材圖鑑） ===== */
+/* ===== 裝備素材清單（之後新增的眼睛／寵物只要加在這裡，就會出現在外觀頁與素材圖鑑） ===== */
 const EYES = [
   { id: 'eye1', name: '銳利之眼', desc: '眉間壓低、目光銳利的眼神，像隨時準備出手。', extra: [[10, 8, 'n'], [14, 8, 'n'], [21, 8, 'n'], [11, 9, 'b'], [20, 9, 'b'], [11, 10, 'S'], [12, 10, 'S'], [13, 10, 'S'], [18, 10, 'S'], [19, 10, 'S'], [20, 10, 'S']] },
   { id: 'eye2', name: '笑眼', desc: '彎彎的笑眼，看起來心情很好。', extra: [[11, 8, 's'], [12, 8, 'b'], [13, 8, 's'], [18, 8, 's'], [19, 8, 'b'], [20, 8, 's'], [11, 9, 'b'], [12, 9, 's'], [19, 9, 's'], [20, 9, 'b']] },
@@ -421,26 +435,10 @@ const EYES = [
   { id: 'eye4', name: '睏倦之眼', desc: '半睡半醒的眼神，修練到深夜的人很適合。', extra: [[11, 8, 'S'], [12, 8, 'S'], [13, 8, 'S'], [18, 8, 'S'], [19, 8, 'S'], [20, 8, 'S'], [11, 9, 'b'], [20, 9, 'b']] },
   { id: 'eye5', name: '赤瞳', desc: '泛著紅光的眼睛，據說是修練有成的象徵。', extra: [[11, 9, '#ff3b3b'], [12, 9, '#ff3b3b'], [13, 9, '#ff3b3b'], [18, 9, '#ff3b3b'], [19, 9, '#ff3b3b'], [20, 9, '#ff3b3b'], [11, 10, '#8a0f18'], [12, 10, '#ff3b3b'], [13, 10, '#8a0f18'], [18, 10, '#8a0f18'], [19, 10, '#ff3b3b'], [20, 10, '#8a0f18']] },
 ];
-const SCARVES = [
-  { id: 'scarf1', name: '翠綠領巾', desc: '像竹林一樣清爽的綠色領巾。', pal: { r: '#3fbf6a', R: '#27804a' } },
-  { id: 'scarf2', name: '天藍領巾', desc: '晴空顏色的領巾，輕盈又醒目。', pal: { r: '#4fa8ff', R: '#2a6fc0' } },
-  { id: 'scarf3', name: '紫電領巾', desc: '帶著神祕氣息的紫色領巾。', pal: { r: '#b878ff', R: '#7a4ab0' } },
-  { id: 'scarf4', name: '純白領巾', desc: '潔白如雪的領巾，夜裡特別顯眼。', pal: { r: '#f4f6ff', R: '#b9c2da' } },
-  { id: 'scarf5', name: '金色領巾', desc: '閃著金光的領巾，只有堅持下來的忍者才配得上。', pal: { r: '#ffd43b', R: '#c9971a' } },
-];
+const SCARVES = []; // 領巾已取消
 const PETS = [
-  {
-    id: 'dog', name: '柴犬', desc: '忠心耿耿的柴犬，一路陪在你的身邊。施展忍術時會氣呼呼地瞪著你。',
-    pal: { o: '#e8913a', O: '#b8651f', w: '#fff1d6', b: '#10131f', p: '#ff8fa3', r: '#e8413c' },
-    normal: ['....ooooo......ooooo....', '....ooOoo......ooOoo....', '.....oOoOOOOOOOOoOo.....', '.....oOOooooooooOOo.....', '.....OowwoooooowwoO.....', '....OooooooooooooooO....', '...OooobboooooobboooO...', '..OoooobboooooobbooooO..', '..OoooooowwbbwwooooooO..', '..OooooowwwbbwwwoooooO..', '..OoooowwwwbwwwwwooooO..', '..OoooowwwbwwbwwwooooO..', '...OooowwwwbbwwwwoooO...', '...OoooowwwwwwwwooooO...', '....Ooooowwwwwwoooowwo..', '......OoowwwwwwooO.oooo.', '......OoowwwwwwooO...oo.', '......OoowwwwwwooO..oo..', '......OoowwwwwwooO.oo...', '......OoowwwwwwooOoo....', '......OwwwwwwwwwwOo.....', '......OwwwwwwwwwwOo.....', '......OOOOOOOOOOOO......', '........................'],
-    angry: ['....ooooo......ooooo....', '....ooOoo......ooOoo....', '.....oOoOOOOOOOOoOo.....', '.....oOOooooooooOOo.....', '.....OooooooooooooO.....', '....OobboooooooobboO....', '...OoooobboooobbooooO...', '..OoooobboooooobbooooO..', '..OoooobbwwbbwwbbooooO..', '..OooooowwwbbwwwoooooO..', '..OoooowwwwbwwwwwooooO..', '..OoooowwwbwwbwwwooooO..', '...OooowwwwrrwwwwoooO...', '...OoooowwrrrrwwooooO...', '....Ooooowwwwwwoooowwo..', '......OoowwwwwwooO.oooo.', '......OoowwwwwwooO...oo.', '......OoowwwwwwooO..oo..', '......OoowwwwwwooO.oo...', '......OoowwwwwwooOoo....', '......OwwwwwwwwwwOo.....', '......OwwwwwwwwwwOo.....', '......OOOOOOOOOOOO......', '........................'],
-  },
-  {
-    id: 'cat', name: '橘貓', desc: '懶洋洋的橘色虎斑貓，平常很乖，被打擾修練會露出兇相。',
-    pal: { o: '#f0a04a', O: '#c26a1c', w: '#fff1d6', b: '#10131f', p: '#ff8fa3', r: '#e8413c' },
-    normal: ['........................', '...Oooooo......oooooO...', '...Oopooo......ooopoO...', '....OopoOOOOOOOOopoO....', '....OOoooooOOoooooOO....', '....OooooOoOOoOooooO....', '...OooooOooooooOooooO...', '..OooooooooooooooooooO..', '..OoooobboooooobbooooO..', '..OoooobboooooobbooooO..', '..OoooooowwppwwooooooO..', '..OoowwowwwwwwwwowwooO..', '..OooowowwbbwbwwowoooO..', '...OowooowwbwwwooowoOoo.', '...OoooooowwwwooooooOoo.', '....OooooooooooooooO.OO.', '.......OoowwwwooO...oo..', '.......OOOwwwwOOO...OO..', '.......OoowwwwooO...oo..', '.......OOOwwwwOOO..OO...', '.......OwwwwwwwwO..oo...', '.......OwwwwwwwwOooo....', '.......OOOOOOOOOO.......', '........................'],
-    angry: ['........................', '...Oooooo......oooooO...', '...Oopooo......ooopoO...', '....OopoOOOOOOOOopoO....', '....OOoooooOOoooooOO....', '....OooooOoOOoOooooO....', '...OooooOooooooOooooO...', '..OooobboooooooobboooO..', '..OooooobboooobboooooO..', '..OoooobboooooobbooooO..', '..OoooobbwwppwwbbooooO..', '..OoowwowwwwwwwwowwooO..', '..OooowowwbbwbwwowoooO..', '...OowooowwbwwwooowoOoo.', '...OoooooowrrwooooooOoo.', '....OooooooooooooooO.OO.', '.......OoowwwwooO...oo..', '.......OOOwwwwOOO...OO..', '.......OoowwwwooO...oo..', '.......OOOwwwwOOO..OO...', '.......OwwwwwwwwO..oo...', '.......OwwwwwwwwOooo....', '.......OOOOOOOOOO.......', '........................'],
-  },
+  { id: 'dog', name: '柴犬', desc: '忠心耿耿的柴犬，一路陪在你的身邊。施展忍術時會氣呼呼地瞪著你。', pal: {"K": "#3a2112", "o": "#e8913a", "O": "#b8651f", "w": "#fff1d6", "v": "#e8d2b0", "b": "#10131f", "p": "#ff8fa3", "r": "#e8413c", "W": "#ffffff"}, normal: ["........................", "........................", "...KK..............KK...", "..KoOK............KOoK..", "..KopoK..........KopoK..", "..KoppoKKKKKKKKKKoppoK..", ".KooooooOooooooOooooooK.", ".KooooooooooooooooooooK.", "KooowoooooooooooooowoooK", "KooooooooooooooooooooooK", "KoooWboooooooooooobWoooK", "KooobboooooooooooobboooK", "KoowwoowwwwwwwwwwoowwooK", "KowwwwwwwwwbbwwwwwwwwwoK", "KwwwwwwwwwbwwbwwwwwwwwwK", ".KwwwwwwwwwbbwwwwwwwwwK.", "..KKwwwwwwwwwwwwwwwwKK..", "..KooOwwwwwwwwwwwwOooK..", ".KoooOwwwwwwwwwwwwOoooK.", ".KoooOwwwwwwwwwwwwOoooK.", ".KoooOwwwwKKKKwwwwOoooK.", ".KoowwKwwKwwwwKwwKwwooK.", ".KKKKKKKKKKKKKKKKKKKKKK.", "........................"], angry: ["........................", "........................", "...KK..............KK...", "..KoOK............KOoK..", "..KopoK..........KopoK..", "..KoppoKKKKKKKKKKoppoK..", ".KooooooOooooooOooooooK.", ".KooooooooooooooooooooK.", "KooowoooooooooooooowoooK", "KoooKKooooooooooooKKoooK", "KooooKboooooooooobKooooK", "KooooobooooooooooboooooK", "KoowwoowwwwwwwwwwoowwooK", "KowwwwwwwwwbbwwwwwwwwwoK", "KwwwwwwwwKKKKKKwwwwwwwwK", ".KwwwwwwwKWWWWKwwwwwwwK.", "..KKwwwwwwwwwwwwwwwwKK..", "..KooOwwwwwwwwwwwwOooK..", ".KoooOwwwwwwwwwwwwOoooK.", ".KoooOwwwwwwwwwwwwOoooK.", ".KoooOwwwwKKKKwwwwOoooK.", ".KoowwKwwKwwwwKwwKwwooK.", ".KKKKKKKKKKKKKKKKKKKKKK.", "........................"] },
+  { id: 'cat', name: '橘貓', desc: '懶洋洋的橘色虎斑貓，平常很乖，被打擾修練會露出兇相。', pal: {"K": "#3a2112", "o": "#f0a04a", "O": "#c26a1c", "w": "#fff1d6", "v": "#e8d2b0", "b": "#10131f", "p": "#ff8fa3", "r": "#e8413c", "W": "#ffffff", "g": "#7ad04a"}, normal: ["........................", "..K..................K..", "..KK................KK..", "..KpK..............KpK..", "..KppKKKKKKKKKKKKKKppK..", "..KpoooOoOooooOoOooopK..", ".KooooooOoOooOoOooooooK.", ".KOoooooooOooOoooooooOK.", "KOOoooooooOooOoooooooOOK", "KooooooooooooooooooooooK", "KooogboooooooooooobgoooK", "KooogboooooooooooobgoooK", "KOoooooowwwppwwwooooooOK", "KOoooowwwwbwwbwwwwooooOK", ".KoooowwwwwKKwwwwwooooK.", "..KKKooooooooooooooKKK..", "..KoooOwwwwwwwwwwOoooK..", ".KooOooOwwwwwwwwOooOooK.", ".KoooOooOwwwwwwOooOoooK.", ".KooOoOoowwwwwwooOoOooK.", ".KoooOooowKKKKwoooOoooK.", ".KoowKKwwKwwwwKwwKKwooK.", ".KKKKKKKKKKKKKKKKKKKKKK.", "........................"], angry: ["........................", "..K..................K..", "..KK................KK..", "..KpK..............KpK..", "..KppKKKKKKKKKKKKKKppK..", "..KpoooOoOooooOoOooopK..", ".KooooooOoOooOoOooooooK.", ".KOoooooooOooOoooooooOK.", "KOOoooooooOooOoooooooOOK", "KooKKooooooooooooooKKooK", "KoooKbKooooooooooKbKoooK", "KoooobKooooooooooKbooooK", "KOoooooowwwppwwwooooooOK", "KOoooowwwKKKKKKwwwooooOK", ".KoooowwwKWWWWKwwwooooK.", "..KKKooooooooooooooKKK..", "..KoooOwwwwwwwwwwOoooK..", ".KooOooOwwwwwwwwOooOooK.", ".KoooOooOwwwwwwOooOoooK.", ".KooOoOoowwwwwwooOoOooK.", ".KoooOooowKKKKwoooOoooK.", ".KoowKKwwKwwwwKwwKKwooK.", ".KKKKKKKKKKKKKKKKKKKKKK.", "........................"] },
 ];
 const SPRC = {};
 function poseRows(kind) {
@@ -460,13 +458,11 @@ function poseRows(kind) {
   }
   return g.map(q => q.join(''));
 }
-function sprites(rank, eyesId, scarfId) {
-  rank = rank || 0; const key = rank + '|' + (eyesId || '') + '|' + (scarfId || '');
+function sprites(rank, eyesId) {
+  const e = EYES.find(q => q.id === eyesId) ? eyesId : null, key = 'n|' + (e || '');
   if (SPRC[key]) return SPRC[key];
-  const sc = SCARVES.find(s => s.id === scarfId), ey = EYES.find(e => e.id === eyesId);
-  const pal = Object.assign({}, PAL, LOOKPAL[rank] || {}, sc ? sc.pal : {}), ex = (LOOKEXTRA[rank] || []).concat(ey ? ey.extra : []);
-  const base = spriteCanvas(NINJA, pal, ex), cast = spriteCanvas(NINJA_CAST, pal, ex);
-  return (SPRC[key] = { base, cast, prep: spriteCanvas(poseRows('prep'), pal, ex), throw: spriteCanvas(poseRows('throw'), pal, ex), cross: spriteCanvas(poseRows('cross'), pal, ex) });
+  const st = npose('stand', e), se = npose('seal', e), th = npose('throw', e);
+  return (SPRC[key] = { base: st, stand: st, cast: se, seal: se, prep: th, throw: th, cross: se, charge: npose('charge', e) });
 }
 const PETC = {};
 function petSprite(id, angry) {
@@ -476,61 +472,348 @@ function petSprite(id, angry) {
 
 function rng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
 
-const W = 160, H = 100;
+const W = 168, H = 105;
 let BG = null;
-function bgCanvas() {
-  if (BG) return BG;
-  const c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2;
-  const x = c.getContext('2d'); x.scale(2, 2);
-  const sky = ['#0b0e2b', '#10143a', '#161a46', '#1d1d52', '#2a2160', '#3a2766', '#512d6b', '#6e3470', '#8a3d6e'];
-  for (let i = 0; i < sky.length; i++) { x.fillStyle = sky[i]; x.fillRect(0, i * 8, W, 9); }
-  // 月亮
-  x.fillStyle = '#c9b8ff22'; for (let r = 18; r > 10; r -= 2) { x.beginPath(); x.arc(122, 22, r, 0, 7); x.fill(); }
-  x.fillStyle = '#fff0bd'; x.beginPath(); x.arc(122, 22, 10, 0, 7); x.fill();
-  x.fillStyle = '#e8d596'; x.fillRect(118, 18, 3, 3); x.fillRect(124, 25, 4, 3); x.fillRect(121, 28, 2, 2);
-  // 遠山
-  const mt = (base, amp, col, seed) => {
-    x.fillStyle = col;
-    for (let i = 0; i < W; i++) {
-      const h = base + Math.sin(i * 0.05 + seed) * amp + Math.sin(i * 0.13 + seed * 2) * amp * 0.4;
-      x.fillRect(i, Math.round(h), 1, H - h);
-    }
-  };
-  mt(56, 8, '#2a2860', 1); mt(64, 6, '#1d1f4d', 4);
-  // 五重塔
-  x.fillStyle = '#0d1029';
-  const px = 24, pb = 74;
-  x.fillRect(px - 1, pb - 38, 2, 6);
-  for (let i = 0; i < 4; i++) {
-    const wd = 22 - i * 4, y = pb - 8 - i * 9;
-    x.fillRect(px - wd / 2 - 3, y, wd + 6, 2);
-    x.fillRect(px - wd / 2 - 1, y - 1, wd + 2, 1);
-    x.fillRect(px - wd / 2, y + 2, wd, 7);
+function bgCanvas() { return BGIMG; }
+// 木樁（只有木頭）
+const DUMMY = document.createElement('canvas'); DUMMY.width = 26; DUMMY.height = 36;
+(function () {
+  const d = DUMMY.getContext('2d'); const P = (c, X, Y, w = 1, h = 1) => { d.fillStyle = c; d.fillRect(X, Y, w, h); };
+  const o = '#1c120a', dk = '#3d2612', m = '#6b4423', b = '#8a5a2e', l = '#b07a45', hi = '#d29a5a';
+  for (let y = 2; y < 36; y++) { [o, hi, l, b, b, m, m, dk, o].forEach((c, i) => P(c, 8 + i, y)); }
+  P(o, 9, 0, 7, 1); P(o, 8, 1); P(o, 16, 1); P(l, 9, 1, 4, 1); P(m, 13, 1, 3, 1);
+  for (let y = 9; y < 12; y++) for (let X = 1; X < 25; X++) { if (X >= 8 && X <= 16) continue; let c = b; if (y === 9) c = X < 12 ? hi : l; if (y === 11) c = dk; if (X === 1 || X === 24) c = o; else if (X === 2 || X === 23) c = m; P(c, X, y); }
+  for (let X = 1; X < 25; X++) { if (X >= 8 && X <= 16) continue; P(o, X, 8); P(o, X, 12); }
+  [[11, 4, 8], [13, 14, 23], [11, 17, 21], [12, 25, 33]].forEach(([gx, a, z]) => { for (let y = a; y < z; y++) if (y % 4) P(m, gx, y); });
+  P(dk, 12, 20, 2, 1); P(dk, 10, 30); P(dk, 14, 6);
+})();
+
+/* ===== 冰針系列特效（獨立引擎，畫整個舞台） ===== */
+function makeIce(x, IMG) {
+  const W = 168, H = 105, G = 80, CX = 46, DX = 136;
+  const ANCH = { stand: IMG.stand.anch, seal: IMG.seal.anch };
+  const SX = p => CX - Math.round(ANCH[p]), SY = p => G - IMG[p].height;
+// ---------- 木樁（只有木頭） ----------
+const dummy = document.createElement('canvas'); dummy.width = 26; dummy.height = 36;
+const FROSTN = [];
+(function drawDummy() {
+  const d = dummy.getContext('2d');
+  const P = (c, X, Y, w = 1, h = 1) => { d.fillStyle = c; d.fillRect(X, Y, w, h); };
+  const o = '#1c120a', dk = '#3d2612', m = '#6b4423', b = '#8a5a2e', l = '#b07a45', hi = '#d29a5a';
+  // post 9 wide, x 8..16, y 2..35
+  for (let y = 2; y < 36; y++) { [o, hi, l, b, b, m, m, dk, o].forEach((c, i) => P(c, 8 + i, y)); }
+  P(o, 9, 0, 7, 1); P(o, 8, 1); P(o, 16, 1); P(l, 9, 1, 4, 1); P(m, 13, 1, 3, 1);
+  // crossbar
+  for (let y = 9; y < 12; y++) for (let X = 1; X < 25; X++) {
+    if (X >= 8 && X <= 16) continue;
+    let c = b; if (y === 9) c = X < 12 ? hi : l; if (y === 11) c = dk; if (X === 1 || X === 24) c = o; else if (X === 2 || X === 23) c = m;
+    P(c, X, y);
   }
-  x.fillRect(px - 12, pb, 24, 8);
-  x.fillStyle = '#ffd96a'; for (let i = 0; i < 4; i++) { x.fillRect(px - 2, pb - 6 - i * 9, 1, 2); x.fillRect(px + 2, pb - 6 - i * 9, 1, 2); }
-  // 鳥居
-  x.fillStyle = '#9b2a33'; x.fillRect(128, 62, 3, 18); x.fillRect(146, 62, 3, 18);
-  x.fillRect(124, 58, 29, 3); x.fillRect(127, 63, 23, 2);
-  x.fillStyle = '#4a1218'; x.fillRect(124, 57, 29, 1);
-  // 竹子
-  for (const [bx, bh] of [[8, 50], [12, 40], [50, 56], [54, 44], [104, 52], [100, 60], [150, 46]]) {
-    x.fillStyle = '#17432f'; x.fillRect(bx, 80 - bh, 2, bh);
-    x.fillStyle = '#226b49'; for (let k = 0; k < bh; k += 9) x.fillRect(bx, 80 - k, 2, 1);
-    x.fillStyle = '#2e8a5c'; x.fillRect(bx + 2, 80 - bh + 4, 4, 1); x.fillRect(bx - 3, 80 - bh + 10, 3, 1);
+  for (let X = 1; X < 25; X++) { if (X >= 8 && X <= 16) continue; P(o, X, 8); P(o, X, 12); }
+  [[11, 4, 8], [13, 14, 23], [11, 17, 21], [12, 25, 33]].forEach(([gx, a, z]) => { for (let y = a; y < z; y++) if (y % 4) P(m, gx, y); });
+  P(dk, 12, 20, 2, 1); P(dk, 10, 30); P(dk, 14, 6);
+  const img = d.getImageData(0, 0, 26, 36).data;
+  for (let y = 0; y < 36; y++) for (let X = 0; X < 26; X++) if (img[(y * 26 + X) * 4 + 3]) FROSTN.push([X, y, Math.random()]);
+})();
+
+// ---------- 冰晶長槍（像素素材，指向右） ----------
+function crystal(L, Hh, spikes) {
+  const c = document.createElement('canvas'); c.width = L + 2; c.height = Hh * 2 + 7; const d = c.getContext('2d');
+  const cy = Hh + 3, P = (col, X, Y) => { d.fillStyle = col; d.fillRect(X, Y, 1, 1); };
+  const tip = Math.round(L * .26);
+  const half = X => X < tip ? Math.max(0, Math.round(Hh * X / tip)) : X > L - tip ? Math.max(0, Math.round(Hh * (L - X) / tip)) : Hh;
+  const fill = [];
+  for (let X = 0; X <= L; X++) { const h = half(X); for (let Y = cy - h; Y <= cy + h; Y++) fill.push([X + 1, Y, Y - cy, h, X]); }
+  const set = new Set(fill.map(f => f[0] + ',' + f[1]));
+  // 外框
+  fill.forEach(([X, Y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { if (!set.has((X + a) + ',' + (Y + b))) P('#123a5c', X + a, Y + b); }));
+  fill.forEach(([X, Y, dy, h, x0]) => {
+    let col = dy < 0 ? '#bfefff' : '#6cc4e8';
+    if (dy === 0) col = '#ffffff';
+    if (dy === -1) col = '#e8fbff';
+    if (dy === h && h > 0) col = '#2f78a8';
+    if (dy === -h && h > 1) col = '#9fe3f7';
+    if ((x0 + (dy < 0 ? -dy : dy)) % 7 === 0 && dy !== 0) col = dy < 0 ? '#ffffff' : '#9fe3f7'; // 切面
+    P(col, X, Y);
+  });
+  // 側邊冰刺
+  (spikes || []).forEach(([sx, up, len]) => { for (let i = 0; i < len; i++) { const Y = up ? cy - Hh - 1 - i : cy + Hh + 1 + i, X = sx + i; P('#123a5c', X - 1, Y); P(up ? '#e8fbff' : '#6cc4e8', X, Y); P('#123a5c', X + 1, Y); } P('#123a5c', sx + len - 1, up ? cy - Hh - 1 - len : cy + Hh + 1 + len); });
+  // 槍尖亮點
+  P('#ffffff', L - 1, cy); P('#ffffff', L - 2, cy);
+  return c;
+}
+const LANCE_S = crystal(58, 3, [[18, true, 4], [28, false, 3], [38, true, 3]]);
+const S_TIP = [78, 30];
+const LANCE_SS = crystal(40, 2, [[13, true, 3], [24, false, 2]]);
+const SHARD = [crystal(11, 2, []), crystal(8, 1, []), crystal(14, 2, [[5, true, 2]])];
+function drawSprite(img, X, Y, ang, len) {
+  x.save(); x.translate(Math.round(X), Math.round(Y)); x.rotate(ang);
+  const w = Math.max(1, Math.round(len == null ? img.width : len));
+  x.drawImage(img, img.width - w, 0, w, img.height, -w, -Math.floor(img.height / 2), w, img.height); x.restore();
+}
+// 冰封：圍著木樁長出的冰晶群
+let iceCrys = [], iceMask = null;
+function buildIceMask() {
+  const w = 40, h = 46, c = document.createElement('canvas'); c.width = w; c.height = h; const d = c.getContext('2d');
+  const pts = []; const n = 14;
+  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / n, rx = 17 + R(-5, 2) + (i % 3 === 0 ? 2 : 0), ry = 22 + R(-4, 3); pts.push([20 + Math.cos(a) * rx, Math.min(h + 1, 24 + Math.sin(a) * (ry + 6))]); }
+  const inside = (px, py) => { let o = false; for (let i = 0, j = n - 1; i < n; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) o = !o; } return o; };
+  const m = []; for (let y = 0; y < h; y++) { m[y] = []; for (let X = 0; X < w; X++) m[y][X] = inside(X + .5, y + .5); }
+  for (let y = 0; y < h; y++) for (let X = 0; X < w; X++) {
+    if (!m[y][X]) continue;
+    const edge = !m[y - 1]?.[X] || !m[y + 1]?.[X] || !m[y][X - 1] || !m[y][X + 1];
+    let col = '#8fd8f5';
+    if (edge) col = (y < 25 || X < 20) ? '#ffffff' : '#4aa8d8';
+    else if ((X + y) % 11 === 0 && X < 30) col = '#e8fbff';
+    else if (X > 28) col = '#6cc4e8';
+    d.fillStyle = col; d.fillRect(X, y, 1, 1);
   }
-  // 地面
-  x.fillStyle = '#1c2147'; x.fillRect(0, 78, W, 22);
-  x.fillStyle = '#262c5a'; x.fillRect(0, 78, W, 2);
-  x.fillStyle = '#171b3b'; for (let i = 0; i < W; i += 16) x.fillRect(i, 82, 1, 18);
-  for (let j = 88; j < H; j += 9) { x.fillRect(0, j, W, 1); }
-  x.fillStyle = '#323a74'; for (let i = 3; i < W; i += 16) x.fillRect(i, 80, 4, 1);
-  // 燈籠
-  x.fillStyle = '#0d1029'; x.fillRect(86, 66, 1, 12); x.fillRect(84, 64, 5, 1); x.fillRect(83, 78, 7, 2);
-  x.fillStyle = '#ffb347'; x.fillRect(85, 65, 3, 3);
-  BG = c; return c;
+  return { c, m, w, h };
+}
+function shatterIce(big) {
+  if (!iceMask) return;
+  const ox = DX - 20, oy = G - 46 + 1;
+  for (let y = 0; y < iceMask.h; y += 2) for (let X = 0; X < iceMask.w; X += 2) if (iceMask.m[y][X] && Math.random() < .55) {
+    const a = Math.atan2(y - 24, X - 20) + R(-.5, .5), v = R(25, big ? 110 : 80);
+    part({ x: ox + X, y: oy + y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 25, g: 140, life: R(.5, 1.1), max: 1.1, col: ICE[(X + y) % 5], s: Math.random() < .3 ? 2 : 1 });
+  }
+  whiteHold = .05; flash = big ? 1 : .6; flashCol = '#ffffff'; shake = big ? 5 : 4; hitstop = Math.max(hitstop, .1);
+  ice = 0; iceMask = null; frost = 1;
+}
+function makeIce(big) {
+  iceCrys = [];
+  const base = [[-14, -2, -2.4], [-10, -1, -2.0], [-6, 0, -1.75], [-2, 0, -1.55], [3, 0, -1.5], [7, 0, -1.3], [11, -1, -1.0], [15, -2, -0.75],
+    [-13, -18, -2.6], [13, -20, -0.5], [-9, -34, -2.2], [10, -36, -0.9], [0, -44, -1.57], [-16, -10, -2.9], [16, -12, -0.25]].map(([a, b, c]) => [Math.round(a * .75), Math.round(b * .75), c]);
+  base.forEach(([ox, oy, a], i) => iceCrys.push({ x: DX + ox, y: G + oy, ang: a + R(-.12, .12), L: (big ? 1.3 : 1) * (i < 8 ? R(12, 20) : R(8, 14)), img: SHARD[i % 3], t: i * .02 }));
+}
+// ---------- 狀態 ----------
+let tier = 0, T = 0, running = false;
+let pose = 'stand', parts = [], needles = [], lances = [], events = [], endAt = 3;
+let frost = 0, ice = 0, shatterT = -1, dummyHide = 0, hitstop = 0, shake = 0, flash = 0, flashCol = '#fff';
+let whiteHold = 0;
+let sky = 0, ground = 0, snow = false, eyeFrame = null, eyeGlow = 0, hits = 0, groupsHit = new Set();
+const TIERS = ['D', 'C', 'B', 'A', 'S', 'SS'];
+const ICE = ['#ffffff', '#e8fbff', '#bfefff', '#7fd3f0', '#4aa8d8'];
+const R = (a, b) => a + Math.random() * (b - a);
+const HAND = { throw2: [CX - 16.5 + 23, G - 40 + 24], seal: [CX - 11.5 + 15, G - 41 + 22], charge: [CX - 12.5 + 14, G - 40 + 30] };
+const HIT = [DX - 5, G - 21];
+
+function part(o) { parts.push(Object.assign({ vx: 0, vy: 0, life: 1, max: 1, col: ICE[2], s: 1, g: 0, tw: false }, o)); }
+function at(t, fn) { events.push({ t, fn, done: false }); }
+
+// 目標命中
+function impact(group, strong) {
+  if (groupsHit.has(group)) return; groupsHit.add(group); hits++;
+  const k = 1 + tier;
+  for (let i = 0; i < 8 * k; i++) part({ x: HIT[0] + R(-2, 2), y: HIT[1] + R(-6, 6), vx: R(-45, 8) * (0.6 + tier * 0.15), vy: R(-38, 22), g: 68, life: R(.3, .7), col: ICE[i % 4], s: i % 5 ? 1 : 2 });
+  frost = Math.min(1, frost + 0.12 + tier * 0.03);
+  shake = Math.max(shake, 1 + tier * 0.6); flash = Math.max(flash, .15 + tier * .05); flashCol = '#e8fbff';
+  if (strong && tier >= 3 && hitstop <= 0 && !stopDone) { hitstop = 0.28; stopDone = true; }
+}
+let stopDone = false;
+
+function heavyHit(n) {
+  hitstop = Math.max(hitstop, .14); shake = Math.max(shake, (3 + n) * 2); flash = Math.max(flash, .35); flashCol = '#e8fbff';
+  for (let i = 0; i < 26; i++) { const a = R(Math.PI * .5, Math.PI * 1.5); part({ x: HIT[0], y: HIT[1] + R(-8, 8), vx: Math.cos(a) * R(30, 90), vy: Math.sin(a) * R(20, 60), g: 80, life: R(.3, .7), max: .7, col: ICE[i % 4], s: i % 4 ? 1 : 2 }); }
+  if (n < 3) frost = Math.min(1, n * .45); else { frost = 1; ice = .01; iceMask = buildIceMask(); }
+}
+let ssCount = 0;
+function ssHit() {
+  ssCount++; hitstop = Math.max(hitstop, .06); shake = Math.max(shake, 2.5); frost = Math.min(1, frost + .12);
+  if (ssCount === 20) { frost = 1; ice = .01; iceMask = buildIceMask(); hitstop = .16; shake = 5; }
+}
+function spawnNeedles(n, from, opts) {
+  const [hx, hy] = from;
+  for (let i = 0; i < n; i++) {
+    const dy = (i - (n - 1) / 2) * (opts.spreadY || 2);
+    needles.push(Object.assign({ x: hx, y: hy + dy, ty: HIT[1] + dy * 0.6, sp: opts.sp || 260, len: opts.len || 4, th: opts.th || 1, ang: 0, state: 'fly', group: opts.groups ? opts.groups[i] : 0, acc: 0, trail: !!opts.trail }, opts.extra || {}));
+  }
+}
+function gather(dur, n, to) {
+  for (let i = 0; i < n; i++) {
+    const a = R(0, Math.PI * 2), r = R(10, 20);
+    part({ x: to[0] + Math.cos(a) * r, y: to[1] + Math.sin(a) * r, tx: to[0], ty: to[1], seek: true, life: dur, max: dur, col: ICE[1 + i % 3], delay: R(0, dur * 0.5) });
+  }
+}
+function auraMist(n) { for (let i = 0; i < n; i++) part({ x: CX + R(-12, 10), y: G - R(0, 2), vx: R(-5, 5), vy: R(-3, -1), life: R(.8, 1.6), max: 1.6, col: i % 2 ? '#dff6ff' : '#bfe6f5', s: 2, fade: true, mist: true }); }
+function auraCrystals(n) { for (let i = 0; i < n; i++) part({ x: CX + R(-18, 18), y: R(30, 68), vx: R(-2, 2), vy: R(3, 8), life: R(1.2, 2.2), max: 2.2, col: ICE[1], tw: true }); }
+
+// ---------- 各級腳本 ----------
+function build() {
+  events = []; parts = []; needles = []; lances = []; frost = 0; ice = 0; shatterT = -1; dummyHide = 0; hitstop = 0; shake = 0; flash = 0;
+  sky = 0; ground = 0; snow = false; whiteHold = 0; iceCrys = []; iceMask = null; eyeFrame = null; eyeGlow = 0; hits = 0; groupsHit = new Set(); stopDone = false; ssCount = 0; pose = 'stand'; T = 0;
+  const tr = tier;
+  if (tr === 0) { // D：結印，指尖一彈 3 根
+    at(0, () => pose = 'seal');
+    at(.35, () => spawnNeedles(3, HAND.seal, { sp: 180, groups: [0, 0, 0] }));
+    at(1.4, () => pose = 'stand'); endAt = 2.2;
+  }
+  if (tr === 1) { // C：結印＋少量粒子聚集，5 根拖冰霧
+    at(0, () => { pose = 'seal'; gather(.8, 10, HAND.seal); auraMist(6); });
+    at(1.0, () => spawnNeedles(3, HAND.seal, { sp: 225, trail: true, groups: [0, 0, 0] }));
+    at(1.12, () => spawnNeedles(2, HAND.seal, { sp: 225, trail: true, spreadY: 3, groups: [1, 1] }));
+    at(2.1, () => pose = 'stand'); endAt = 3;
+  }
+  if (tr === 2) { // B：像 C，半路爆開變粗並扇形散開
+    at(0, () => { pose = 'seal'; gather(.8, 10, HAND.seal); auraMist(8); auraCrystals(4); });
+    at(1.0, () => spawnNeedles(5, HAND.seal, { sp: 172, trail: true, spreadY: 1.5, groups: [0, 1, 2, 1, 0], len: 4, extra: { burstAt: 84 } }));
+    at(2.3, () => pose = 'stand'); endAt = 3.2;
+  }
+  if (tr === 3) { // A：結印，16 根懸空對準，依序射出（先慢後快），每根命中一次
+    at(0, () => { pose = 'seal'; auraMist(16); auraCrystals(8); gather(.9, 16, HAND.seal); });
+    for (let i = 0; i < 16; i++) at(.15 + i * .05, () => {
+      const a = -1.3 + (i >> 1) * (2.6 / 7), lx = 63 + (i % 2) * 6 + Math.cos(a) * 3, ly = 60 + Math.sin(a) * 14 + (i % 2) * 2;
+      const ang = Math.atan2(HIT[1] - ly, HIT[0] - lx);
+      lances.push({ kind: 'needle', x: lx, y: ly, ang, aim: ang, len: 0, L: 7, th: 2, state: 'grow', group: i, born: T, ord: i });
+      for (let k = 0; k < 4; k++) part({ x: lx, y: ly, vx: R(-15, 15), vy: R(-15, 15), life: .3, max: .3, col: ICE[0] });
+    });
+    at(1.1, () => lances.forEach(l => l.state = 'hold'));
+    // 先慢後快：間隔從 0.16 秒縮到 0.04 秒
+    let tt = 1.5; const order = [0, 15, 1, 14, 2, 13, 3, 12, 4, 11, 5, 10, 6, 9, 7, 8];
+    order.forEach((o, k) => { at(tt, () => lances.forEach(l => { if (l.ord === o) { l.state = 'fire'; l.v = 60; } })); tt += Math.max(.04, .16 - k * .012); });
+    at(tt + .5, () => { frost = 1; for (let i = 0; i < 40; i++) { const a = R(0, Math.PI * 2); part({ x: DX, y: G - 20, vx: Math.cos(a) * R(22, 68), vy: Math.sin(a) * R(22, 68), g: 30, life: R(.4, .9), max: .9, col: ICE[i % 4], s: i % 3 ? 1 : 2 }); } shake = 3; flash = .3; });
+    at(tt + .7, () => pose = 'stand'); endAt = tt + 1.8;
+  }
+  if (tr === 4) { // S：眼睛特寫（張→闔），一支巨大冰槍連擊三次，前兩次結霜、第三次冰封後碎裂
+    at(0, () => eyeFrame = 'open'); at(.28, () => eyeFrame = 'half'); at(.55, () => eyeFrame = 'closed'); at(.9, () => eyeFrame = null);
+    at(.9, () => { pose = 'seal'; auraMist(24); auraCrystals(14); gather(.8, 24, HAND.seal); });
+    at(1.05, () => { for (let i = 0; i < 3; i++) { const ang = Math.atan2(HIT[1] - S_TIP[1], HIT[0] - S_TIP[0]); lances.push({ kind: 'lance', img: LANCE_S, x: S_TIP[0], y: S_TIP[1], ang, aim: ang, len: 0, L: LANCE_S.width, state: 'grow', group: i * 2, born: T, heavy: i + 1 }); } });
+    [1.9, 2.9, 3.9].forEach((t, i) => at(t, () => { const l = lances.find(z => z.heavy === i + 1); if (l) { l.state = 'fire'; l.v = 40; } }));
+    at(5.0, () => shatterIce());
+    at(5.3, () => pose = 'stand'); endAt = 6.5;
+  }
+  if (tr === 5) { // SS：閉眼→突然張眼，暴雪冰原，20 支巨槍兩圈交錯圍住，兩支一組依序射出，冰封後碎裂
+    at(0, () => eyeFrame = 'closed'); at(.55, () => { snow = true; for (let i = 0; i < 220; i++) { const l = R(.3, 2.5); part({ x: R(0, W + 10), y: R(-2, H), vx: R(-52, -30), vy: R(38, 68), life: l, max: 2.5, col: i % 3 ? '#e6f4ff' : '#ffffff', snowP: true }); } eyeFrame = 'open'; whiteHold = .07; flash = 1; flashCol = '#ffffff'; shake = 2; }); at(1.0, () => { eyeFrame = null; });
+    at(1.0, () => { snow = true; pose = 'seal'; auraMist(40); auraCrystals(28); });
+    // 20 支 360 度圍繞，內外圈交錯；正對面的兩支（j 與 j+10）為一組
+    for (let j = 0; j < 20; j++) at(1.4 + j * .05, () => {
+      const a = j * Math.PI * 2 / 20, r = j % 2 ? 36 : 24;
+      const lx = HIT[0] + Math.cos(a) * r, ly = HIT[1] + Math.sin(a) * r * .66;
+      const ang = Math.atan2(HIT[1] - ly, HIT[0] - lx);
+      lances.push({ kind: 'lance', img: LANCE_SS, x: lx, y: ly, ang, aim: ang, len: 0, L: LANCE_SS.width, state: 'grow', group: j % 10, born: T, order: j });
+      for (let k = 0; k < 6; k++) part({ x: lx, y: ly, vx: R(-19, 19), vy: R(-19, 19), life: .3, max: .3, col: ICE[k % 2] });
+    });
+    at(2.6, () => lances.forEach(l => l.state = 'hold'));
+    [0, 2, 4, 6, 8, 1, 3, 5, 7, 9].forEach((g, k) => at(3.0 + k * .16, () => lances.forEach(l => { if (l.group === g) { l.state = 'fire'; l.v = 40; l.ss = true; } })));
+    at(5.2, () => shatterIce(true));
+    at(5.6, () => pose = 'stand'); at(6.4, () => snow = false); endAt = 7.6;
+  }
 }
 
+// ---------- 更新 ----------
+function update(dt) {
+  hitstop = 0;
+  T += dt;
+  events.forEach(e => { if (!e.done && T >= e.t) { e.done = true; e.fn(); } });
+  // 背景變化（SS）
+  const skyTarget = (tier === 5 && T > 1.0 && T < 6.4) ? 1 : 0; sky += (skyTarget - sky) * Math.min(1, dt * 2.5);
+  ground += (skyTarget - ground) * Math.min(1, dt * 1.5);
+  if (snow) for (let i = 0; i < 6; i++) part({ x: R(0, W + 70), y: -2, vx: R(-52, -30), vy: R(38, 68), life: 2.5, max: 2.5, col: i % 3 ? '#e6f4ff' : '#ffffff', snowP: true });
+  if (T < endAt - 1.2 && tier >= 1 && Math.random() < dt * (2 + tier * 3)) auraCrystals(1);
+  // 飛針
+  needles.forEach(n => {
+    if (n.burstAt && !n.burst && n.x >= n.burstAt) {
+      n.burst = true; n.len = 7; n.th = 2; const fan = (needles.indexOf(n) - 2) * 5; n.ty = HIT[1] + fan; n.sp *= 1.25;
+      for (let i = 0; i < 18; i++) { const a = R(0, Math.PI * 2); part({ x: n.x, y: n.y, vx: Math.cos(a) * R(15, 52), vy: Math.sin(a) * R(15, 52), life: R(.2, .5), max: .5, col: ICE[i % 3] }); }
+    }
+    const ang = Math.atan2(n.ty - n.y, HIT[0] - n.x); n.ang = ang;
+    n.x += Math.cos(ang) * n.sp * dt; n.y += Math.sin(ang) * n.sp * dt;
+    if (n.trail && Math.random() < .8) part({ x: n.x - Math.cos(ang) * n.len, y: n.y, vx: R(-4, 4), vy: R(-2, 2), life: .35, max: .35, col: '#dff6ff', fade: true });
+    if (n.x >= HIT[0]) { n.dead = true; impact(n.group, true); }
+  });
+  needles = needles.filter(n => !n.dead);
+  // 懸空針／長槍
+  lances.forEach(l => {
+    if (l.state === 'grow') { l.len = Math.min(l.L, l.len + dt * l.L * 2.2); if (Math.random() < .3) part({ x: l.x + R(-3, 3), y: l.y + R(-3, 3), life: .25, max: .25, col: ICE[0] }); }
+    if (l.state === 'aim') { l.ang += (l.aim - l.ang) * Math.min(1, dt * 3); }
+    if (l.state === 'hold' && l.kind === 'lance' && !l.heavy) { l.y += Math.sin((T + (l.order || 0)) * 6) * .08; }
+    if (l.state === 'fire') {
+      if (l.kind === 'needle') l.ang = Math.atan2(HIT[1] + ((l.group % 3) - 1) * 3 - l.y, HIT[0] - l.x); l.v = Math.min(390, l.v * (1 + dt * 7) + dt * 30);
+      l.x += Math.cos(l.ang) * l.v * dt; l.y += Math.sin(l.ang) * l.v * dt;
+      if (Math.random() < .9) part({ x: l.x - Math.cos(l.ang) * l.len, y: l.y - Math.sin(l.ang) * l.len, vx: R(-6, 6), vy: R(-6, 6), life: .4, max: .4, col: '#dff6ff', fade: true });
+      if (Math.hypot(l.x - HIT[0], l.y - HIT[1]) < 5 || (HIT[0] - l.x) * Math.cos(l.ang) + (HIT[1] - l.y) * Math.sin(l.ang) < 0) { l.dead = true; impact(l.group, true); if (l.kind === 'lance' && tier === 4) { groupsHit.add(l.group + 1); hits++; heavyHit(l.heavy); }
+        if (l.ss) ssHit(); }
+    }
+  });
+  lances = lances.filter(l => !l.dead);
+  if (ice > 0 && shatterT < 0) ice = Math.min(1, ice + dt * 3);
+  
+  if (dummyHide > 0) dummyHide -= dt;
+  iceCrys.forEach(c => c.t = Math.max(0, c.t - dt));
+  // 粒子
+  parts.forEach(p => {
+    if (p.delay > 0) { p.delay -= dt; return; }
+    if (p.seek) { p.x += (p.tx - p.x) * Math.min(1, dt * 3); p.y += (p.ty - p.y) * Math.min(1, dt * 3); }
+    p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+  });
+  parts = parts.filter(p => p.life > 0 && p.y < H + 4 && p.x > -10);
+  shake = Math.max(0, shake - dt * 8); if (whiteHold > 0) whiteHold -= dt; else flash = Math.max(0, flash - dt * (flashCol === '#ffffff' && flash > .5 ? 4 : 2.5));
+  if (frost > 0 && T > endAt - 0.8) frost = Math.max(0, frost - dt * 1.5);
+}
+
+// ---------- 繪製 ----------
+const px = (c, X, Y, w = 1, h = 1) => { x.fillStyle = c; x.fillRect(Math.round(X), Math.round(Y), w, h); };
+function drawLine(X, Y, ang, L, th, cols) {
+  const c = Math.cos(ang), s = Math.sin(ang);
+  for (let i = 0; i < L; i++) {
+    const col = i === 0 ? cols[0] : i < L * .45 ? cols[1] : cols[2];
+    px(col, X - c * i, Y - s * i);
+    if (th >= 2) px(cols[3], X - c * i - s, Y - s * i + c);
+    if (th >= 3) px(cols[2], X - c * i + s, Y - s * i - c);
+    if (th >= 4) px(cols[3], X - c * i + 2 * s, Y - s * i - 2 * c);
+  }
+}
+function render() {
+  x.save();
+  if (shake > 0) x.translate(Math.round(R(-shake, shake)), Math.round(R(-shake, shake)));
+  x.drawImage(IMG.bg, 0, 0);
+  if (sky > 0.01) { x.globalAlpha = sky * .55; x.fillStyle = '#5d6f8f'; x.fillRect(0, 0, W, G); x.globalAlpha = 1; }
+  if (ground > 0.01) { x.globalAlpha = ground * .7; x.fillStyle = '#cfefff'; x.fillRect(0, G, W, 2); x.globalAlpha = ground * .35; x.fillRect(0, G + 2, W, 23); x.globalAlpha = 1; }
+  // 木樁
+  if (dummyHide <= 0) {
+    x.drawImage(dummy, DX - 13, G - 36);
+    if (frost > 0) FROSTN.forEach(([fx, fy, n]) => { if (n < frost * (fx < 11 ? 1 : .7)) px(n < frost * .5 ? '#e8fbff' : '#bfefff', DX - 13 + fx, G - 36 + fy); });
+    if (ice > 0 && iceMask) {
+      const ox = DX - 20, oy = G - 46 + 1, rows = Math.ceil(iceMask.h * ice);
+      x.globalAlpha = .62; x.drawImage(iceMask.c, 0, iceMask.h - rows, iceMask.w, rows, ox, oy + iceMask.h - rows, iceMask.w, rows); x.globalAlpha = 1;
+    }
+  }
+  // 角色
+  x.drawImage(IMG[pose], SX(pose), SY(pose));
+  // 飛針
+  needles.forEach(n => drawLine(n.x, n.y, n.ang, n.len, n.th, ['#ffffff', '#e8fbff', '#9fe3f7', '#4aa8d8']));
+  lances.forEach(l => {
+    const L = Math.round(l.len);
+    if (l.kind === 'lance') {
+      drawSprite(l.img, l.x, l.y, l.ang, L);
+      if (Math.random() < .06) { const gx = l.x - Math.cos(l.ang) * R(4, L - 4), gy = l.y - Math.sin(l.ang) * R(4, L - 4); px('#ffffff', gx - 1, gy); px('#ffffff', gx + 1, gy); px('#ffffff', gx, gy - 1); px('#ffffff', gx, gy + 1); px('#ffffff', gx, gy); }
+    }
+    else drawLine(l.x, l.y, l.ang, L, l.th, ['#ffffff', '#e8fbff', '#9fe3f7', '#4aa8d8']);
+  });
+  // 粒子
+  parts.forEach(p => {
+    if (p.delay > 0) return;
+    if (p.tw && Math.random() < .15) { px('#ffffff', p.x - 1, p.y); px('#ffffff', p.x + 1, p.y); px('#ffffff', p.x, p.y - 1); px('#ffffff', p.x, p.y + 1); }
+    if (p.fade || p.mist) x.globalAlpha = Math.max(0, p.life / p.max) * (p.mist ? .5 : .8);
+    px(p.col, p.x, p.y, p.s, p.s); x.globalAlpha = 1;
+  });
+  x.restore();
+  // 眼睛特寫
+  if (eyeFrame) {
+    x.fillStyle = '#05060c'; x.fillRect(0, 0, W, H);
+    const im = IMG['eye_' + eyeFrame], sc = 9, w = im.width * sc, h = im.height * sc;
+    x.drawImage(im, (W - w) >> 1, (H - h) >> 1, w, h);
+    if (eyeGlow > 0) { x.globalAlpha = .35; x.fillStyle = '#bfefff'; x.fillRect(0, (H - h) >> 1, W, h); x.globalAlpha = 1; }
+  }
+  if (flash > 0) { x.globalAlpha = Math.min(1, flash); x.fillStyle = flashCol; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
+}
+
+
+  return { play(t) { tier = t; build(); running = true; }, step(dt) { if (running) { update(dt); if (T >= endAt) running = false; } else update(dt); render(); }, get running() { return running; }, get eye() { return eyeFrame; } };
+}
+function iceEyes() {
+  const o = {}; ['base', 'half', 'closed'].forEach(k => { const r = eyeRows(NROWS.stand, 0, k).slice(7, 15).map(q => q.slice(5, 23)); o[k === 'base' ? 'open' : k] = spriteCanvas(r, NPAL); }); return o;
+}
 class Stage {
   constructor(canvas, opt) {
     this.c = canvas; canvas.width = W * 2; canvas.height = H * 2;
@@ -543,27 +826,39 @@ class Stage {
     this.raf = 0; this.last = 0; this.running = false; this.flash = 0; this.shake = 0;
     this.burst = null;
   }
-  set(cat, tier, casting, look, train, once) { if (cat === '苦無' && casting) { train = true; once = true; } this.pose = null; this.kun = null; this.slashes = []; this._ku = -1; this.cat = cat; this.tier = Math.max(0, Math.min(5, tier)); this.casting = casting; this.look = look || 0; this.train = !!train; this.once = !!once; this._t0 = this.t; this.dmgs = []; this._pp = 0; this.parts.length = 0; }
+  set(cat, tier, casting, look, train, once) { if ((cat === '苦無' || cat === '冰針') && casting) { train = true; once = true; } this.ice = null; this.pose = null; this.kun = null; this.slashes = []; this._ku = -1; this.cat = cat; this.tier = Math.max(0, Math.min(5, tier)); this.casting = casting; this.look = look || 0; this.train = !!train; this.once = !!once; this._t0 = this.t; this.dmgs = []; this._pp = 0; this.parts.length = 0; }
   start() { if (this.running) return; this.running = true; this.last = performance.now(); const loop = (n) => { if (!this.running) return; this.raf = requestAnimationFrame(loop); if (n - this.last < 33) return; const dt = Math.min(0.2, (n - this.last) / 1000); this.last = n; this.step(dt); }; this.raf = requestAnimationFrame(loop); }
   stop() { this.running = false; cancelAnimationFrame(this.raf); }
   P(x, y, vx, vy, life, col, s, g) { if (this.parts.length > 420) return; this.parts.push({ x, y, vx, vy, life, max: life, c: col, s: s || 1, g: g || 0 }); }
-  ninja(x, y, a) { const sp = sprites(this.look, this.eyes, this.scarf); this.x.globalAlpha = a; this.x.drawImage((this.pose && sp[this.pose]) || (this.casting ? sp.cast : sp.base), Math.round(x * 2) / 2, Math.round(y * 2) / 2, 32, 38); this.x.globalAlpha = 1; }
+  ninja(x, y, a) { const sp = sprites(this.look, this.eyes), im = (this.pose && sp[this.pose]) || (this.casting ? (this.cat === '體術' ? sp.base : sp.cast) : sp.base); this.x.globalAlpha = a; this.x.drawImage(im, Math.round(x + 16 - im.anch), Math.round(y + 38 - im.height)); this.x.globalAlpha = 1; }
+  iceStep(dt) {
+    const x = this.x; x.setTransform(2, 0, 0, 2, 0, 0); x.imageSmoothingEnabled = false; x.globalAlpha = 1;
+    const key = (this.eyes || '') + '|' + this.tier;
+    if (!this.ice || this._iceKey !== key) { const sp = sprites(this.look, this.eyes), ey = Stage._iceEyes || (Stage._iceEyes = iceEyes()); this.ice = makeIce(x, { bg: BGIMG, stand: sp.base, seal: sp.cast, eye_open: ey.open, eye_half: ey.half, eye_closed: ey.closed }); this._iceKey = key; this._iceGap = 0; this._iceDone = false; this.ice.play(this.tier); }
+    const wasRun = this.ice.running;
+    this.ice.step(dt);
+    if (wasRun && !this.ice.running) { if (this.once) this._iceDone = true; else this._iceGap = 5; }
+    if (!this.ice.running && !this._iceDone && this._iceGap > 0) { this._iceGap -= dt; if (this._iceGap <= 0) this.ice.play(this.tier); }
+    if (!this.ice.eye) { this.t += dt; this.drawPet(46, this.t); }
+    this.casting = this.ice.running; this._lp = null; this.updateLabel(46);
+  }
   step(dt) {
+    if (this.cat === '冰針' && this.train) { this.iceStep(dt); return; }
     const x = this.x, t = (this.t += dt), R = this.rand, tier = this.tier, cat = this.cat;
     x.setTransform(2, 0, 0, 2, 0, 0); x.imageSmoothingEnabled = false;
     x.globalAlpha = 1;
     x.drawImage(bgCanvas(), 0, 0, W, H);
     // 星
-    for (const s of this.stars) { if (Math.sin(t * 2 + s[2]) > 0.2) { x.fillStyle = '#fff'; x.fillRect(Math.round(s[0]), Math.round(s[1]), 1, 1); } }
+    
     // 螢火蟲
     for (const f of this.flies) { f[0] += Math.sin(t + f[2]) * 0.3; f[1] += Math.cos(t * 0.8 + f[2]) * 0.2; x.fillStyle = Math.sin(t * 3 + f[2]) > 0 ? '#e9ff9a' : '#7a8f4a'; x.fillRect(Math.round(f[0]), Math.round(f[1]), 1, 1); }
     // 櫻花瓣
     x.fillStyle = '#ffb7d0';
     for (const p of this.petals) { p[1] += p[2]; p[0] += Math.sin(t + p[3]) * 0.3 + 0.1; if (p[1] > H) { p[1] = -2; p[0] = R() * W; } x.fillRect(Math.round(p[0]), Math.round(p[1]), 2, 1); }
 
-    const feet = 78; let cx = 80, off = 0, proj = null;
+    const feet = 80; let cx = 84, off = 0, proj = null;
     if (this.train) {
-      this._lp = null; cx = 44; const e = t - this._t0, done = this.once && e >= 3.6, p = this.once ? Math.min(e, 3.59) : e % 3.6;
+      this._lp = null; cx = 46; const e = t - this._t0, done = this.once && e >= 3.6, p = this.once ? Math.min(e, 3.59) : e % 3.6;
       if (done) { this.casting = false; this.dummy(dt); }
       else {
         if (this.cat === '苦無') { this.kunaiTick(p, dt); this._lp = p; this.dummy(dt); }
@@ -599,21 +894,21 @@ class Stage {
   }
   kScript(tier) {
     const KS = Stage._ks || (Stage._ks = {}); if (KS[tier]) return KS[tier];
-    const HX = 60, HY = 60, TX = 113, ang = (a, b, c, d) => Math.atan2(d - b, c - a);
+    const HX = 54, HY = 62, TX = 131, ang = (a, b, c, d) => Math.atan2(d - b, c - a);
     const leg = (t0, t1, x0, y0, x1, y1, wind, extra) => Object.assign({ t0, t1, x0, y0, x1, y1, wind: !!wind, ang: ang(x0, y0, x1, y1) }, extra || {});
     const sc = { poses: [[0, 0.2, 'prep']], ks: [], dur: 0 };
-    if (tier === 0) { sc.poses.push([0.2, 0.5, 'throw']); sc.ks.push({ legs: [leg(0.2, 0.6, HX, HY, TX, 60, false, { hit: 1 })] }); }
-    else if (tier === 1) { sc.poses.push([0.2, 0.5, 'throw']); sc.ks.push({ legs: [leg(0.2, 0.4, HX, HY, TX, 60, true, { hit: 1 })] }); }
-    else if (tier === 2) { sc.poses.push([0.2, 0.6, 'throw']); sc.ks.push({ legs: [leg(0.2, 0.4, HX, HY, TX, 60, true, { hit: 1 })] }, { legs: [leg(0.3, 0.5, HX, HY, TX, 60, true, { hit: 1 })] }); }
-    else if (tier === 3) { sc.poses.push([0.2, 0.5, 'throw']); [47, 60, 74].forEach(y => sc.ks.push({ legs: [leg(0.2, 0.4, HX, HY, TX, y, true, { hit: 1 })] })); }
+    if (tier === 0) { sc.poses.push([0.2, 0.5, 'throw']); sc.ks.push({ legs: [leg(0.2, 0.6, HX, HY, TX, 62, false, { hit: 1 })] }); }
+    else if (tier === 1) { sc.poses.push([0.2, 0.5, 'throw']); sc.ks.push({ legs: [leg(0.2, 0.4, HX, HY, TX, 62, true, { hit: 1 })] }); }
+    else if (tier === 2) { sc.poses.push([0.2, 0.6, 'throw']); sc.ks.push({ legs: [leg(0.2, 0.4, HX, HY, TX, 62, true, { hit: 1 })] }, { legs: [leg(0.3, 0.5, HX, HY, TX, 62, true, { hit: 1 })] }); }
+    else if (tier === 3) { sc.poses.push([0.2, 0.5, 'throw']); [49, 62, 76].forEach(y => sc.ks.push({ legs: [leg(0.2, 0.4, HX, HY, TX, y, true, { hit: 1 })] })); }
     else if (tier === 4) {
       sc.poses.push([0.2, 0.6, 'cast']);
-      const ax = [88.1, 83.6, 78.6, 74.5], ty = [54, 60, 66, 72];
-      ax.forEach((x, i) => { const sx = 44, t0 = 0.5 + i * 0.2; sc.ks.push({ legs: [leg(0.2, 0.5, sx, 46, x, 22.7, false), leg(t0, t0 + 0.1, x, 22.7, TX, ty[i], true, { hit: 1 })] }); });
+      const ax = [106.1, 101.6, 96.6, 92.5], ty = [56, 62, 68, 74];
+      ax.forEach((x, i) => { const sx = 46, t0 = 0.5 + i * 0.2; sc.ks.push({ legs: [leg(0.2, 0.5, sx, 46, x, 22.7, false), leg(t0, t0 + 0.1, x, 22.7, TX, ty[i], true, { hit: 1 })] }); });
     } else {
       sc.poses = [[0, 0.2, 'cross'], [0.2, 0.5, 'cast']];
       for (let i = 0; i < 10; i++) {
-        const x = 31 + i * 26 / 9, t0 = 0.7 + i * 0.07, ty = 48 + (i * 7) % 28, tx = 113 + (i % 3) * 3, sx = tx - 0.4 * (ty + 8);
+        const x = 33 + i * 26 / 9, t0 = 0.7 + i * 0.07, ty = 50 + (i * 7) % 28, tx = 131 + (i % 3) * 3, sx = tx - 0.4 * (ty + 8);
         sc.ks.push({ legs: [leg(0.2, 0.4, x, 47, x, -8, false, { vanish: 1 }), leg(t0, t0 + 0.2, sx, -8, tx, ty, true, { hit: 1 })] });
       }
     }
@@ -647,7 +942,7 @@ class Stage {
     Sfx.stab(); this.dshake = 0.3;
     for (let i = 0; i < 5; i++) this.P(l.x1, l.y1, (R() - 0.3) * 50, (R() - 0.8) * 40, 0.35, '#ffffff', 1, 90);
     const n = this.dmgs.length;
-    this.dmgs.push({ x: 96 + (n % 5) * 7, y: 48 - (n % 5) * 5, v: Math.round((40 + R() * 30) * (this.bonus || 1) * (1 + tier * 0.35)), life: 0.7 });
+    this.dmgs.push({ x: 114 + (n % 5) * 7, y: 46 - (n % 5) * 5, v: Math.round((40 + R() * 30) * (this.bonus || 1) * (1 + tier * 0.35)), life: 0.7 });
   }
   kunaiDraw(dt) {
     const x = this.x;
@@ -680,9 +975,9 @@ class Stage {
     if (!this.pet || !PETS.find(p => p.id === this.pet)) return;
     const x = this.x, ang = this.casting, spr = petSprite(this.pet, ang), px0 = cx0 - 42;
     const jx = ang ? Math.round(Math.sin(t * 40)) : 0, by = ang ? 0 : Math.round(Math.sin(t * 3));
-    x.fillStyle = '#0a0d22aa'; x.fillRect(px0 + 1, 77, 22, 2);
-    x.drawImage(spr, px0 + jx, 54 + by, 24, 24);
-    if (ang && Math.sin(t * 14) > -0.3) { x.fillStyle = '#ff3b3b'; x.fillRect(px0 + 20, 51, 6, 2); x.fillRect(px0 + 22, 49, 2, 6); }
+    x.fillStyle = '#0a0d22aa'; x.fillRect(px0 + 1, 79, 22, 2);
+    x.drawImage(spr, px0 + jx, 56 + by, 24, 24);
+    if (ang && Math.sin(t * 14) > -0.3) { x.fillStyle = '#ff3b3b'; x.fillRect(px0 + 20, 53, 6, 2); x.fillRect(px0 + 22, 51, 2, 6); }
   }
   updateLabel(cx) {
     if (!this.label || !this.casting) { if (this.lab) this.lab.style.opacity = 0; return; }
@@ -690,28 +985,25 @@ class Stage {
     const txt = this.label + '！'; if (this.lab.textContent !== txt) this.lab.textContent = txt;
     this.lab.style.color = this.lcolor;
     let a = 1; const p = this._lp; if (this.cat === '苦無') a = this._la; else if (p !== null) a = Math.max(0, Math.min(1, (p - 0.1) / 0.25, (1.9 - p) / 0.3));
-    const cw = this.c.clientWidth || 320, hw = (this.lab.offsetWidth || 0) / 2; let px = cx / 160 * cw; px = Math.max(hw + 4, Math.min(cw - hw - 4, px));
+    const cw = this.c.clientWidth || 320, hw = (this.lab.offsetWidth || 0) / 2; let px = cx / W * cw; px = Math.max(hw + 4, Math.min(cw - hw - 4, px));
     this.lab.style.left = px + 'px'; this.lab.style.top = '34%'; this.lab.style.opacity = a;
     this.lab.style.transform = 'translate(-50%, calc(-100% + ' + ((1 - a) * -6).toFixed(1) + 'px))';
   }
   dummy(dt) {
-    const x = this.x, sh = this.dshake > 0 ? Math.round(Math.sin(this.t * 60) * 2 * this.dshake / 0.45) : 0, c = 118 + sh;
+    const x = this.x, sh = this.dshake > 0 ? Math.round(Math.sin(this.t * 60) * 2 * this.dshake / 0.45) : 0;
     if (this.dshake > 0) this.dshake -= dt;
-    x.fillStyle = '#0a0d22aa'; x.fillRect(109, 77, 18, 2);
-    x.fillStyle = '#5a3a1e'; x.fillRect(c - 5, 44, 10, 33); x.fillStyle = '#7a5230'; x.fillRect(c - 5, 44, 4, 33); x.fillStyle = '#3d2612'; x.fillRect(c + 3, 44, 2, 33);
-    x.fillStyle = '#5a3a1e'; x.fillRect(c - 11, 50, 22, 3); x.fillStyle = '#7a5230'; x.fillRect(c - 11, 50, 22, 1);
-    x.fillStyle = '#d9c9a0'; x.fillRect(c - 6, 58, 12, 2); x.fillRect(c - 6, 62, 12, 2);
-    x.fillStyle = '#a8793f'; x.fillRect(c - 5, 44, 10, 2); x.fillStyle = '#e8413c'; x.fillRect(c - 2, 67, 4, 4);
+    x.fillStyle = '#0a0d22aa'; x.fillRect(125, 79, 22, 2);
+    x.drawImage(DUMMY, 136 - 13 + sh, 80 - 36);
   }
   hit() {
     const R = this.rand, tier = this.tier, cat = this.cat;
     const C = cat === '忍術' ? ['#fff1b3', '#ffc23d', '#ff7a2a'] : cat === '幻術' ? ['#f5e1ff', '#d9a6ff', '#a56bff'] : ['#ffffff', '#c9f6ff', '#6fe3ff'];
-    for (let i = 0; i < 18 + tier * 9; i++) this.P(118, 58 + (R() - 0.5) * 14, (R() - 0.5) * 90, (R() - 0.8) * 70, 0.6, C[(R() * 3) | 0], R() < 0.3 ? 2 : 1, 120);
+    for (let i = 0; i < 18 + tier * 9; i++) this.P(136, 60 + (R() - 0.5) * 14, (R() - 0.5) * 90, (R() - 0.8) * 70, 0.6, C[(R() * 3) | 0], R() < 0.3 ? 2 : 1, 120);
     this.dshake = 0.45; if (tier >= 4) this.flash = 0.45;
-    this.dmgs.push({ x: 104, y: 42, v: Math.round((70 + R() * 50) * (this.bonus || 1) * (1 + tier * 0.35)), life: 1.1 });
+    this.dmgs.push({ x: 122, y: 40, v: Math.round((70 + R() * 50) * (this.bonus || 1) * (1 + tier * 0.35)), life: 1.1 });
   }
   projDraw(u, cx, ny) {
-    const x = this.x, tier = this.tier, R = this.rand, px = cx + 14 + (118 - 10 - cx - 14) * u, py = ny + 18 - Math.sin(u * 3.14) * 5;
+    const x = this.x, tier = this.tier, R = this.rand, px = cx + 14 + (136 - 10 - cx - 14) * u, py = ny + 18 - Math.sin(u * 3.14) * 5;
     if (this.cat === '忍術') {
       const n = tier >= 3 ? 3 : 1, r = 2 + Math.min(4, tier);
       for (let i = 0; i < n; i++) { const bx = Math.round(px - i * 10), by = Math.round(py + (i - (n - 1) / 2) * 4); x.fillStyle = '#d7331c'; x.fillRect(bx - r, by - r, r * 2, r * 2); x.fillStyle = '#ff9a2a'; x.fillRect(bx - r + 1, by - r + 1, r * 2 - 2, r * 2 - 2); x.fillStyle = '#fff1b3'; x.fillRect(bx - 1, by - 1, 2, 2); this.P(bx - r, by, -20, (R() - 0.5) * 12, 0.4, '#ffb23d', 1, 0); }
@@ -795,8 +1087,8 @@ if (false) module.exports = { NINJA };
 
 /* ===== 練習 · 介面與流程 ===== */
 const KEY = 'ninja.v1';
-const FAMS = ['苦無'];
-const FXNAMES = { '苦無': ['苦無', '速射', '連發', '散射', '空落', '天降'], '忍術': ['火花', '火球', '炎輪', '炎陣', '龍炎', '業火'], '幻術': ['幻霧', '幻旋', '分身', '幻陣', '萬象', '天幻'], '體術': ['疾風', '殘影', '衝擊', '疾影', '氣焰', '雷神'] };
+const FAMS = ['苦無', '冰針'];
+const FXNAMES = { '苦無': ['苦無', '速射', '連發', '散射', '空落', '天降'], '冰針': ['冰針', '霜針', '冰花', '冰雨', '冰槍', '冰獄'], '忍術': ['火花', '火球', '炎輪', '炎陣', '龍炎', '業火'], '幻術': ['幻霧', '幻旋', '分身', '幻陣', '萬象', '天幻'], '體術': ['疾風', '殘影', '衝擊', '疾影', '氣焰', '雷神'] };
 const fxCat = s => (s && s.fam && FXNAMES[s.fam]) ? s.fam : (s ? s.cat : '忍術');
 const $app = document.getElementById('app'), $md = document.getElementById('md');
 function defaultState() { return { v: 1, skills: [], sessions: [], gems: 0, claimed: {}, active: null, pending: null, settings: { sound: true }, updated: 0, owned: { dog: 1, cat: 1 }, equip: { eyes: null, scarf: null, pet: null }, login: { last: '', days: 0 }, first7: {}, bonusGems: 0, items: {}, events: [], petNames: {}, petNamed: {} }; }
@@ -809,7 +1101,14 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 /* ---------- 儲存 ---------- */
 let dbDoc = null, dbCol = null, dbT = 0;
-function load() { try { const j = localStorage.getItem(KEY); if (j) S = Object.assign(defaultState(), JSON.parse(j)); } catch (e) { } }
+function fixScarf() {
+  // 領巾已取消：移除所有領巾，首七日第 7 天領過金色領巾的補 50 勾玉
+  if (!S.owned) return; let g = 0;
+  Object.keys(S.owned).forEach(k => { if (/^scarf/.test(k)) { if (k === 'scarf5') g += 50; delete S.owned[k]; } });
+  if (S.equip) S.equip.scarf = null;
+  if (g) { S.gems = (S.gems || 0) + g; S.scarfRefund = g; }
+}
+function load() { try { const j = localStorage.getItem(KEY); if (j) { S = Object.assign(defaultState(), JSON.parse(j)); fixScarf(); } } catch (e) { } }
 function save() {
   S.updated = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
@@ -897,7 +1196,7 @@ async function initDb() {
     if (d && d.json) {
       const r = JSON.parse(d.json);
       if ((r.updated || 0) > (S.updated || 0)) {
-        S = Object.assign(defaultState(), r);
+        S = Object.assign(defaultState(), r); fixScarf();
         try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
         if (!$md.firstChild && !S.active && !S.pending) render();
       }
@@ -951,17 +1250,16 @@ function fxTier(s) { const r = actRank(s); return s.fx === undefined || s.fx ===
 function lookIdx() { return ninjaRankIndex(S.skills); }
 const SLOT_NAMES = { eyes: '眼睛', scarf: '領巾', pet: '寵物' };
 const ITEMS = [].concat(EYES.map(e => Object.assign({ slot: 'eyes' }, e)), SCARVES.map(e => Object.assign({ slot: 'scarf' }, e)), PETS.map(e => Object.assign({ slot: 'pet' }, e)));
-const ITEM_SOURCE = { eye5: '首七日獎勵 第 3 天', scarf5: '首七日獎勵 第 7 天', dog: '初始贈送', cat: '初始贈送' };
-const FIRST7 = [{ gems: 5 }, { gems: 10 }, { item: 'eye5' }, { gems: 10 }, { gems: 15 }, { gems: 20 }, { item: 'scarf5' }];
+const ITEM_SOURCE = { eye5: '首七日獎勵 第 3 天', dog: '初始贈送', cat: '初始贈送' };
+const FIRST7 = [{ gems: 5 }, { gems: 10 }, { item: 'eye5' }, { gems: 10 }, { gems: 15 }, { gems: 20 }, { gems: 50 }];
 function itemById(id) { return ITEMS.find(i => i.id === id); }
-function eqCfg() { return { look: lookIdx(), eyes: S.equip.eyes || null, scarf: S.equip.scarf || null, pet: S.equip.pet || null }; }
+function eqCfg() { return { look: lookIdx(), eyes: S.equip.eyes || null, scarf: null, pet: S.equip.pet || null }; }
 const ICONC = {};
 function itemIcon(it) {
   if (ICONC[it.id]) return ICONC[it.id];
   const c = document.createElement('canvas'); c.width = 64; c.height = 64; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
   let src, sx = 0, sy = 0, sw = 0, sh = 0, k = 1;
-  if (it.slot === 'eyes') { src = sprites(0, it.id, null).base; sx = 8; sy = 3; sw = 16; sh = 10; k = 4; }
-  else if (it.slot === 'scarf') { src = sprites(0, null, it.id).base; sx = 7; sy = 14; sw = 25; sh = 7; k = 2.5; }
+  if (it.slot === 'eyes') { src = sprites(0, it.id).base; sx = 3; sy = 6; sw = 19; sh = 10; k = 3; }
   else { src = petSprite(it.id, false); sw = 24; sh = 24; k = 2.6; }
   x.drawImage(src, sx, sy, sw, sh, Math.round((64 - sw * k) / 2), Math.round((64 - sh * k) / 2), sw * k, sh * k);
   return (ICONC[it.id] = c.toDataURL());
@@ -1175,9 +1473,9 @@ function galleryView() {
   h += '<div class="px"><div>' + galCat + '．' + FXNAMES[galCat][galTier] + '　<span style="color:' + RANK_COLORS[galTier] + '">' + RANKS[galTier] + '級</span>　<span class="dim">' + (fxOK ? '已解鎖' : '未解鎖（' + RANKS[galTier] + ' 級解鎖）') + '</span></div><div style="margin-top:4px">' + LOOKS[galLook].name + '　<span class="dim">' + LOOKS[galLook].need + '　' + (lookOK ? '已解鎖' : '未解鎖') + '</span></div></div>';
   const nm = (arr, id) => { const x = arr.find(e => e.id === id); return x ? x.name : '基本'; };
   h += '</div><div class="galscroll">';
-  h += '<div class="px dim" style="font-size:13px">眼睛：' + nm(EYES, galEyes) + '　領巾：' + nm(SCARVES, galScarf) + '　寵物：' + (galPet ? nm(PETS, galPet) : '無') + '</div>';
+  h += '<div class="px dim" style="font-size:13px">眼睛：' + nm(EYES, galEyes) + '　寵物：' + (galPet ? nm(PETS, galPet) : '無') + '</div>';
   const chipRow = (arr, cur, key, none) => '<div class="chips"><button class="chip ' + (cur === null ? 'on' : '') + '" data-a="gal" data-v="' + key + ':">' + none + '</button>' + arr.map(e => '<button class="chip ' + (cur === e.id ? 'on' : '') + (S.owned[e.id] ? '' : ' lock') + '" data-a="gal" data-v="' + key + ':' + e.id + '">' + (S.owned[e.id] ? '' : '🔒') + esc(e.name) + '</button>').join('') + '</div>';
-  h += '<div class="px"><h3>眼睛造型</h3>' + chipRow(EYES, galEyes, 'eyes', '基本') + '<h3 style="margin-top:12px">領巾</h3>' + chipRow(SCARVES, galScarf, 'scarf', '基本紅') + '<h3 style="margin-top:12px">寵物</h3>' + chipRow(PETS, galPet, 'pet', '無') + '</div>';
+  h += '<div class="px"><h3>眼睛造型</h3>' + chipRow(EYES, galEyes, 'eyes', '基本') + '<h3 style="margin-top:12px">寵物</h3>' + chipRow(PETS, galPet, 'pet', '無') + '</div>';
   h += '<div class="px"><h3>忍者外型</h3><div class="chips">' + LOOKS.map((l, i) => '<button class="chip ' + (i === galLook ? 'on' : '') + (i > nr ? ' lock' : '') + '" data-a="gal" data-v="look:' + i + '">' + (i > nr ? '🔒' : '') + l.name + '</button>').join('') + '</div>';
   h += '<h3 style="margin-top:12px">技能特效</h3><div class="chips">' + Object.keys(CATS).concat(FAMS).map(c => '<button class="chip ' + (c === galCat ? 'on' : '') + '" style="color:' + (CATS[c] ? CATS[c].color : '#c9d1e6') + '" data-a="gal" data-v="cat:' + c + '">' + c + '</button>').join('') + '</div><div class="chips">' + FXNAMES[galCat].map((n, i) => '<button class="chip ' + (i === galTier ? 'on' : '') + (i > bestRank(galCat) ? ' lock' : '') + '" style="color:' + RANK_COLORS[i] + '" data-a="gal" data-v="tier:' + i + '">' + (i > bestRank(galCat) ? '🔒' : '') + RANKS[i] + '．' + n + '</button>').join('') + '</div><div class="dim">所有素材都可預覽；新增的特效與外觀會自動加入這裡。</div></div>';
   return h + '</div></div>';
@@ -1734,7 +2032,7 @@ const A = {
     try {
       const o = JSON.parse(document.getElementById('rs').value.trim());
       if (!o || !Array.isArray(o.skills) || !Array.isArray(o.sessions)) throw 0;
-      S = Object.assign(defaultState(), o, { active: null, pending: null }); save(); closeModal(); tab = 'home'; render(); toast('已還原');
+      S = Object.assign(defaultState(), o, { active: null, pending: null }); fixScarf(); save(); closeModal(); tab = 'home'; render(); toast('已還原');
     } catch (e) { toast('備份格式不正確'); }
   },
   reset() { confirmModal('清除所有技能與紀錄？此動作無法復原。', 'resetYes', '清除', '取消'); },
