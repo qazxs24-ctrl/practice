@@ -152,7 +152,7 @@ const CATS = {
   '幻術': { key: 'gen', color: '#c58cff', desc: '幻影．分身．迷惑之術' },
   '體術': { key: 'tai', color: '#6fe3ff', desc: '速度．力量．身體之術' },
 };
-const NINJA_RANKS = ['入門忍者', '下忍', '中忍', '上忍'];
+const NINJA_RANKS = ['見習忍者', '下忍', '中忍', '上忍', '菁英忍者']; // 菁英忍者的升級條件尚未決定
 const MAX_HOURS = 1000;
 const DAY_START_HOUR = 5;
 const QUALIFY_SEC = 5 * 60, FLOW_SEC = 15 * 60;
@@ -291,6 +291,13 @@ function pendingRewards(state, now) {
 }
 const isAch = r => !r.key.startsWith('q:');
 function claimableAch(state, now) { return pendingRewards(state, now || nowTs()).filter(isAch); }
+// 任務類（每日任務、每日登入）：都要手動領取
+function claimableQuest(state, now) {
+  const out = pendingRewards(state, now || nowTs()).filter(r => !isAch(r)).map(r => Object.assign({}, r, { label: r.key.slice(2).slice(5).replace('-', '/') + ' 每日任務（修練滿 15 分鐘）' }));
+  for (const k of (state.loginPend || [])) if (!(state.claimed || {})['login:' + k]) out.push({ key: 'login:' + k, gems: 3, label: k.slice(5).replace('-', '/') + ' 每日登入' });
+  return out;
+}
+function claimableCount(state) { return claimableAch(state).length + claimableQuest(state).length; }
 function applyRewards(state, list) {
   state.claimed = state.claimed || {};
   let g = 0;
@@ -313,9 +320,9 @@ function addSession(state, skillId, sec, startTs, endTs, note, photoId) {
   const ses = { id: 's' + endTs.toString(36), skillId, start: startTs, end: endTs, sec, note: note || '', photo: photoId || null };
   state.sessions.push(ses);
   const after = skLv(sk), nrAfter = ninjaRankIndex(state.skills);
-  const rewards = pendingRewards(state, endTs).filter(r => !isAch(r));
-  const gems = applyRewards(state, rewards), achNew = claimableAch(state, endTs).length;
-  return { session: ses, before, after, levelUp: after.idx > before.idx, rankUp: after.rank > before.rank, ninjaUp: nrAfter > nrBefore, ninjaRank: nrAfter, capHit: after.capped && !before.capped, rewards, gems, achNew };
+  // 每日任務不再自動入帳：到卷軸「任務」分頁手動領取
+  const rewards = [], gems = 0, questNew = pendingRewards(state, endTs).filter(r => !isAch(r)).length, achNew = claimableAch(state, endTs).length;
+  return { session: ses, before, after, levelUp: after.idx > before.idx, rankUp: after.rank > before.rank, ninjaUp: nrAfter > nrBefore, ninjaRank: nrAfter, capHit: after.capped && !before.capped, rewards, gems, achNew, questNew };
 }
 
 if (false) module.exports = { RANKS, RANK_COLORS, HOURS_PER_LV, LEVEL_STARTS, levelInfo, damageBonus, ninjaRankIndex, dayKey, addDays, computeStats, pendingRewards, applyRewards, addSession, skillTitle, fmtDur, NINJA_RANKS, CATS };
@@ -413,9 +420,12 @@ function spriteCanvas(rows, pal, extra) {
 }
 
 /* ===== 新角色像素圖（168×105 新舞台） ===== */
-const NPAL = {"K": "#020202", "D": "#141c32", "N": "#27365a", "M": "#435777", "L": "#516591", "H": "#7387a7", "I": "#b9c3d7", "S": "#fbcba3", "s": "#e9977a", "R": "#c52930", "r": "#8e1b21", "E": "#4e2f19", "W": "#f4f4f4", "X": "#ff3b3b"};
-const NROWS = {"stand": [".......DDDDDDDDDD.......", "....DDDNNNNNNNNNNDD.....", "...DNNNNNNNNNNNNNNND....", "..DNNNNDNNNNNNNNNNDND...", ".DNNNNDNNNNNNNNNNNNDND..", ".DNDNDDNNDDDDDDDDDDDDND.", ".DDNNDDDDHHIIHHHHHHHDDD.", "DDDNNDMMHHHIHHHHHHHHHMDD", "DDNNNDMMDDDDDDDDDDDDDMDD", "DDNNNDDDsDDDssssssDDsDDD", "DDNNNDsssDDDDSSSSDDDsDDD", "DDDNNDsSDWDDSSSSSDDWDDDD", "DDDNNDsSSWEESSSSSEEWSDDD", "DDDNNDsSSSSSDDDDDSSSSDDD", ".DDDNNDsSDDDNNNNNDDDSDD.", ".DDDDNDDDNNNNNNNNNNNDDD.", "..DDDDNDNNNNNNNNNNNNDD..", "...DDDDDDNNNNNNNNNNDD...", "....DDDDDDDNNNNNNNDD....", ".....DrrDDDDDDDDDDD.....", "....DDDRrDDDsssDDDRD....", "...DNNDrRDDNDSDNDNRDD...", "..DNNNNDRDNDNDNDNNrDD...", ".DNNNNNDrDNNDNDNNNDDND..", "DNNNDNDDDNNDNDNNNNDDNND.", "DDNNNDDDNNDNDNNNNNDDDND.", ".DDDDDDDNDNDNNNNDNNDDD..", "..DDDDDDDNDNNNNDNNDDDD..", "..DNDDDDDDDDDDDDDDDDND..", "..DDDDrrRRRRRRRRRrDDDD..", "..DSSDDDDDDDDDDDDDDSSD..", "..DSsDDNDNNDDDDNNDNDSD..", "...DDDNDNNDNNNNDNDNDD...", "...DDNDNNDNNDDDNDNDND...", "...DDDDNNDNDDDNNDNDND...", "....DDDDDDDD.DDDDDDD....", ".....DDDDDD..DDDDDD.....", "......DNND....DDND......", "......DDDD....DDDD......", ".....DNNDD....DDNND.....", ".....DDDDD....DDDDD....."], "seal": [".......DDDDDDDDDD.......", "....DDDNNNNNNNNNNDD.....", "...DNNNNNNNNNNNNNNND....", "..DNNNNDNNNNNNNNNNDND...", ".DNNNNDNNNNNNNNNNNNDND..", ".DNDNDDNNDDDDDDDDDDDDND.", ".DDNNDDDDHHIIHHHHHHHDDD.", "DDDNNDLMHHHIHHHHHHHHHMDD", "DDNNNDMMDDDDDDDDDDDDDMDD", "DDNNNDDDsDDDssssssDDsDDD", "DDNNNDsssDDDDSSSSDDDsDDD", "DDDNNDsSDWDDSSSSSDDWDDDD", "DDDNNDsSSWNNSSSSSNNWSDDD", "DDDNNDsSSSSSDDDDDSSSSDDD", ".DDDNNDsSDDDNNNNNDDDSND.", ".DDDDNDDDNNNNNNNNNNNDDD.", "..DDDDNDNNNNNNNNNNNNDD..", "...DDDDDDNNNNNDNNNNDD...", "....DDDDDDDNNDSDNNDD....", ".....DrrDDDDDDSDDDD.....", "....DNDrrDDDsEsDDDRD....", "...DNNNDRDDNDSSSDNRDD...", "...DNNNNDDNDDSSsDNrDND..", "...DNNNDNNDDDSSDDNDNND..", "...DDNNNNDNNDsESSDDDNND.", "...DDDNNNDDDDDssSDNNDND.", "....DDDDDDDDDDDssDNNDDD.", ".....DDDDDDNDNNDDDDDND..", ".....DDDDDDDDDDDDDDDD...", ".....DrrRRRRRRRRRrD.....", ".....DDDDDDDDDDDDDD.....", "....DDDNNDNNNNNNNDND....", "....DDNNNNNNNDDDNNNND...", "...DDNNNNNNDDDDNNNNNND..", "...DDDNNNNDD.DDDNNNNDD..", "...DDDDDDDD...DDDDDDD...", "....DDDDDD.....DDDDD....", "....DNNDD.......DDND....", "...DDDDD........DDDDD...", "..DNNNDD........DDNNND..", "..DDDDDD........DDDDDD.."], "throw": ["............DDDDDDDDDD........", ".........DDDNNNNNNNNNNDD......", "........DNNNNNNNNNNNNNNND.....", ".......DNNNNDNNNNNNNNNNDND....", ".......DDNNDNNNNNNNNNNNNDND...", "......DDNNDDNNDDDDDDDDDDDDND..", "......DDNNDDDDHHIIHHHHHHHDDD..", ".....DDNNNDMMHHHIHHHHHHHHHMND.", ".....DDNNNDMMDDDDDDDDDDDDDMDD.", ".....DDNNNDDDsDDDssssssDDsDDD.", ".....DDDNNDsssDDDDSSSSDDDsDND.", ".....DDDNNDsSDWDDSSSSSDDWDDND.", ".....DDDNNDsSSWNNSSSSSNNWSDND.", ".....DDDDNDsSSSSSDDDDDSSSSDND.", "......DDDNNDsSDDDNNNNNDDDSDD..", ".......DDDNDDDNNNNNNNNNNNNND..", "........DDDNDNNNNNNNNNNNNDD...", ".........DDDDDNNNNNNNNNNDD....", "......DDDDIMDDDDNNNNNNNDD.....", "....DDNDSDMNDDDDDDDDDDrDND....", "...DNNDSSSDrNNDsssDDDrrDNND...", "...DDDSSSsDDNDNDSDNDNRDNNNND..", "...DDDsSsDsDNNDNDNDNNDDDNDNND.", "...DIMDsDNDDNNNDNDNNDSSDDDDNND", "..DIMMDDDDDDNNDNDNNDSSSSDNNDND", ".DIMMDD...DDNDNDNNNDsSSSSDNDDD", ".IMDD.....DDDNDNNNNNDsSssDDND.", "DDD........DDDDDDDDDDDDDDDDD..", "..........DrrrRRRRRRrrrD......", ".........DDDDDDDDDDDDDDDD.....", "........DNNNNNNNNNNDDNNNND....", ".......DNNNNNDDDNNNNNNNNNND...", "......DNNNNNNDDDDDDDNNNNNNDD..", "......DDDNNDDDD...DDDNNNNDDD..", "......DDDDDDDD.....DDDDDDDD...", ".......DDDDDD.......DDDDDDD...", "........DNND...........DNNND..", ".......DDDDD............DDDDD.", "......DNNNND............DDNNND", "......DDDDDD............DDDDDD"], "charge": ["........DDDDDDDDDD.......", ".....DDDNNNNNNNNNNDD.....", "....DNNNNNNNNNNNNNNND....", "...DNNNNDNNNNNNNNNNDND...", "..DNNNNDNNNNNNNNNNNNDND..", "..DNDNDDNNDDDDDDDDDDDDND.", "..DDNNDDDDHHIIHHHHHHHDDD.", ".DDDNNDLMHHHIHHHHHHHHHLDD", ".DDNNNDMMDDDDDDDDDDDDDLDD", ".DDNNNDDDsDDDssssssDDsDND", ".DDNNNDsssDDDDSSSSDDDsDND", ".DDDNNDsSDWDDSSSSSDDWDDND", ".DDDNNDsSSWNNSSSSSNNWSDND", ".DDDNNDsSSSSSDDDDDSSSSDDD", "..DDDNNDsSDDDNNNNNDDDSND.", "..DDDDNDDDNNNNNNNNNNNDDD.", "...DDDDNDNNNNNNNNNNNNDD..", "....DDDDDDNNNNNNNNNNDD...", ".....DDDDDDDNNNNNNNDD....", ".....DrrrDDDDDDDDDDD.....", ".....DDNDRDNDsssDNRDD....", "....DDNNNDNDNDSDNNDDDD...", "....DDNNNNDNDNDNDDNNND...", "....DDNNNNNDNDNDDNNNDD...", ".....DDNNNNNDNDDNNNNDD...", ".....DDNNNDDDDDDDDNDD....", ".....DDDNDDNNDDNNNDDD....", "......DDDDDNNNDDDDDD.....", ".....DrDDDDDNDLSSDD......", ".....DDrrrDDDDSSSSDDD....", "....DDNDDDsssDsSssDNND...", "...DDNNNNDsSssDssDNNNND..", "..DNNNNNNNDssDNDDNNNNNND.", "..DDNNNNNDDDDDDDDDDNNDDD.", "..DDDNNNDDD.....DDDDDDDD.", "...DDDDDDD.......DDDDDD..", "..DNDDDDD.........DNND...", ".DDDDD............DDDDD..", "DNNND.............DDNNND.", "DDDDD.............DDDDDD."]};
-const NANCH = { stand: 11.5, seal: 11.5, throw: 16.5, charge: 12.5 }, NEYEDX = { stand: 0, seal: 0, throw: 5, charge: 1 };
+const NPAL = {"d": "#141c32", "h": "#435777", "K": "#020202", "D": "#141c32", "N": "#27365a", "M": "#435777", "L": "#516591", "H": "#7387a7", "I": "#b9c3d7", "S": "#fbcba3", "s": "#e9977a", "R": "#c52930", "r": "#8e1b21", "E": "#4e2f19", "W": "#f4f4f4", "X": "#ff3b3b"};
+const NROWS = {"m": {"stand": [".......DDDDDDDDDD.......", "....DDDNNNNNNNNNNDD.....", "...DNNNNNNNNNNNNNNND....", "..DNNNNdNNNNNNNNNNdND...", ".DNNNNdNNNNNNNNNNNNdND..", ".DNDNDDNNDDDDDDDDDDDDND.", ".DDNNDDDDHHIIHHHHHHHDDD.", "DDDNNDhhHHHIHHHHHHHHHhDD", "DDNNNDhhDDDDDDDDDDDDDhDD", "DDNNNDDDsDDDssssssDDsDDD", "DDNNNDsssDDDDSSSSDDDsDDD", "DDDNNDsSDWDDSSSSSDDWDDDD", "DDDNNDsSSWEESSSSSEEWSDDD", "DDDNNDsSSSSSDDDDDSSSSDDD", ".DDDNNDsSDDDNNNNNDDDSDD.", ".DdddNdddNNNNNNNNNNNddD.", "..DdddNdNNNNNNNNNNNNdD..", "...DdddddNNNNNNNNNNdD...", "....DddddddNNNNNNNdD....", ".....DrrddddddddddD.....", "....DddRrdddsssdddRD....", "...DNNdrRddNdSdNdNRdD...", "..DNNNNdRdNdNdNdNNrdD...", ".DNNNNNdrdNNdNdNNNddND..", "DNNNdNdddNNdNdNNNNddNND.", "DdNNNdddNNdNdNNNNNdddND.", ".DddddddNdNdNNNNdNNddD..", "..DddddddNdNNNNdNNdddD..", "..DNddddddddddddddddND..", "..DdddrrRRRRRRRRRrdddD..", "..DSSddddddddddddddSSD..", "..DSsddNdNNddddNNdNdSD..", "...DddNdNNdNNNNdNdNdD...", "...DdNdNNdNNdddNdNdND...", "...DdddNNdNdDdNNdNdND...", "....DddddddD.DdddddD....", ".....DddddD..DddddD.....", "......DNND....DdND......", "......DddD....DddD......", ".....DNNdD....DdNND.....", ".....DDDDD....DDDDD....."], "seal": [".......DDDDDDDDDD.......", "....DDDNNNNNNNNNNDD.....", "...DNNNNNNNNNNNNNNND....", "..DNNNNdNNNNNNNNNNdND...", ".DNNNNdNNNNNNNNNNNNdND..", ".DNDNDDNNDDDDDDDDDDDDND.", ".DDNNDDDDHHIIHHHHHHHDDD.", "DDDNNDLhHHHIHHHHHHHHHhDD", "DDNNNDhhDDDDDDDDDDDDDhDD", "DDNNNDDDsDDDssssssDDsDDD", "DDNNNDsssDDDDSSSSDDDsDDD", "DDDNNDsSDWDDSSSSSDDWDDDD", "DDDNNDsSSWNNSSSSSNNWSDDD", "DDDNNDsSSSSSDDDDDSSSSDDD", ".DDDNNDsSDDDNNNNNDDDSND.", ".DdddNdddNNNNNNNNNNNddD.", "..DdddNdNNNNNNNNNNNNdD..", "...DdddddNNNNNdNNNNdD...", "....DddddddNNdSdNNdD....", ".....DrrddddddSdddD.....", "....DNdrrdddsEsdddRD....", "...DNNNdRddNdSSSdNRdD...", "...DNNNNddNddSSsdNrdND..", "...DNNNdNNdddSSddNdNND..", "...DdNNNNdNNdsESSdddNND.", "...DddNNNdddddssSdNNdND.", "....DddddddddddssdNNddD.", ".....DdddddNdNNdddddND..", ".....DdddddddddddddDD...", ".....DrrRRRRRRRRRrD.....", ".....DddddddddddddD.....", "....DddNNdNNNNNNNdND....", "....DdNNNNNNNdddNNNND...", "...DdNNNNNNdDddNNNNNND..", "...DddNNNNdD.DddNNNNdD..", "...DddddddD...DdddddD...", "....DddddD.....DdddD....", "....DNNdD.......DdND....", "...DdddD........DdddD...", "..DNNNdD........DdNNND..", "..DDDDDD........DDDDDD.."], "throw": ["............DDDDDDDDDD........", ".........DDDNNNNNNNNNNDD......", "........DNNNNNNNNNNNNNNND.....", ".......DNNNNdNNNNNNNNNNdND....", ".......DdNNdNNNNNNNNNNNNdND...", "......DDNNDDNNDDDDDDDDDDDDND..", "......DDNNDDDDHHIIHHHHHHHDDD..", ".....DDNNNDhhHHHIHHHHHHHHHhND.", ".....DDNNNDhhDDDDDDDDDDDDDhDD.", ".....DDNNNDDDsDDDssssssDDsDDD.", ".....DDDNNDsssDDDDSSSSDDDsDND.", ".....DDDNNDsSDWDDSSSSSDDWDDND.", ".....DDDNNDsSSWNNSSSSSNNWSDND.", ".....DDDDNDsSSSSSDDDDDSSSSDND.", "......DDDNNDsSDDDNNNNNDDDSDD..", ".......DddNdddNNNNNNNNNNNNND..", "........DddNdNNNNNNNNNNNNdD...", ".........DddddNNNNNNNNNNdD....", "......DDDdIMddddNNNNNNNdD.....", "....DDNdSdMNddddddddddrdND....", "...DNNdSSSdrNNdsssdddrrdNND...", "...DddSSSsddNdNdSdNdNRdNNNND..", "...DddsSsdsdNNdNdNdNNdddNdNND.", "...DIMdsdNddNNNdNdNNdSSddddNND", "..DIMMdDDDddNNdNdNNdSSSSdNNdND", ".DIMMDD...DdNdNdNNNdsSSSSdNddD", ".IMDD.....DddNdNNNNNdsSssddND.", "DDD........DddddddddddddDDDD..", "..........DrrrRRRRRRrrrD......", ".........DddddddddddddddD.....", "........DNNNNNNNNNNddNNNND....", ".......DNNNNNdddNNNNNNNNNND...", "......DNNNNNNddDDDddNNNNNNdD..", "......DddNNdddD...DddNNNNddD..", "......DddddddD.....DddddddD...", ".......DddddD.......DDDdddD...", "........DNND...........DNNND..", ".......DdddD............DdddD.", "......DNNNND............DdNNND", "......DDDDDD............DDDDDD"], "charge": ["........DDDDDDDDDD.......", ".....DDDNNNNNNNNNNDD.....", "....DNNNNNNNNNNNNNNND....", "...DNNNNdNNNNNNNNNNdND...", "..DNNNNdNNNNNNNNNNNNdND..", "..DNDNDDNNDDDDDDDDDDDDND.", "..DDNNDDDDHHIIHHHHHHHDDD.", ".DDDNNDLhHHHIHHHHHHHHHLDD", ".DDNNNDhhDDDDDDDDDDDDDLDD", ".DDNNNDDDsDDDssssssDDsDND", ".DDNNNDsssDDDDSSSSDDDsDND", ".DDDNNDsSDWDDSSSSSDDWDDND", ".DDDNNDsSSWNNSSSSSNNWSDND", ".DDDNNDsSSSSSDDDDDSSSSDDD", "..DDDNNDsSDDDNNNNNDDDSND.", "..DdddNdddNNNNNNNNNNNddD.", "...DdddNdNNNNNNNNNNNNdD..", "....DdddddNNNNNNNNNNdD...", ".....DddddddNNNNNNNdD....", ".....DrrrddddddddddD.....", ".....DdNdRdNdsssdNRdD....", "....DdNNNdNdNdSdNNdddD...", "....DdNNNNdNdNdNddNNND...", "....DdNNNNNdNdNddNNNdD...", ".....DdNNNNNdNddNNNNdD...", ".....DdNNNddddddddNdD....", ".....DddNddNNddNNNddD....", "......DddddNNNdddddD.....", ".....DrdddddNdLSSdD......", ".....DdrrrddddSSSSdDD....", "....DdNdddsssdsSssdNND...", "...DdNNNNdsSssdssdNNNND..", "..DNNNNNNNdssdNddNNNNNND.", "..DdNNNNNddDDDDDdddNNddD.", "..DddNNNddD.....DddddddD.", "...DdddddD.......DddddD..", "..DNddDDD.........DNND...", ".DdddD............DdddD..", "DNNND.............DdNNND.", "DDDDD.............DDDDDD."]}, "f": {"stand": [".........DDDDDDDDDD.......", "......DDDNNNNNNNNNNDD.....", ".....DNNNNNNNNNNNNNNND....", "....DNNNNdNNNNNNNNNNdND...", "...DNNNNdNNNNNNNNNNNNdND..", "...DNDNDDNNDDDDDDDDDDDDND.", "...DDNNDDDDHHIIHHHHHHHDDD.", "..DDDNNDhhHHHIHHHHHHHHHhDD", "..DDNNNDhhDDDDDDDDDDDDDhDD", "..DDNNNDDDEssssEEEEsssEDDD", "..DDNNNDEEsDDDDsEESDDDsDDD", "..DDDNNDEsDWDDSsSSSDDWDDDD", "..DDDNNDEsSWEESSSSSEEWSDDD", "..DDDNNDEsSSSSDDDDDSSSSDDD", "...DDDNNDsSDDDNNNNNDDDSDD.", "...DdddNdddNNNNNNNNNNNddD.", "....DdddNdNNNNNNNNNNNNdD..", "..DDdddddddNNNNNNNNNNdD...", ".DEEddDddddddNNNNNNNdD....", "DEEEED.DrrddddddddddD.....", ".DEED.DddRrdddsssdddRD....", "DEDD.DNNdrRddNdSdNdNRdD...", "DD..DNNNNdRdNdNdNdNNrdD...", "...DNNNNNdrdNNdNdNNNddND..", "..DNNNdNdddNNdNdNNNNddNND.", "..DdNNNdddNNdNdNNNNNdddND.", "...DddddddNdNdNNNNdNNddD..", "....DddddddNdNNNNdNNdddD..", "....DNddddddddddddddddND..", "....DdddrrRRRRRRRRRrdddD..", "....DSSddddddddddddddSSD..", "....DSsddNdNNddddNNdNdSD..", ".....DddNdNNdNNNNdNdNdD...", ".....DdNdNNdNNdddNdNdND...", ".....DdddNNdNdDdNNdNdND...", "......DddddddD.DdddddD....", ".......DddddD..DddddD.....", "........DNND....DdND......", "........DddD....DddD......", ".......DNNdD....DdNND.....", ".......DDDDD....DDDDD....."], "seal": [".........DDDDDDDDDD.......", "......DDDNNNNNNNNNNDD.....", ".....DNNNNNNNNNNNNNNND....", "....DNNNNdNNNNNNNNNNdND...", "...DNNNNdNNNNNNNNNNNNdND..", "...DNDNDDNNDDDDDDDDDDDDND.", "...DDNNDDDDHHIIHHHHHHHDDD.", "..DDDNNDLhHHHIHHHHHHHHHhDD", "..DDNNNDhhDDDDDDDDDDDDDhDD", "..DDNNNDDDEssssEEEEsssEDDD", "..DDNNNDEEsDDDDsEESDDDsDDD", "..DDDNNDEsDWDDSsSSSDDWDDDD", "..DDDNNDEsSWNNSSSSSNNWSDDD", "..DDDNNDEsSSSSDDDDDSSSSDDD", "...DDDNNDsSDDDNNNNNDDDSND.", "...DdddNdddNNNNNNNNNNNddD.", "....DdddNdNNNNNNNNNNNNdD..", "..DDdddddddNNNNNdNNNNdD...", ".DEEddDddddddNNdSdNNdD....", "DEEEED.DrrddddddSdddD.....", ".DEED.DNdrrdddsEsdddRD....", "DEDD.DNNNdRddNdSSSdNRdD...", "DD...DNNNNddNddSSsdNrdND..", ".....DNNNdNNdddSSddNdNND..", ".....DdNNNNdNNdsESSdddNND.", ".....DddNNNdddddssSdNNdND.", "......DddddddddddssdNNddD.", ".......DdddddNdNNdddddND..", ".......DdddddddddddddDD...", ".......DrrRRRRRRRRRrD.....", ".......DddddddddddddD.....", "......DddNNdNNNNNNNdND....", "......DdNNNNNNNdddNNNND...", ".....DdNNNNNNdDddNNNNNND..", ".....DddNNNNdD.DddNNNNdD..", ".....DddddddD...DdddddD...", "......DddddD.....DdddD....", "......DNNdD.......DdND....", ".....DdddD........DdddD...", "....DNNNdD........DdNNND..", "....DDDDDD........DDDDDD.."], "throw": ["............DDDDDDDDDD........", ".........DDDNNNNNNNNNNDD......", "........DNNNNNNNNNNNNNNND.....", ".......DNNNNdNNNNNNNNNNdND....", ".......DdNNdNNNNNNNNNNNNdND...", "......DDNNDDNNDDDDDDDDDDDDND..", "......DDNNDDDDHHIIHHHHHHHDDD..", ".....DDNNNDhhHHHIHHHHHHHHHhND.", ".....DDNNNDhhDDDDDDDDDDDDDhDD.", ".....DDNNNDDDEssssEEEEsssEDDD.", ".....DDDNNDEEsDDDDsEESDDDsDND.", ".....DDDNNDEsDWDDSsSSSDDWDDND.", ".....DDDNNDEsSWNNSSSSSNNWSDND.", ".....DDDDNDEsSSSSDDDDDSSSSDND.", "......DDDNNDsSDDDNNNNNDDDSDD..", ".......DddNdddNNNNNNNNNNNNND..", "........DddNdNNNNNNNNNNNNdD...", ".....DDD.DddddNNNNNNNNNNdD....", "....DEddDdIMddddNNNNNNNdD.....", "...DddNdSdMNddddddddddrdND....", "...DNNdSSSdrNNdsssdddrrdNND...", "...DddSSSsddNdNdSdNdNRdNNNND..", "...DddsSsdsdNNdNdNdNNdddNdNND.", "...DIMdsdNddNNNdNdNNdSSddddNND", "..DIMMdDDDddNNdNdNNdSSSSdNNdND", ".DIMMDD...DdNdNdNNNdsSSSSdNddD", ".IMDD.....DddNdNNNNNdsSssddND.", "DDD........DddddddddddddDDDD..", "..........DrrrRRRRRRrrrD......", ".........DddddddddddddddD.....", "........DNNNNNNNNNNddNNNND....", ".......DNNNNNdddNNNNNNNNNND...", "......DNNNNNNddDDDddNNNNNNdD..", "......DddNNdddD...DddNNNNddD..", "......DddddddD.....DddddddD...", ".......DddddD.......DDDdddD...", "........DNND...........DNNND..", ".......DdddD............DdddD.", "......DNNNND............DdNNND", "......DDDDDD............DDDDDD"], "charge": [".........DDDDDDDDDD.......", "......DDDNNNNNNNNNNDD.....", ".....DNNNNNNNNNNNNNNND....", "....DNNNNdNNNNNNNNNNdND...", "...DNNNNdNNNNNNNNNNNNdND..", "...DNDNDDNNDDDDDDDDDDDDND.", "...DDNNDDDDHHIIHHHHHHHDDD.", "..DDDNNDLhHHHIHHHHHHHHHLDD", "..DDNNNDhhDDDDDDDDDDDDDLDD", "..DDNNNDDDEssssEEEEsssEDND", "..DDNNNDEEsDDDDsEESDDDsDND", "..DDDNNDEsDWDDSsSSSDDWDDND", "..DDDNNDEsSWNNSSSSSNNWSDND", "..DDDNNDEsSSSSDDDDDSSSSDDD", "...DDDNNDsSDDDNNNNNDDDSND.", "...DdddNdddNNNNNNNNNNNddD.", "....DdddNdNNNNNNNNNNNNdD..", "..DDdddddddNNNNNNNNNNdD...", ".DEEdddddddddNNNNNNNdD....", "DEEEEDdrrrddddddddddD.....", ".DEED.DdNdRdNdsssdNRdD....", "DEDD.DdNNNdNdNdSdNNdddD...", "DD...DdNNNNdNdNdNddNNND...", ".....DdNNNNNdNdNddNNNdD...", "......DdNNNNNdNddNNNNdD...", "......DdNNNddddddddNdD....", "......DddNddNNddNNNddD....", ".......DddddNNNdddddD.....", "......DrdddddNdLSSdD......", "......DdrrrddddSSSSdDD....", ".....DdNdddsssdsSssdNND...", "....DdNNNNdsSssdssdNNNND..", "...DNNNNNNNdssdNddNNNNNND.", "...DdNNNNNddDDDDDdddNNddD.", "...DddNNNddD.....DddddddD.", "....DdddddD.......DddddD..", "...DNddDDD.........DNND...", "..DdddD............DdddD..", ".DNNND.............DdNNND.", ".DDDDD.............DDDDDD."]}}; // m 男、f 女；d＝衣服暗部、h＝護額邊緣（換階級配色用）
+const NANCH = { m: {"stand": 11.5, "seal": 11.5, "throw": 16.5, "charge": 12.5}, f: {"stand": 13.5, "seal": 13.5, "throw": 16.5, "charge": 13.5} }, NEYEDX = { m: {"stand": 0, "seal": 0, "throw": 5, "charge": 1}, f: {"stand": 2, "seal": 2, "throw": 5, "charge": 2} };
+// 五階服裝配色：見習忍者（黑）、下忍（深藍）、中忍（紫）、上忍（紅）、菁英忍者（白金）
+const RKPAL = [{"D": "#0c0c10", "d": "#1c1c22", "N": "#2e2e36", "M": "#42424c", "L": "#5a5a66", "R": "#ececec", "r": "#a8a8b0"}, {}, {"D": "#1e0f3a", "d": "#2c1656", "N": "#4a2a8a", "M": "#5e3aa6", "L": "#7a52c4", "R": "#ff8a1e", "r": "#c25a0a"}, {"D": "#2a0508", "d": "#4e0c12", "N": "#9c1c24", "M": "#b82c34", "L": "#d4444c", "R": "#1c1c20", "r": "#0a0a0c"}, {"D": "#2a2c36", "d": "#b4b8c4", "N": "#e4e6ec", "M": "#f2f3f6", "L": "#ffffff", "R": "#f2c230", "r": "#b8861a", "H": "#d8a830", "I": "#fff0a0", "h": "#a07818"}];
+function gender() { return S && S.gender === 'f' ? 'f' : 'm'; }
 const EYEPATCH = {"base": ["sDDDD", "DWDDS", "SWEES"], "half": ["sDDDD", "DDDDS", "SWEES"], "closed": ["sDDDD", "DSSSS", "SDDDS"], "eye1": ["DDSSS", "SDDDD", "SWEED"], "eye2": ["SSSSS", "SSDSS", "SDSDS"], "eye3": ["DDDDS", "DWEES", "DEEWS"], "eye4": ["SSSSS", "DDDDS", "SWEES"], "eye5": ["sDDDD", "DWDDS", "SWXXS"]};
 function eyeRows(rows, dx, key) {
   const g = rows.map(r => r.split('')), p = EYEPATCH[key] || EYEPATCH.base;
@@ -423,7 +433,7 @@ function eyeRows(rows, dx, key) {
   return g.map(r => r.join(''));
 }
 const NSPC = {};
-function npose(k, eyes) { const key = k + '|' + (eyes || ''); if (NSPC[key]) return NSPC[key]; const c = spriteCanvas(eyeRows(NROWS[k], NEYEDX[k], eyes), NPAL); c.anch = NANCH[k]; return (NSPC[key] = c); }
+function npose(k, eyes, rank, g) { g = g || gender(); rank = Math.max(0, Math.min(4, rank || 0)); const key = k + '|' + (eyes || '') + '|' + rank + '|' + g; if (NSPC[key]) return NSPC[key]; const c = spriteCanvas(eyeRows(NROWS[g][k], NEYEDX[g][k], eyes), Object.assign({}, NPAL, RKPAL[rank])); c.anch = NANCH[g][k]; return (NSPC[key] = c); }
 const BGIMG = new Image(); BGIMG.src = 'data:image/png;base64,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';
 const LOOKPAL = [{}, { N: '#2f6a4a', M: '#46906a' }, { N: '#2f5fa8', M: '#4a82d0' }, { N: '#5a2f8a', M: '#7a4ab0', g: '#ffd43b' }];
 const LOOKEXTRA = [[], [], [[10, 20, 'y'], [21, 20, 'y'], [10, 23, 'y'], [21, 23, 'y']], [[10, 20, 'y'], [21, 20, 'y'], [10, 23, 'y'], [21, 23, 'y'], [15, 2, 'y'], [16, 2, 'y'], [15, 3, 'y'], [16, 3, 'y']]];
@@ -459,10 +469,10 @@ function poseRows(kind) {
   return g.map(q => q.join(''));
 }
 function sprites(rank, eyesId) {
-  const e = EYES.find(q => q.id === eyesId) ? eyesId : null, key = 'n|' + (e || '');
+  const e = EYES.find(q => q.id === eyesId) ? eyesId : null, g = gender(), key = 'n|' + (e || '') + '|' + (rank || 0) + '|' + g;
   if (SPRC[key]) return SPRC[key];
-  const st = npose('stand', e), se = npose('seal', e), th = npose('throw', e);
-  return (SPRC[key] = { base: st, stand: st, cast: se, seal: se, prep: th, throw: th, cross: se, charge: npose('charge', e) });
+  const st = npose('stand', e, rank, g), se = npose('seal', e, rank, g), th = npose('throw', e, rank, g);
+  return (SPRC[key] = { base: st, stand: st, cast: se, seal: se, prep: th, throw: th, cross: se, charge: npose('charge', e, rank, g) });
 }
 const PETC = {};
 function petSprite(id, angry) {
@@ -811,8 +821,325 @@ function render() {
 
   return { play(t) { tier = t; build(); running = true; }, step(dt) { if (running) { update(dt); if (T >= endAt) running = false; } else update(dt); render(); }, get running() { return running; }, get eye() { return eyeFrame; } };
 }
-function iceEyes() {
-  const o = {}; ['base', 'half', 'closed'].forEach(k => { const r = eyeRows(NROWS.stand, 0, k).slice(7, 15).map(q => q.slice(5, 23)); o[k === 'base' ? 'open' : k] = spriteCanvas(r, NPAL); }); return o;
+
+/* ===== 烏鴉幻象系列特效（獨立引擎，畫整個舞台；試作頁「特效試作：烏鴉幻象」定稿 2026-12-17） ===== */
+const CROWDATA = {"up": ["..K.K.K................", ".KLKLKLK...............", ".KLLLLLMK..............", "..KLLLMMMK.............", "...KLLMMMMK......KKK...", "....KLMMMMMK....KBBBBK.", ".....KLMMMMBKKKKBBBRBK.", "KK....KLMMBBBBBBBBBBBYYK", "KBKK..KBMBBBBBBBBBBBBYK.", ".KBBKKBBBBBBBBBBBBBBKK..", "..KBBBBBBBBBBBBBBBBK....", "...KKBBBBBBBBBBBBKK.....", ".....KKKKKKKKKKKK.......", ".........K..K...........", "........................"], "dn": ["........................", "........................", "........................", "........................", ".................KKK....", "................KBBBBK..", "...............KBBBRBK..", "KK......KKKKKKKBBBBBBYYK", "KBKK..KKBBBBBBBBBBBBBYK.", ".KBBKKBBBBMMMMMBBBBBKK..", "..KBBBBBBLMMMMMMBBBK....", "...KKBBBKLLMMMMMKKK.....", ".....KKKLLLLMMMK........", "........KLKLKLK.........", ".........K.K.K.........."], "yup": ["....KK..KK..KK..................................", "...KKK..KK..KKK.................................", "...KggKKggKKggK.................................", "..KKggKKggKKggKKK...............................", "..KKgGggGGggGGgKK...............................", "...KKgGGGGGGGMMggKK.............................", "...KKggGGGGGGMMMGKK.............................", ".....KKgGGGGMMMMMggKK...........................", ".....KKggGGGMMMMMMGKK..............KKKK.........", ".......KKgGGMMMMMMMggKK..........KKKKKKK........", ".......KKggGMMMMMMMMGKK..........KKgggggBGK.....", ".........KKgGMMMMMMMMgKKK......KKggBBBBBBGKK....", ".........KKggMMMMMMMMMgKKKKKKKKKKgBBBBRRBGKK....", "...........KKgGMMMMMMBBggKKKKKKggBBBBBRRBGKK....", ".KK........KKgGMMMMMMBBBBggggggBBBBBBBBBBBYYYYKK", "KKKKK.......KKgGMMMBBBBBBBBBBBBBBBBBBBBBBBYYYKKK", "KKggKKK.....KKgBMMMBBBBBBBBBBBBBBBBBBBBBBBYYYKK.", ".KgBgKKKK..KKgBBMMBBBBBBBBBBBBBBBBBBBBBBBGYKK...", ".KKgBggKKKKKKgBBBBBBBBBBBBBBBBBBBBBBBBBGGKKKK...", "...KgBBggKKggBBBBBBBBBBBBBBBBBBBBBBBBBGKKKK.....", "...KKgGBBggBBBBBBBBBBBBBBBBBBBBBBBBBBGGKK.......", ".....KKgGBBBBBBBBBBBBBBBBBBBBBBBBBBGGKK.........", ".....KKKKgGBBBBBBBBBBBBBBBBBBBBBBGGKKKK.........", ".......KKKKgGGGGGGGGGGGGGGGGGGGGGKKKK...........", ".........KKKKKKKKKKKKKKKKKKKKKKKKKK.............", "...........KKKKKKKKKKKKKKKKKKKKKK...............", "................oKKKKo.KKKK.....................", "................o.KK.o..KKo.....................", "................o....o....o.....................", "................o....o....o.....................", "...............GGG..GGG...o.....................", ".........................GGG....................", "................................................", "................................................", "................................................", "................................................"], "ydn": ["................................................", "................................................", "................................................", "................................................", "................................................", "................................................", "................................................", "................................................", "...................................KKKK.........", ".................................KKKKKKK........", ".................................KKgggggBGK.....", "...............................KKggBBBBBBGKK....", "...............................KKgBBBBRRBGKK....", ".............................KKggBBBBBRRBGKK....", ".KK..............KKKKKKKKKKKKKKgBBBBBBBBBBYYYYKK", "KKKKK..........KKKKKKKKKKKKKKggBBBBBBBBBBBYYYKKK", "KKggKKK......KKKKggggggggggggBBBBBBBBBBBBBYYYKK.", ".KgBgKKKK..KKKKggBBBBBBBBBBBBBBBBBBBBBBBBGYKK...", ".KKgBggKKKKKKggBBBBBBMMMMMMMMBBBBBBBBBBGGKKKK...", "...KgBBggKKggBBBBBBBMMMMMMMMMMMBBBBBBBGKKKK.....", "...KKgGBBggBBBBBBBBGMMMMMMMMMMMBBBBBBGGKK.......", ".....KKgGBBBBBBBBGGGGMMMMMMMMMMMGGGGGKK.........", ".....KKKKgGBBBBGGKgGGMMMMMMMMMMGKKKKKKK.........", ".......KKKKgGGGKKgGGGGGMMMMMMMGKKKKKK...........", ".........KKKKKKKgGGGGGGMMMMMMGGKK...............", "...........KKKKKgGGGggGGGGMMGKK.................", "...............KKgGgKKggKKggKKK.................", "................oKggKKggKKggK...................", "................oKKK.oKK..KKK...................", "................o.KK.oKK..KK....................", "................o....o....o.....................", "...............GGG...o....o.....................", "....................GGG...o.....................", "..........................o.....................", ".........................GGG....................", "................................................"], "pal": {"K": "#0b0614", "B": "#2a1838", "M": "#3d2456", "L": "#6a4290", "R": "#ff2a2a", "Y": "#55506a", "G": "#c8902a", "g": "#ffe07a", "o": "#8a5a10"}};
+function makeCrow(x, IMG) {
+  const W = 168, H = 105, G = 80, CX = 46, DX = 136, CROW = CROWDATA;
+  const ANCH = { stand: IMG.stand.anch, seal: IMG.seal.anch };
+  const SX = p => CX - Math.round(ANCH[p]), SY = p => G - IMG[p].height;
+const R = (a, b) => a + Math.random() * (b - a);
+const MOON = [128, 23], HIT = [DX - 3, G - 22], FEET = [CX + 4, G];
+// ---------- 木樁 ----------
+const dummy = document.createElement('canvas'); dummy.width = 26; dummy.height = 36;
+(function () {
+  const d = dummy.getContext('2d'); const P = (c, X, Y, w = 1, h = 1) => { d.fillStyle = c; d.fillRect(X, Y, w, h); };
+  const o = '#1c120a', dk = '#3d2612', m = '#6b4423', b = '#8a5a2e', l = '#b07a45', hi = '#d29a5a';
+  for (let y = 2; y < 36; y++) { [o, hi, l, b, b, m, m, dk, o].forEach((c, i) => P(c, 8 + i, y)); }
+  P(o, 9, 0, 7, 1); P(o, 8, 1); P(o, 16, 1); P(l, 9, 1, 4, 1); P(m, 13, 1, 3, 1);
+  for (let y = 9; y < 12; y++) for (let X = 1; X < 25; X++) { if (X >= 8 && X <= 16) continue; let c = b; if (y === 9) c = X < 12 ? hi : l; if (y === 11) c = dk; if (X === 1 || X === 24) c = o; else if (X === 2 || X === 23) c = m; P(c, X, y); }
+  for (let X = 1; X < 25; X++) { if (X >= 8 && X <= 16) continue; P(o, X, 8); P(o, X, 12); }
+  [[11, 4, 8], [13, 14, 23], [11, 17, 21], [12, 25, 33]].forEach(([gx, a, z]) => { for (let y = a; y < z; y++) if (y % 4) P(m, gx, y); });
+  P(dk, 12, 20, 2, 1); P(dk, 10, 30); P(dk, 14, 6);
+})();
+
+// ---------- 烏鴉圖 ----------
+function grid(rows, pal, flip, map) {
+  const w = Math.max(...rows.map(r => r.length)), c = document.createElement('canvas'); c.width = w; c.height = rows.length; const d = c.getContext('2d');
+  rows.forEach((r, y) => [...r].forEach((ch, X) => { if (map && map[ch]) ch = map[ch]; if (pal[ch]) { d.fillStyle = pal[ch]; d.fillRect(flip ? w - 1 - X : X, y, 1, 1); } }));
+  return c;
+}
+// 小八咫烏（烏鴉大小、加金邊和三足）
+function smallYata(rows) {
+  const g = rows.map(r => r.split('')), h = g.length, w = g[0].length, o = g.map(r => r.slice());
+  for (let y = 0; y < h; y++) for (let X = 0; X < w; X++) if ('BML'.includes(g[y][X])) { const nb = [g[y - 1]?.[X], g[y + 1]?.[X], g[y][X - 1], g[y][X + 1]]; if (nb.includes('K')) o[y][X] = (g[y - 1]?.[X] === 'K') ? 'g' : 'G'; }
+  const out = o.map(r => r.join('')); while (out.length < h + 3) out.push('.'.repeat(w));
+  [9, 12, 15].forEach(lx => { let top = 0; for (let y = 0; y < h; y++) if (out[y][lx] !== '.') top = y; for (let k = 1; k <= 3; k++) { const r = out[top + k].split(''); r[lx] = k < 3 ? 'o' : 'G'; out[top + k] = r.join(''); } });
+  return out;
+}
+const SPR = {};
+['up', 'dn'].forEach(f => [false, true].forEach(fl => {
+  SPR['c' + f + fl] = grid(CROW[f], CROW.pal, fl);
+  SPR['cd' + f + fl] = grid(CROW[f], CROW.pal, fl, { R: 'B' });          // 眼睛未亮
+  SPR['y' + f + fl] = grid(CROW['y' + f], CROW.pal, fl);
+  SPR['s' + f + fl] = grid(smallYata(CROW[f]), CROW.pal, fl);
+}));
+
+
+// ---------- 音效（Web Audio 合成，不用音檔） ----------
+let AC = null, MASTER = null; // 用 app 的 Sfx 音訊（音效開關也跟著 Sfx）
+function audioInit() { if (MASTER || !Sfx.ctx) return; AC = Sfx.ctx; MASTER = AC.createGain(); MASTER.gain.value = .55; MASTER.connect(AC.destination); }
+function noiseBuf() { if (noiseBuf.b) return noiseBuf.b; const b = AC.createBuffer(1, AC.sampleRate, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return (noiseBuf.b = b); }
+function env(g, t, a, peak, dur) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+function noise(t, dur, type, f0, f1, peak, q) { const n = AC.createBufferSource(); n.buffer = noiseBuf(); const f = AC.createBiquadFilter(); f.type = type; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); const g = AC.createGain(); env(g, t, .005, peak, dur); n.connect(f); f.connect(g); g.connect(MASTER); n.start(t, Math.random() * .5); n.stop(t + dur + .05); }
+function tone(t, dur, type, f0, f1, peak, a) { const o = AC.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); const g = AC.createGain(); env(g, t, a || .01, peak, dur); o.connect(g); g.connect(MASTER); o.start(t); o.stop(t + dur + .05); return o; }
+function caw(t, pitch, peak) { // 烏鴉叫：鋸齒波＋共振帶通，音高往下掉，兩聲
+  [0, .2].forEach((d, k) => { const o = AC.createOscillator(); o.type = 'sawtooth'; const p = pitch * (k ? .92 : 1); o.frequency.setValueAtTime(p, t + d); o.frequency.exponentialRampToValueAtTime(p * .72, t + d + .16);
+    const vib = AC.createOscillator(), vg = AC.createGain(); vib.frequency.value = 38; vg.gain.value = p * .05; vib.connect(vg); vg.connect(o.frequency);
+    const f1 = AC.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 1300; f1.Q.value = 3; const f2 = AC.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 2600; f2.Q.value = 4;
+    const g = AC.createGain(); env(g, t + d, .015, peak, .18); o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(MASTER);
+    o.start(t + d); vib.start(t + d); o.stop(t + d + .22); vib.stop(t + d + .22); noise(t + d, .12, 'bandpass', 2400, 1800, peak * .5, 2); });
+}
+let lastFlap = 0;
+function snd(k, v) {
+  audioInit(); if (!AC || !Sfx.on) return;
+  if (!['flap', 'hit', 'bighit', 'peck'].includes(k)) return; // 目前只留拍翅與打擊聲
+  const t = AC.currentTime + .01;
+  if (k === 'seal') { tone(t, .5, 'triangle', 1320, 1300, .12); tone(t, .35, 'sine', 1980, 1950, .06); }
+  if (k === 'shadow') { noise(t, .9, 'lowpass', 300, 900, .25, 1); tone(t, .9, 'sine', 70, 50, .2, .2); }
+  if (k === 'flap') { if (AC.currentTime - lastFlap < .07) return; lastFlap = AC.currentTime; noise(t, .09, 'bandpass', 900, 500, .18, 1.5); noise(t + .1, .08, 'bandpass', 850, 450, .12, 1.5); }
+  if (k === 'caw') caw(t, v ? 420 : 620 + Math.random() * 60, v ? .35 : .22);
+  if (k === 'scream') { caw(t, 900, .32); caw(t + .05, 760, .25); }
+  if (k === 'hit') { noise(t, .18, 'lowpass', 2400, 300, .35, 1); tone(t, .2, 'sine', 140, 50, .35); }
+  if (k === 'bighit') { // 吸入異空間：音調先往下沉再往上拉高，結束時突然收掉（不加撞擊聲）
+    const D = v || 1.1, M = D * .45, n = AC.createBufferSource(); n.buffer = noiseBuf(); n.loop = true;
+    const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.5; f.frequency.setValueAtTime(1600, t); f.frequency.exponentialRampToValueAtTime(260, t + M); f.frequency.exponentialRampToValueAtTime(3400, t + D);
+    const g = AC.createGain(); g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(.22, t + M); g.gain.exponentialRampToValueAtTime(.5, t + D); g.gain.linearRampToValueAtTime(0, t + D + .03);
+    n.connect(f); f.connect(g); g.connect(MASTER); n.start(t); n.stop(t + D + .1);
+    const o = AC.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(200, t); o.frequency.exponentialRampToValueAtTime(48, t + M); o.frequency.exponentialRampToValueAtTime(300, t + D);
+    const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.setValueAtTime(5, t); l.frequency.linearRampToValueAtTime(15, t + D); lg.gain.value = 20; l.connect(lg); lg.connect(o.frequency);
+    const og = AC.createGain(); og.gain.setValueAtTime(0.08, t); og.gain.exponentialRampToValueAtTime(.38, t + M); og.gain.setValueAtTime(.38, t + D); og.gain.linearRampToValueAtTime(0, t + D + .03);
+    o.connect(og); og.connect(MASTER); o.start(t); l.start(t); o.stop(t + D + .1); l.stop(t + D + .1);
+  }
+  if (k === 'warp') { const o = tone(t, 1.2, 'sine', 600, 60, .22, .05); const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = 9; lg.gain.value = 40; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + 1.25); noise(t, 1.1, 'bandpass', 1600, 200, .15, 3); }
+  if (k === 'eye') { tone(t, 1.0, 'sine', 110, 105, .3, .02); tone(t, .8, 'sine', 220, 215, .1, .02); }
+  if (k === 'eyeopen') { noise(t, .4, 'highpass', 3000, 6000, .25, .7); tone(t, .5, 'square', 880, 1760, .08); }
+  if (k === 'gold') { [0, .08, .16, .24].forEach((d, i) => tone(t + d, .6, 'sine', [1568, 1976, 2349, 3136][i], [1568, 1976, 2349, 3136][i], .07)); }
+  if (k === 'eclipse') { tone(t, 3.5, 'sine', 55, 48, .35, 1.2); tone(t, 3.5, 'sawtooth', 110, 96, .04, 1.5); noise(t, 3.5, 'lowpass', 200, 120, .2, 1); }
+  if (k === 'swallow') { noise(t, 1.4, 'lowpass', 2000, 80, .55, 1); tone(t, 1.5, 'sine', 120, 30, .6); }
+  if (k === 'peck') { noise(t, .04, 'highpass', 3000, 2500, .15, 1); }
+}
+
+// ---------- 狀態 ----------
+let GRP = { on: false }, SLOTS = [];
+let tier = 0, T = 0, running = false, speed = 1, autoLoop = true, gapLeft = 0;
+let pose = 'stand', parts = [], crows = [], events = [], endAt = 3, hits = 0;
+let shake = 0, flash = 0, flashCol = '#fff', whiteHold = 0, eyeFrame = null;
+let eclA = 1, eclOff = 99, warpMax = 1.1, warpR = 46, warpSlow = false, warpC = [0, 0], shadowR = 0, shadowT = 0, glitch = 0, ghost = 0, warp = 0, eclipse = 0, dark = 0, swallow = 0;
+const TIERS = ['D', 'C', 'B', 'A', 'S', 'SS'];
+const FEATH = ['#1a0f24', '#2a1838', '#3d2456', '#6a4290'];
+function part(o) { parts.push(Object.assign({ vx: 0, vy: 0, life: 1, max: 1, col: FEATH[1], s: 1, g: 0 }, o)); }
+function at(t, fn) { events.push({ t, fn, done: false }); }
+function feather(X, Y, n, spd, cols) { for (let i = 0; i < n; i++) { const a = R(0, Math.PI * 2), v = R(spd * .3, spd); part({ x: X, y: Y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, g: 18, drag: 2.2, life: R(1.2, 2.4), max: 2.4, col: (cols || FEATH)[i % (cols || FEATH).length], feather: true, ph: R(0, 6) }); } }
+
+// 烏鴉：照 plan 一步一步走
+function crow(o) { const c = Object.assign({ x: FEET[0] + R(-4, 4), y: G - 1, vx: 0, vy: 0, kind: 'c', lit: true, a: 0, drip: .7, trail: [], plan: [], step: 0, born: T, face: 1, v: 60, hitDone: false }, o); crows.push(c); return c; }
+function rise(c, h) { c.plan.unshift({ s: 'goto', x: c.x + R(2, 10), y: G - h, sp: 55 }); }
+function upd(c, dt) {
+  const st = c.plan[c.step]; if (!st) { c.dead = true; return; }
+  if (st.s !== 'fade') c.a = Math.min(1, c.a + dt * 4);
+  let tx, ty;
+  if (st.s === 'goto') {
+    tx = st.x; ty = st.y; const dx = tx - c.x, dy = ty - c.y, d = Math.hypot(dx, dy), v = st.sp * dt;
+    if (d <= v) { c.x = tx; c.y = ty; c.step++; } else { c.x += dx / d * v; c.y += dy / d * v; }
+    if (st.d0 == null) st.d0 = d;
+    if (st.lookAt && d < st.d0 * .5) c.face = HIT[0] >= c.x ? 1 : -1; // 路徑走到一半轉身
+    else if (Math.abs(dx) > .5) c.face = dx > 0 ? 1 : -1;
+  } else if (st.s === 'orbit') {
+    if (st.a0 != null) st.ang = st.a0 + st.w * (T - st.t0); else { if (st.ang == null) st.ang = Math.atan2((c.y - st.cy) / st.ry, c.x - st.cx); st.ang += st.w * dt; } const nx = st.cx + Math.cos(st.ang) * st.rx, ny = st.cy + Math.sin(st.ang) * st.ry;
+    c.x += (nx - c.x) * Math.min(1, dt * 6); c.y += (ny - c.y) * Math.min(1, dt * 6); c.face = -Math.sin(st.ang) * st.w > 0 ? 1 : -1;
+    if (c.go || (st.until != null && T >= st.until)) c.step++;
+  } else if (st.s === 'group') { // 鴉群：起飛前在隊形位置；起飛後每隻沿直線飛向木樁上自己的高度，整群同速、先慢後快
+    if (!c.sl) c.sl = SLOTS[c.idx];
+    if (!GRP.on) { const tx = GRP.x + c.sl[0], ty = GRP.y + c.sl[1]; c.x += (tx - c.x) * Math.min(1, dt * 4); c.y += (ty - c.y) * Math.min(1, dt * 4); c.face = 1; }
+    else {
+      if (!c.dir) { const ty = G - 32 + ((c.idx / 5) | 0) * 9 + (c.idx % 5 - 2) * .8, dx = HIT[0] - c.x, dy = ty - c.y, d = Math.hypot(dx, dy); c.dir = [dx / d, dy / d]; }
+      c.x += c.dir[0] * GRP.v * dt; c.y += c.dir[1] * GRP.v * dt; c.face = 1;
+      if (c.x >= HIT[0] - 6) { c.step++; hit(c); }
+    }
+  } else if (st.s === 'beat') { // 停住：翅膀高舉 → 用力往下拍一下 → 接扭曲
+    st.t = (st.t || 0) + dt; c.face = 1;
+    c.ff = st.t < .6 ? 'up' : 'dn'; if (st.t >= .6) c.y += dt * 10; // 翅膀高舉久一點，再慢慢往下拍
+    if (st.t >= .85) { c.step++; c.keep = true; hit(c); }
+  } else if (st.s === 'linger') { st.t = (st.t || 0) + dt; c.ff = 'dn'; if (st.t >= st.dur) c.step++;
+  } else if (st.s === 'wait') {
+    if (c.go || (st.until != null && T >= st.until)) c.step++;
+  } else if (st.s === 'dive') {
+    c.v = Math.min(st.max || 420, c.v * (1 + dt * (st.acc || 5)) + dt * 40);
+    const dx = HIT[0] + (c.ox || 0) - c.x, dy = HIT[1] + (c.oy || 0) - c.y, d = Math.hypot(dx, dy);
+    c.x += dx / d * c.v * dt; c.y += dy / d * c.v * dt; c.face = dx >= 0 ? 1 : -1;
+    if (d < 6) { c.step++; hit(c); }
+  } else if (st.s === 'peck') {
+    st.t = (st.t || 0) + dt; const a = st.t * 9 + c.ph;
+    c.x = HIT[0] + Math.cos(a) * 12; c.y = HIT[1] + Math.sin(a * 1.7) * 9; c.face = Math.cos(a + 1.6) > 0 ? 1 : -1;
+    if (Math.random() < dt * 6) { glitch = Math.max(glitch, .12); feather(HIT[0], HIT[1], 2, 30); snd('peck'); }
+    if (st.t > st.dur) { c.step++; }
+  } else if (st.s === 'fade') { c.a -= dt * 3; if (c.a <= 0) c.dead = true; }
+  if (c.drip > 0) { c.drip -= dt; if (Math.random() < .7) part({ x: c.x + R(-3, 3), y: c.y + 3, vy: R(5, 20), g: 160, life: .6, max: .6, col: '#100616', s: 1, drop: true }); }
+  if (c.trailOn) { c.trail.unshift([c.x, c.y, c.face]); if (c.trail.length > 6) c.trail.pop(); }
+}
+function hit(c) {
+  hits++; snd(c.kind === 'y' ? 'bighit' : 'hit', tier === 5 ? 2.0 : 1.1); c.dead = !c.keep; const big = c.kind === 'y';
+  const hy = c.sw ? c.y : HIT[1]; // 鴉群：在各自的高度命中
+  feather(HIT[0], hy, big ? 26 : 8 + tier * 2, big ? 80 : 45, c.kind !== 'c' ? ['#1a0f24', '#3d2456', '#c8902a', '#ffe07a'] : null);
+  for (let i = 0; i < 6 + tier * 2; i++) part({ x: HIT[0], y: hy + R(-8, 8), vx: R(-40, 40), vy: R(-30, 20), life: R(.2, .5), max: .5, col: i % 2 ? '#b070ff' : '#ff3b6b', fade: true });
+  glitch = Math.max(glitch, big ? .5 : .25); shake = Math.max(shake, big ? 5 : 1.5 + tier * .4); flash = Math.max(flash, big ? .5 : .12); flashCol = big ? '#ffe9a8' : '#3a1450';
+  if (big) { const ss = tier === 5; warpMax = warp = ss ? 2.0 : 1.1; warpR = ss ? 70 : 46; warpSlow = ss; warpC = [HIT[0], HIT[1]]; combo(T + warp + .05, ss ? 10 : 5, ss ? .09 : .13); for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; part({ x: HIT[0], y: HIT[1], vx: Math.cos(a) * 160, vy: Math.sin(a) * 110, life: .35, max: .35, col: '#ffe07a', ray: true, ang: a }); } }
+}
+// 八咫烏命中後的 5 下連擊（畫面＋聲音＋命中次數）
+function combo(t0, n, gap) {
+  for (let i = 0; i < n; i++) at(t0 + i * gap, () => { hits++; snd('hit'); glitch = Math.max(glitch, .2); shake = Math.max(shake, 3 + Math.min(i, 6) * .5); flash = Math.max(flash, .15); flashCol = '#3a1450';
+    feather(HIT[0], HIT[1], 8, 55, ['#1a0f24', '#3d2456', '#c8902a', '#ffe07a']); for (let j = 0; j < 6; j++) part({ x: HIT[0] + R(-4, 4), y: HIT[1] + R(-10, 10), vx: R(-50, 50), vy: R(-40, 20), life: .3, max: .3, col: j % 2 ? '#ffe07a' : '#b070ff', fade: true }); });
+  at(t0 + n * gap + .1, () => { if (tier === 5) { snd('swallow'); swallow = 1.2; for (let i = 0; i < 4; i++) feather(HIT[0], HIT[1], 14, 90, ['#1a0f24', '#3d2456', '#c8902a', '#ffe07a']); shake = 6; eclOff = T + 1.0; }
+    at(T + (tier === 5 ? 1.0 : .5), () => { pose = 'stand'; shadowT = 0; }); endAt = T + (tier === 5 ? 2.0 : 1.3); });
+}
+function gather(dur, n) { for (let i = 0; i < n; i++) { const a = R(0, Math.PI * 2), r = R(10, 18); part({ x: FEET[0] + Math.cos(a) * r, y: G - 2 - R(0, 4), vx: -Math.sin(a) * 22, vy: R(-30, -12), g: 0, life: R(.6, dur), max: dur, col: FEATH[i % 4], feather: true, ph: R(0, 6), drag: .3 }); } }
+
+// ---------- 各級腳本 ----------
+function build() {
+  GRP = { on: false }; T = 0; parts = []; crows = []; events = []; hits = 0; shake = 0; flash = 0; whiteHold = 0; eyeFrame = null;
+  eclOff = 99; eclA = 1; shadowR = 0; shadowT = 0; glitch = 0; ghost = 0; warp = 0; eclipse = 0; dark = 0; swallow = 0; pose = 'stand';
+  const tr = tier;
+  const sealAt = tr >= 4 ? (tr === 4 ? .9 : 1.0) : 0; at(sealAt, () => { snd('seal'); if (tr < 5) snd('shadow'); });
+  if (tr === 0) { // D：結印，1 隻從影子飛出直撲
+    at(0, () => { pose = 'seal'; shadowT = 7; });
+    at(.35, () => { snd('caw'); const c = crow({}); c.plan = [{ s: 'goto', x: FEET[0] + 10, y: G - 22, sp: 60 }, { s: 'dive' }]; });
+    at(1.9, () => { pose = 'stand'; shadowT = 0; }); endAt = 2.6;
+  }
+  if (tr === 1) { // C（原本的 B）：3 隻飛到一半尖叫分裂成 7 隻，繞一圈後俯衝
+    at(0, () => { pose = 'seal'; shadowT = 12; gather(.9, 16); });
+    for (let i = 0; i < 3; i++) at(.9 + i * .1, () => { const c = crow({ trailOn: true }); c.plan = [{ s: 'goto', x: 84 + i * 6, y: 34 + i * 7, sp: 75 }, { s: 'wait', until: 1.75 }, { s: 'orbit', cx: 98, cy: 36, rx: 16, ry: 10, w: 7, until: 2.55 }, { s: 'dive' }]; });
+    at(1.75, () => { // 尖叫、分裂
+      shake = 2.5; flash = .25; flashCol = '#3a1450'; snd('scream');
+      crows.slice().forEach(c => { feather(c.x, c.y, 10, 50); });
+      for (let i = 0; i < 4; i++) { const b = crows[i % crows.length]; const c = crow({ x: b.x + R(-6, 6), y: b.y + R(-6, 6), drip: 0, a: .2, trailOn: true }); c.plan = [{ s: 'orbit', cx: 98, cy: 36, rx: 16, ry: 10, w: 7, until: 2.55 + i * .05 }, { s: 'dive' }]; }
+    });
+    at(3.6, () => { pose = 'stand'; shadowT = 0; }); endAt = 4.3;
+  }
+  if (tr === 2) { // B（原本的 A）：頭上盤旋、紅眼逐一亮起，依序俯衝，繞著啄擊，木樁碎成殘像
+    at(0, () => { pose = 'seal'; shadowT = 14; gather(1, 18); });
+    const N = 10;
+    // 固定隊形：10 隻平均排在同一個圈上，用同一個時鐘轉
+    const OC = { cx: 52, cy: 22, rx: 26, ry: 9, w: 2.2, t0: 1.2 };
+    for (let i = 0; i < N; i++) at(.3 + i * .09, () => {
+      const a0 = i / N * Math.PI * 2, aAt = a0 + OC.w * (1.2 - OC.t0);
+      const c = crow({ lit: false, trailOn: true, idx: i });
+      c.plan = [{ s: 'goto', x: OC.cx + Math.cos(aAt) * OC.rx, y: OC.cy + Math.sin(aAt) * OC.ry, sp: 80 }, { s: 'wait', until: 1.2 }, Object.assign({ s: 'orbit', a0 }, OC), { s: 'dive', acc: 4 }];
+      snd('flap');
+    });
+    for (let i = 0; i < N; i++) at(1.6 + i * .12, () => { const c = crows.find(z => z.idx === i); if (c) { if (i % 3 === 0) snd('caw'); c.lit = true; part({ x: c.x + 5 * c.face, y: c.y - 2, life: .3, max: .3, col: '#ff3b3b', s: 2, fade: true }); } });
+    // 每次派出「目前離木樁最近」且還沒出發的那隻，速度曲線相同，保證照順序命中
+    let tt = 3.0; for (let i = 0; i < N; i++) { at(tt, () => { let best = null, bd = 1e9; crows.forEach(z => { if (z.kind === 'c' && z.idx != null && !z.go) { const d = Math.hypot(HIT[0] - z.x, HIT[1] - z.y); if (d < bd) { bd = d; best = z; } } }); if (best) { best.go = true; best.v = 30; } }); tt += .05; }
+    at(tt + .45, () => { ghost = 1.1; for (let i = 0; i < 4; i++) { const c = crow({ x: HIT[0] + R(-15, 15), y: HIT[1] - 20, drip: 0, a: 0, ph: i * 1.57 }); c.plan = [{ s: 'peck', dur: .9 }, { s: 'fade' }]; } });
+    at(tt + 1.6, () => { pose = 'stand'; shadowT = 0; }); endAt = tt + 2.3;
+  }
+  if (tr === 3) { // A（新）：約 20 隻從影子湧出，在角色正上方散開排成鴉群，整群同速、先慢後快衝向木樁，靠近時收緊隊形，6 隻留下啄擊
+    at(0, () => { pose = 'seal'; shadowT = 18; gather(1, 22); });
+    const N = 20, GC = [48, 26];
+    GRP = { on: false, x: GC[0], y: GC[1], v: 10, k: 1, ky: 1, done: false };
+    for (let i = 0; i < N; i++) { const col = i % 5, row = (i / 5) | 0; SLOTS[i] = [(col - 2) * 13 + (row % 2) * 6 - 3 + R(-2, 2), (row - 1.5) * 12 + R(-1.5, 1.5)]; }
+    for (let i = 0; i < N; i++) at(.4 + i * .04, () => { const c = crow({ trailOn: true, idx: i, sw: true }); c.plan = [{ s: 'goto', x: GC[0] + SLOTS[i][0], y: GC[1] + SLOTS[i][1], sp: 75 }, { s: 'group' }]; });
+    at(2.0, () => { GRP.on = true; });
+    at(3.45, () => { ghost = 1.1; for (let i = 0; i < 6; i++) { const c = crow({ x: HIT[0] + R(-15, 15), y: HIT[1] - 20, drip: 0, a: 0, ph: i * 1.05 }); c.plan = [{ s: 'peck', dur: 1.0 }, { s: 'fade' }]; } });
+    at(4.9, () => { pose = 'stand'; shadowT = 0; }); endAt = 5.6;
+  }
+  if (tr === 4) { // S：眼睛特寫（張→闔），八咫烏從影子出現，光羽刺穿、畫面扭曲
+    at(0, () => { eyeFrame = 'open'; snd('eye'); }); at(.28, () => eyeFrame = 'half'); at(.55, () => eyeFrame = 'closed'); at(.9, () => eyeFrame = null);
+    at(.9, () => { pose = 'seal'; shadowT = 20; gather(1, 20); });
+    at(1.3, () => { snd('caw', 1); snd('gold'); const c = crow({ kind: 'y', x: FEET[0] - 2, drip: 1.1 }); c.plan = [{ s: 'goto', x: 58, y: 14, sp: 40 }, { s: 'wait', until: 2.7 }, { s: 'dive', acc: 3.5, max: 300 }]; });
+    at(1.3, () => { for (let i = 0; i < 30; i++) at(1.3 + i * .05, () => part({ x: R(30, 90), y: R(5, 40), vy: R(4, 10), vx: R(-4, 4), g: 6, life: 1.6, max: 1.6, col: i % 3 ? '#c8902a' : '#ffe07a', feather: true, ph: R(0, 6), drag: .5 })); });
+    endAt = 20;
+  }
+  if (tr === 5) { // SS：眼睛特寫（閉→張），日蝕，無數八咫烏從日蝕飛出吞沒目標
+    at(0, () => { eyeFrame = 'closed'; snd('eye'); }); at(.55, () => { eyeFrame = 'open'; snd('eyeopen'); whiteHold = .07; flash = 1; flashCol = '#ffffff'; shake = 2; }); at(1.0, () => eyeFrame = null);
+    at(1.0, () => { pose = 'seal'; }); at(1.2, () => snd('eclipse'));
+    const N = 16;
+    for (let i = 0; i < N; i++) at(2.3 + i * .16, () => { const c = crow({ kind: 's', x: MOON[0] + R(-3, 3), y: MOON[1] + R(-3, 3), drip: 0, a: 0, trailOn: true, ox: R(-6, 6), oy: R(-10, 10) }); c.v = 40; c.plan = [{ s: 'goto', x: MOON[0] + R(-30, 10), y: MOON[1] + R(-6, 20), sp: 90 }, { s: 'dive', acc: 4, max: 360 }]; });
+    at(2.3 + N * .16 + .3, () => { const c = crow({ kind: 'y', x: MOON[0], y: MOON[1], drip: 0, a: 0 }); c.v = 30; c.plan = [{ s: 'goto', x: MOON[0] - 34, y: MOON[1] - 2, sp: 45, lookAt: true }, { s: 'wait', until: 2.3 + N * .16 + 1.6 }, { s: 'goto', x: HIT[0] - 26, y: HIT[1] - 6, sp: 150, lookAt: true }, { s: 'beat' }, { s: 'linger', dur: .3 }, { s: 'fade' }]; snd('caw', 1); });
+    endAt = 20;
+  }
+}
+
+// ---------- 更新 ----------
+function update(dt) {
+  T += dt;
+  events.forEach(e => { if (!e.done && T >= e.t) { e.done = true; e.fn(); } });
+  shadowR += (shadowT - shadowR) * Math.min(1, dt * 4);
+  if (tier === 5) { const on = T > 1.0 && T < eclOff; const et = on && T > 1.2 ? 1 : 0; if (et) { eclipse += (1 - eclipse) * Math.min(1, dt * 1.6); eclA = 1; } else if (eclipse > 0) { eclA = Math.max(0, eclA - dt / .6); if (eclA === 0) eclipse = 0; } /* 結束時原地淡出 */ dark += ((on ? 1 : 0) - dark) * Math.min(1, dt * 2); }
+  // 周圍：黑羽緩緩飄落
+  if (running && T > .2 && T < endAt - .8 && Math.random() < dt * (1.5 + tier * 1.5)) part({ x: R(0, W), y: -3, vx: R(-4, 4), vy: R(6, 12), g: 2, life: 5, max: 5, col: FEATH[(Math.random() * 3) | 0], feather: true, ph: R(0, 6), drag: .2 });
+  if (GRP.on) GRP.v = Math.min(260, GRP.v * (1 + dt * 2.2) + dt * 12); // 整群同速：先慢後快
+  crows.forEach(c => upd(c, dt)); crows = crows.filter(c => !c.dead);
+  if (crows.length && ((T * 8) | 0) !== ((T - dt) * 8 | 0) && ((T * 8) | 0) % 2 === 0) snd('flap');
+  parts.forEach(p => {
+    if (p.drag) { p.vx -= p.vx * p.drag * dt; p.vy -= p.vy * p.drag * dt * .5; }
+    if (p.feather) p.x += Math.sin(T * 3 + p.ph) * 10 * dt;
+    p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+  });
+  parts = parts.filter(p => p.life > 0 && p.y < H + 4 && p.x > -10 && p.x < W + 10);
+  shake = Math.max(0, shake - dt * 8); if (whiteHold > 0) whiteHold -= dt; else flash = Math.max(0, flash - dt * 2.5);
+  glitch = Math.max(0, glitch - dt); ghost = Math.max(0, ghost - dt); warp = Math.max(0, warp - dt); swallow = Math.max(0, swallow - dt);
+}
+
+// ---------- 繪製 ----------
+const px = (c, X, Y, w = 1, h = 1) => { x.fillStyle = c; x.fillRect(Math.round(X), Math.round(Y), w, h); };
+function drawCrow(c) {
+  const flap = c.ff || (((T * 8 + (c.idx || 0)) | 0) % 2 ? 'up' : 'dn'), fl = c.face < 0;
+  const key = (c.kind === 'c' ? (c.lit ? 'c' : 'cd') : c.kind) + flap + fl, im = SPR[key];
+  const semi = c.kind === 'c' ? .82 : .95;
+  c.trail.forEach((t, i) => { if (i % 2) return; x.globalAlpha = c.a * .22 * (1 - i / 6); const k2 = (c.kind === 'c' ? 'c' : c.kind) + flap + (t[2] < 0); x.drawImage(SPR[k2], Math.round(t[0] - SPR[k2].width / 2), Math.round(t[1] - SPR[k2].height / 2)); });
+  x.globalAlpha = Math.max(0, c.a) * semi;
+  x.drawImage(im, Math.round(c.x - im.width / 2), Math.round(c.y - im.height / 2)); x.globalAlpha = 1;
+}
+function ellipse(cx, cy, rx, ry, col, a) { x.globalAlpha = a; x.fillStyle = col; for (let yy = -ry; yy <= ry; yy++) { const w = Math.round(rx * Math.sqrt(1 - (yy / (ry + .5)) ** 2)); x.fillRect(Math.round(cx - w), Math.round(cy + yy), w * 2 + 1, 1); } x.globalAlpha = 1; }
+function render() {
+  x.save();
+  if (shake > 0) x.translate(Math.round(R(-shake, shake)), Math.round(R(-shake, shake)));
+  x.drawImage(IMG.bg, 0, 0);
+  // 日蝕
+  if (eclipse > 0.01 && eclA > 0) {
+    x.globalAlpha = eclA;
+    const ox = MOON[0] + (1 - eclipse) * 26, oy = MOON[1] - (1 - eclipse) * 6;
+    if (eclipse > .9) for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2 + T * .5, r = 12 + (i % 2) + Math.sin(T * 6 + i) * .8; px(i % 3 ? '#c8902a' : '#ffe07a', MOON[0] + Math.cos(a) * r, MOON[1] + Math.sin(a) * r); }
+    ellipse(ox, oy, 11, 11, '#05020a', eclA); x.globalAlpha = 1;
+  }
+  if (dark > 0.01) { x.globalAlpha = dark * .75; x.fillStyle = '#080312'; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
+  // 腳下影子
+  if (shadowR > .5) { const r = Math.round(shadowR); ellipse(FEET[0], G + 1, r, Math.max(1, Math.round(r / 5)), '#06020c', .75); ellipse(FEET[0], G + 1, Math.max(1, r - 3), Math.max(1, Math.round(r / 7)), '#1a0828', .6); }
+  // 木樁（扭曲／殘像）
+  const dx0 = DX - 13, dy0 = G - 36;
+  if (ghost > 0) { for (let i = 0; i < 3; i++) { x.globalAlpha = .3 * ghost; x.drawImage(dummy, dx0 + Math.round(Math.sin(T * 20 + i * 2) * (4 + i * 2)), dy0 + Math.round(Math.cos(T * 17 + i) * 2)); } x.globalAlpha = ghost > .5 && ((T * 20) | 0) % 2 ? .4 : 1; }
+  if (glitch > 0) { for (let r = 0; r < 36; r += 2) { const o = Math.round(Math.sin(T * 50 + r) * 3 * Math.min(1, glitch * 4)); x.drawImage(dummy, 0, r, 26, 2, dx0 + o, dy0 + r, 26, 2); } }
+  else x.drawImage(dummy, dx0, dy0);
+  x.globalAlpha = 1;
+  if (swallow > 0) { for (let i = 0; i < 60; i++) { const a = i * .7 + T * 6, r = 6 + (i % 12) * 1.6 * swallow; px(i % 5 ? '#0b0614' : '#c8902a', HIT[0] + Math.cos(a) * r, HIT[1] + 4 + Math.sin(a) * r * 1.3, 2, 2); } }
+  // 角色
+  x.drawImage(IMG[pose], SX(pose), SY(pose));
+  // 烏鴉
+  crows.forEach(drawCrow);
+  // 粒子
+  parts.forEach(p => {
+    const a = Math.max(0, Math.min(1, p.life / p.max * 2));
+    x.globalAlpha = p.fade ? a * .9 : (p.drop ? .9 : Math.min(1, a + .2));
+    if (p.ray) { const c = Math.cos(p.ang), s = Math.sin(p.ang); for (let i = 0; i < 8; i++) px(i < 2 ? '#ffffff' : p.col, p.x - c * i, p.y - s * i); }
+    else if (p.feather) { px(p.col, p.x, p.y, 2, 1); px(p.col, p.x + 1, p.y - 1); }
+    else px(p.col, p.x, p.y, p.s, p.s);
+    x.globalAlpha = 1;
+  });
+  x.restore();
+  // 畫面扭曲（八咫烏命中）
+  if (warp > 0) { // 螺旋扭曲：以命中點為中心，越靠中心轉越多
+    const img = x.getImageData(0, 0, W, H), d2 = x.createImageData(W, H), cx0 = warpC[0], cy0 = warpC[1], RW = warpR, k = warpSlow ? 6 * Math.sin(Math.PI * Math.min(1, (1 - warp / warpMax) * .9 + .1)) : Math.min(1, warp / .9) * 5.5;
+    for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) {
+      const dx = X - cx0, dy = y - cy0, r = Math.hypot(dx, dy); let sx = X, sy = y;
+      if (r < RW) { const f = 1 - r / RW, th = k * f * f + Math.sin(T * 8) * .15 * f, c = Math.cos(th), sn = Math.sin(th), rr = r * (1 + .35 * f * (warp > .4 ? 1 : warp / .4)); sx = cx0 + (dx * c - dy * sn) / Math.max(r, .001) * rr; sy = cy0 + (dx * sn + dy * c) / Math.max(r, .001) * rr; }
+      sx = Math.min(W - 1, Math.max(0, Math.round(sx))); sy = Math.min(H - 1, Math.max(0, Math.round(sy)));
+      const si = (sy * W + sx) * 4, di = (y * W + X) * 4; d2.data[di] = img.data[si]; d2.data[di + 1] = img.data[si + 1]; d2.data[di + 2] = img.data[si + 2]; d2.data[di + 3] = 255;
+    }
+    x.putImageData(d2, 0, 0);
+  }
+  if (eyeFrame) {
+    x.fillStyle = '#05060c'; x.fillRect(0, 0, W, H);
+    const im = IMG['eye_' + eyeFrame], sc = 9, w = im.width * sc, h = im.height * sc;
+    x.drawImage(im, (W - w) >> 1, (H - h) >> 1, w, h);
+  }
+  if (flash > 0) { x.globalAlpha = Math.min(1, flash); x.fillStyle = flashCol; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
+}
+
+  return { play(t) { tier = t; build(); running = true; }, step(dt) { if (running) { update(dt); if (T >= endAt) running = false; } else update(dt); render(); }, get running() { return running; }, get eye() { return eyeFrame; } };
+}
+function iceEyes(rank) {
+  const g = gender(), dx = NEYEDX[g].stand, o = {}; ['base', 'half', 'closed'].forEach(k => { const r = eyeRows(NROWS[g].stand, dx, k).slice(7, 15).map(q => q.slice(5 + dx, 23 + dx)); o[k === 'base' ? 'open' : k] = spriteCanvas(r, Object.assign({}, NPAL, RKPAL[Math.max(0, Math.min(4, rank || 0))])); }); return o;
 }
 class Stage {
   constructor(canvas, opt) {
@@ -826,15 +1153,15 @@ class Stage {
     this.raf = 0; this.last = 0; this.running = false; this.flash = 0; this.shake = 0;
     this.burst = null;
   }
-  set(cat, tier, casting, look, train, once) { if ((cat === '苦無' || cat === '冰針') && casting) { train = true; once = true; } this.ice = null; this.pose = null; this.kun = null; this.slashes = []; this._ku = -1; this.cat = cat; this.tier = Math.max(0, Math.min(5, tier)); this.casting = casting; this.look = look || 0; this.train = !!train; this.once = !!once; this._t0 = this.t; this.dmgs = []; this._pp = 0; this.parts.length = 0; }
+  set(cat, tier, casting, look, train, once) { if ((cat === '苦無' || cat === '冰針' || cat === '烏鴉') && casting) { train = true; once = true; } this.ice = null; this.pose = null; this.kun = null; this.slashes = []; this._ku = -1; this.cat = cat; this.tier = Math.max(0, Math.min(5, tier)); this.casting = casting; this.look = look || 0; this.train = !!train; this.once = !!once; this._t0 = this.t; this.dmgs = []; this._pp = 0; this.parts.length = 0; }
   start() { if (this.running) return; this.running = true; this.last = performance.now(); const loop = (n) => { if (!this.running) return; this.raf = requestAnimationFrame(loop); if (n - this.last < 33) return; const dt = Math.min(0.2, (n - this.last) / 1000); this.last = n; this.step(dt); }; this.raf = requestAnimationFrame(loop); }
   stop() { this.running = false; cancelAnimationFrame(this.raf); }
   P(x, y, vx, vy, life, col, s, g) { if (this.parts.length > 420) return; this.parts.push({ x, y, vx, vy, life, max: life, c: col, s: s || 1, g: g || 0 }); }
   ninja(x, y, a) { const sp = sprites(this.look, this.eyes), im = (this.pose && sp[this.pose]) || (this.casting ? (this.cat === '體術' ? sp.base : sp.cast) : sp.base); this.x.globalAlpha = a; this.x.drawImage(im, Math.round(x + 16 - im.anch), Math.round(y + 38 - im.height)); this.x.globalAlpha = 1; }
   iceStep(dt) {
     const x = this.x; x.setTransform(2, 0, 0, 2, 0, 0); x.imageSmoothingEnabled = false; x.globalAlpha = 1;
-    const key = (this.eyes || '') + '|' + this.tier;
-    if (!this.ice || this._iceKey !== key) { const sp = sprites(this.look, this.eyes), ey = Stage._iceEyes || (Stage._iceEyes = iceEyes()); this.ice = makeIce(x, { bg: BGIMG, stand: sp.base, seal: sp.cast, eye_open: ey.open, eye_half: ey.half, eye_closed: ey.closed }); this._iceKey = key; this._iceGap = 0; this._iceDone = false; this.ice.play(this.tier); }
+    const key = (this.eyes || '') + '|' + this.tier + '|' + this.look + '|' + gender();
+    if (!this.ice || this._iceKey !== key) { const sp = sprites(this.look, this.eyes), ey = iceEyes(this.look); this.ice = (this.cat === '烏鴉' ? makeCrow : makeIce)(x, { bg: BGIMG, stand: sp.base, seal: sp.cast, eye_open: ey.open, eye_half: ey.half, eye_closed: ey.closed }); this._iceKey = key; this._iceGap = 0; this._iceDone = false; this.ice.play(this.tier); }
     const wasRun = this.ice.running;
     this.ice.step(dt);
     if (wasRun && !this.ice.running) { if (this.once) this._iceDone = true; else this._iceGap = 5; }
@@ -843,7 +1170,7 @@ class Stage {
     this.casting = this.ice.running; this._lp = null; this.updateLabel(46);
   }
   step(dt) {
-    if (this.cat === '冰針' && this.train) { this.iceStep(dt); return; }
+    if ((this.cat === '冰針' || this.cat === '烏鴉') && this.train) { this.iceStep(dt); return; }
     const x = this.x, t = (this.t += dt), R = this.rand, tier = this.tier, cat = this.cat;
     x.setTransform(2, 0, 0, 2, 0, 0); x.imageSmoothingEnabled = false;
     x.globalAlpha = 1;
@@ -1087,13 +1414,13 @@ if (false) module.exports = { NINJA };
 
 /* ===== 練習 · 介面與流程 ===== */
 const KEY = 'ninja.v1';
-const FAMS = ['苦無', '冰針'];
-const FXNAMES = { '苦無': ['苦無', '速射', '連發', '散射', '空落', '天降'], '冰針': ['冰針', '霜針', '冰花', '冰雨', '冰槍', '冰獄'], '忍術': ['火花', '火球', '炎輪', '炎陣', '龍炎', '業火'], '幻術': ['幻霧', '幻旋', '分身', '幻陣', '萬象', '天幻'], '體術': ['疾風', '殘影', '衝擊', '疾影', '氣焰', '雷神'] };
+const FAMS = ['苦無', '冰針', '烏鴉'];
+const FXNAMES = { '苦無': ['苦無', '速射', '連發', '散射', '空落', '天降'], '冰針': ['冰針', '霜針', '冰花', '冰雨', '冰槍', '冰獄'], '烏鴉': ['烏鴉', '分鴉', '鴉陣', '鴉群', '八咫烏', '日蝕'], '忍術': ['火花', '火球', '炎輪', '炎陣', '龍炎', '業火'], '幻術': ['幻霧', '幻旋', '分身', '幻陣', '萬象', '天幻'], '體術': ['疾風', '殘影', '衝擊', '疾影', '氣焰', '雷神'] };
 const fxCat = s => (s && s.fam && FXNAMES[s.fam]) ? s.fam : (s ? s.cat : '忍術');
 const $app = document.getElementById('app'), $md = document.getElementById('md');
 function defaultState() { return { v: 1, skills: [], sessions: [], gems: 0, claimed: {}, active: null, pending: null, settings: { sound: true }, updated: 0, owned: { dog: 1, cat: 1 }, equip: { eyes: null, scarf: null, pet: null }, login: { last: '', days: 0 }, first7: {}, bonusGems: 0, items: {}, events: [], petNames: {}, petNamed: {} }; }
 let S = defaultState();
-const LOOKS = [{ name: '入門忍者', need: '初始外型' }, { name: '下忍', need: '任一術達 C 級' }, { name: '中忍', need: '任一術達 B 級' }, { name: '上忍', need: '任一術達 A 級' }];
+const LOOKS = [{ name: '見習忍者', need: '初始外型' }, { name: '下忍', need: '任一術達 C 級' }, { name: '中忍', need: '任一術達 B 級' }, { name: '上忍', need: '任一術達 A 級' }, { name: '菁英忍者', need: '升級條件尚未開放' }];
 const nowTs = () => Date.now() + (S.timeShift || 0);
 let galCat = '忍術', galTier = 0, galLook = null, galEyes = null, galScarf = null, galPet = null;
 let tab = 'home', selId = null, stage = null, tickT = 0, lastResult = null, pendingPhoto = null, modalStage = null;
@@ -1259,7 +1586,7 @@ function itemIcon(it) {
   if (ICONC[it.id]) return ICONC[it.id];
   const c = document.createElement('canvas'); c.width = 64; c.height = 64; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
   let src, sx = 0, sy = 0, sw = 0, sh = 0, k = 1;
-  if (it.slot === 'eyes') { src = sprites(0, it.id).base; sx = 3; sy = 6; sw = 19; sh = 10; k = 3; }
+  if (it.slot === 'eyes') { src = sprites(lookIdx(), it.id).base; sx = 3; sy = 6; sw = 19; sh = 10; k = 3; }
   else { src = petSprite(it.id, false); sw = 24; sh = 24; k = 2.6; }
   x.drawImage(src, sx, sy, sw, sh, Math.round((64 - sw * k) / 2), Math.round((64 - sh * k) / 2), sw * k, sh * k);
   return (ICONC[it.id] = c.toDataURL());
@@ -1267,12 +1594,11 @@ function itemIcon(it) {
 function calKey(ts) { const d = new Date(ts); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 function checkLogin() {
   const k = calKey(nowTs()); if (S.login.last === k) return false;
-  S.login.last = k; S.login.days = (S.login.days || 0) + 1; S.gems = (S.gems || 0) + 3; S.bonusGems = (S.bonusGems || 0) + 3; save(); return true;
+  S.login.last = k; S.login.days = (S.login.days || 0) + 1; S.loginPend = (S.loginPend || []).concat([k]); save(); return true; // 登入獎勵改成手動領取
 }
 function loginPopup() {
   const n = S.login.days, avail = [1, 2, 3, 4, 5, 6, 7].filter(i => n >= i && !S.first7[i]);
-  modal('<h2>每日登入獎勵</h2><div style="text-align:center;margin:10px 0"><div style="font-size:15px">累積登入第 ' + n + ' 天</div><div style="font-size:30px;margin:8px 0"><span class="mg"></span> +3 勾玉</div>' + (avail.length ? '<div class="dim">首七日獎勵第 ' + avail.join('、') + ' 天可以領取，到道場領取吧</div>' : '') + '</div><button class="btn" data-a="closeModal">收下</button>');
-  Sfx.gem();
+  modal('<h2>每日登入獎勵</h2><div style="text-align:center;margin:10px 0"><div style="font-size:15px">累積登入第 ' + n + ' 天</div><div style="font-size:30px;margin:8px 0"><span class="mg"></span> 3 勾玉</div>' + (avail.length ? '<div class="dim">首七日獎勵第 ' + avail.join('、') + ' 天可以領取，到道場領取吧</div>' : '') + '</div><button class="btn" data-a="claimLogin">領取</button><button class="btn alt" data-a="closeModal">稍後到卷軸領取</button>');
 }
 function runBanner() {
   if (!S.active) return '';
@@ -1336,9 +1662,9 @@ function tick() {
   document.querySelectorAll('.runtm').forEach(e => e.textContent = fmtDur(sec));
   const hint = document.getElementById('qh'); if (hint) hint.textContent = sec >= QUALIFY_SEC ? '✔ 今日修練已達成（連續天數延續）' : '再修練 ' + fmtDur(QUALIFY_SEC - sec) + ' 即可延續連續天數';
   const g = (S.active.goal || goalMin()) * 60;
-  const gh = document.getElementById('gh'); if (gh) gh.textContent = sec < g ? '預設 ' + goalText(g / 60) + '　還剩 ' + fmtDur(g - sec) : '已超過預設時間 +' + fmtDur(sec - g) + '（經驗照算）';
+  const gh = document.getElementById('gh'); if (gh) gh.textContent = sec < g ? '本次目標 ' + goalText(g / 60) + '　還剩 ' + fmtDur(g - sec) : '已超過本次目標 +' + fmtDur(sec - g) + '（經驗照算）';
   const fl = sec >= g + FLOW_SEC;
-  const fh = document.getElementById('fh'); if (fh) fh.textContent = fl ? '心流狀態' : '再 ' + fmtDur(g + FLOW_SEC - sec) + ' 進入心流（超過預設時間 15 分鐘）';
+  const fh = document.getElementById('fh'); if (fh) fh.textContent = fl ? '心流狀態' : '再 ' + fmtDur(g + FLOW_SEC - sec) + ' 進入心流（超過本次目標 15 分鐘）';
   const ff = document.getElementById('flowfx'); if (ff) ff.classList.toggle('on', fl);
   document.querySelectorAll('.runbar').forEach(e => e.classList.toggle('flow', fl));
   if (sec >= g && !S.active.notified) { S.active.notified = 1; save(); Sfx.alert(); toast('已達預設修練時間 ' + goalText(g / 60) + '，可繼續修練，經驗照算'); }
@@ -1349,7 +1675,7 @@ function tick() {
 function homeView() {
   const st = stats(), b = bestSkill();
   const cat = b ? fxCat(b) : '忍術', tier = b ? fxTier(b) : 0;
-  let h = '<div class="stagewrap"><canvas id="st" class="stage" data-cfg=\'' + cfgJ({ cat, tier, tap: 1, ...eqCfg(), label: b ? skillLabel(b) : '', lcolor: b ? rankColor(b) : '#fff' }) + '\'></canvas><div class="ov">' + (b ? titleHTML(b, true) : '見習忍者') + '</div>' + (S.skills.length ? '<button class="scrollbtn" data-a="openScroll" data-v="ach"><img src="' + scrollIcon() + '">' + (claimableAch(S).length ? '<i>' + claimableAch(S).length + '</i>' : '') + '</button>' : '') + '</div>';
+  let h = '<div class="stagewrap"><canvas id="st" class="stage" data-cfg=\'' + cfgJ({ cat, tier, tap: 1, ...eqCfg(), label: b ? skillLabel(b) : '', lcolor: b ? rankColor(b) : '#fff' }) + '\'></canvas><div class="ov">' + (b ? titleHTML(b, true) : '見習忍者') + '</div>' + (S.skills.length ? '<button class="scrollbtn" data-a="openScroll" data-v="ach"><img src="' + scrollIcon() + '">' + (claimableCount(S) ? '<i>' + claimableCount(S) + '</i>' : '') + '</button>' : '') + '</div>';
   if (!S.skills.length) {
     h += '<div class="px"><h3>歡迎，見習忍者</h3><div class="dim" style="font-size:14px">每一次真實的修練，都會讓你的忍術升級。<br>先選定一項想精進的事，把它變成你的第一個忍術。</div><button class="btn" data-a="addSkill">創立第一個忍術</button></div>' + first7Card();
     return h;
@@ -1391,7 +1717,7 @@ function trainPick() {
   let h = '<div class="stagewrap"><canvas id="st" class="stage" data-cfg=\'' + cfgJ({ cat: fxCat(sel), tier: fxTier(sel), tap: 1, train: 1, once: 1, ...eqCfg(), bonus: skDmg(sel), label: skillLabel(sel), lcolor: rankColor(sel) }) + '\'></canvas></div><h3 style="color:var(--gold);font-weight:normal;margin:6px 0">選擇要修練的術</h3>';
   for (const s of S.skills) h += '<button class="skill ' + (s.id === selId ? 'sel' : '') + '" data-a="selSkill" data-v="' + s.id + '"><div class="nm" style="margin:0">' + titleHTML(s, false) + '</div></button>';
   const gm = curGoal();
-  h += '<div class="px"><h3>預設時間</h3><div class="row"><button class="btn alt sm" data-a="goalH" data-v="-1">−</button><b style="min-width:64px;text-align:center">' + Math.floor(gm / 60) + ' 小時</b><button class="btn alt sm" data-a="goalH" data-v="1">＋</button><span class="sp"></span><button class="btn alt sm" data-a="goalM" data-v="-15">−</button><b style="min-width:64px;text-align:center">' + (gm % 60) + ' 分</b><button class="btn alt sm" data-a="goalM" data-v="15">＋</button></div><div class="dim" style="font-size:13px;margin-top:6px">時間到會提醒（目前只在打開 app 時）。不影響計時，經驗值照算；超過預設時間 15 分鐘進入心流狀態。</div></div>' +
+  h += '<div class="px"><h3>本次目標</h3><div class="row"><button class="btn alt sm" data-a="goalH" data-v="-1">−</button><b style="min-width:64px;text-align:center">' + Math.floor(gm / 60) + ' 小時</b><button class="btn alt sm" data-a="goalH" data-v="1">＋</button><span class="sp"></span><button class="btn alt sm" data-a="goalM" data-v="-15">−</button><b style="min-width:64px;text-align:center">' + (gm % 60) + ' 分</b><button class="btn alt sm" data-a="goalM" data-v="15">＋</button></div><div class="dim" style="font-size:13px;margin-top:6px">時間到會提醒（目前只在打開 app 時）。不影響計時，經驗值照算；超過預設時間 15 分鐘進入心流狀態。</div></div>' +
     '<button class="btn" data-a="startTrain">開始修練</button><div class="dim" style="text-align:center">計時以實際時間為準，切換頁面或鎖屏也不會停止</div><button class="btn alt sm" data-a="manOpen" style="margin-top:10px">補上今天的修練紀錄</button>';
   return h;
 }
@@ -1424,14 +1750,21 @@ function resultView() {
   const r = lastResult, s = skillById(r.session.skillId), li = r.after;
   let h = '<div style="padding-top:16px"><div class="px" style="text-align:center"><h3>本次修練</h3><div style="font-size:17px">' + titleHTML(s, true) + '</div><div style="font-size:34px;margin:8px 0">+' + (r.session.sec / 60).toFixed(r.session.sec >= 3600 ? 0 : 1) + ' 分</div><div class="bar" style="--c:' + li.color + '"><i id="rbar" style="width:' + ((r.levelUp ? 0 : r.before.progress) * 100) + '%"></i></div><div class="dim" style="margin-top:6px">' + lvNote(li) + '</div></div>';
   if (r.rewards.length) h += '<div class="px"><h3>獲得勾玉 +' + r.gems + '</h3>' + r.rewards.map(x => '<div class="ms ok"><span>' + esc(x.label) + '</span><span>+' + x.gems + '</span></div>').join('') + '</div>';
+  if (r.questNew) h += '<button class="px" style="display:block;width:100%;text-align:left" data-a="openScroll" data-v="quest"><h3>每日任務達成</h3><div>可以領取 ' + QUEST_GEMS + ' 勾玉，點這裡到卷軸的「任務」分頁</div></button>';
   if (r.achNew) h += '<button class="px" style="display:block;width:100%;text-align:left" data-a="openScroll" data-v="ach"><h3>成就達成</h3><div>有 ' + r.achNew + ' 個成就可以領取，點這裡前往</div></button>';
   const st = stats();
   h += '<div class="px"><div class="grid3"><div class="stat"><b>' + st.streak + '</b><span>連續天數</span></div><div class="stat"><b>' + st.days + '</b><span>累積天數</span></div><div class="stat"><b>' + skDmg(s).toFixed(2) + '×</b><span>傷害加成</span></div></div></div>';
   return h + '<button class="btn" data-a="backHome">回到道場</button></div>';
 }
+// 成為忍者的日子：沒有記錄時，用最早的修練紀錄或最早建立的技能當起點，之後固定不變
+function joinedTs() {
+  if (!S.joined) { const c = [nowTs()].concat(S.sessions.map(x => x.start), S.skills.map(k => k.created || nowTs())); S.joined = Math.min(...c); save(); }
+  return S.joined;
+}
+function ninjaDays() { return Math.max(1, Math.round((keyToDate(dayKey(nowTs())) - keyToDate(dayKey(joinedTs()))) / 864e5) + 1); }
 function logView() {
   const st = stats();
-  let h = '<div class="px"><h3>修練紀錄</h3><div class="grid3" style="grid-template-columns:repeat(5,1fr)"><div class="stat"><b>' + st.days + '</b><span>累積天</span></div><div class="stat"><b>' + st.streak + '</b><span>連續</span></div><div class="stat"><b>' + st.best + '</b><span>最長</span></div><div class="stat"><b>' + fmtHours(st.totalSec) + '</b><span>小時</span></div><div class="stat"><b>' + flowCount() + '</b><span>心流</span></div></div></div>';
+  let h = '<div class="px"><h3>修練紀錄</h3><div class="grid3" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b>' + ninjaDays() + '</b><span>已成為忍者（天）</span></div><div class="stat"><b>' + st.days + '</b><span>累積天</span></div><div class="stat"><b>' + st.streak + '</b><span>連續</span></div><div class="stat"><b>' + st.best + '</b><span>最長</span></div><div class="stat"><b>' + fmtHours(st.totalSec) + '</b><span>小時</span></div><div class="stat"><b>' + flowCount() + '</b><span>心流</span></div></div></div>';
   h += '<div class="px"><h3>近 7 日修練時間</h3>' + weekChart(st) + '</div>';
   const hrs = st.totalSec / 3600, cl = S.claimed || {};
   const ms = (arr, pre, val, unit) => arr.map(([n, g]) => '<div class="ms ' + (val >= n ? 'ok' : '') + '"><span>' + (val >= n ? '✔ ' : '') + (pre === 'hour' ? '累積 ' + n + ' 小時' : pre === 'streak' ? '連續 ' + n + ' 天' : '累積 ' + n + ' 天') + '</span><span>' + g + ' 勾玉</span></div>').join('');
@@ -1457,7 +1790,12 @@ function scrollIcon() {
 }
 function scrollView() {
   let h = '<button class="btn alt sm" data-a="backHome" style="margin-top:12px">← 返回道場</button>' + tabsHTML('scrollTab', scrollTab, [['quest', '任務'], ['ach', '成就']]);
-  if (scrollTab === 'quest') return h + '<div class="px"><h3>任務</h3><div class="empty">任務功能待更新</div></div>';
+  if (scrollTab === 'quest') {
+    const q = claimableQuest(S), today = dayKey(nowTs()), tsec = ((stats().dayMap || {})[today] || {}).sec || 0, tq = (S.claimed || {})['q:' + today];
+    h += '<div class="px"><h3>今日任務</h3><div class="ms ' + (tq ? 'ok' : '') + '"><span>' + (tq ? '✔ ' : '') + '修練滿 15 分鐘' + (tsec >= QUEST_SEC ? '' : '<span class="dim">　' + Math.floor(tsec / 60) + '／15 分</span>') + '</span><span>' + QUEST_GEMS + ' 勾玉</span></div></div>';
+    h += '<div class="px"><h3>可以領取</h3>' + (q.length ? q.map(r => '<div class="ms"><span>' + esc(r.label) + '</span><span><button class="btn sm" style="margin:0;padding:4px 10px" data-a="claim" data-v="' + r.key + '">領取 ' + r.gems + ' 勾玉</button></span></div>').join('') : '<div class="empty">目前沒有可以領取的獎勵</div>') + '</div>';
+    return h;
+  }
   const st = stats(), cl = S.claimed || {}, can = {}; for (const r of claimableAch(S)) can[r.key] = 1;
   const grp = (title, arr, pre, val, lab) => '<div class="px"><h3>' + title + '</h3>' + arr.map(([n, g]) => {
     const k = pre + n, done = !!cl[k], ok = !!can[k];
@@ -1509,7 +1847,8 @@ function slotGrid(items) {
 }
 let lookTab = 'gear', trainTab = 'train';
 const tabsHTML = (act, cur, list) => '<div class="chips" style="margin:12px 0 0">' + list.map(([k, l]) => '<button class="chip ' + (cur === k ? 'on' : '') + '" style="color:var(--gold);font-size:15px;padding:6px 16px" data-a="' + act + '" data-v="' + k + '">' + l + '</button>').join('') + '</div>';
-function lookView() { return tabsHTML('lookTab', lookTab, [['gear', '裝備'], ['pet', '寵物']]) + (lookTab === 'pet' ? petView() : stageBlock() + '<div class="px"><h3>外觀裝備</h3>' + slotGrid(ITEMS.filter(i => i.slot !== 'pet')) + '</div>'); }
+function genderChips() { const g = gender(); return '<div class="px"><h3>角色</h3><div class="chips">' + [['m', '男'], ['f', '女']].map(([k, n]) => '<button class="chip ' + (k === g ? 'on' : '') + '" data-a="gender" data-v="' + k + '">' + n + '</button>').join('') + '</div></div>'; }
+function lookView() { return tabsHTML('lookTab', lookTab, [['gear', '裝備'], ['pet', '寵物']]) + (lookTab === 'pet' ? petView() : stageBlock() + genderChips() + '<div class="px"><h3>外觀裝備</h3>' + slotGrid(ITEMS.filter(i => i.slot !== 'pet')) + '</div>'); }
 function petView() { return stageBlock() + '<div class="px"><h3>寵物</h3>' + slotGrid(ITEMS.filter(i => i.slot === 'pet')) + '<div class="dim" style="margin-top:8px">寵物會站在忍者左側，施展忍術時會氣呼呼的。</div></div>'; }
 function eqState(it) { const own = !!S.owned[it.id], cur = S.equip[it.slot]; if (!own) return { t: '尚未取得', d: 1 }; if (cur === it.id) return { t: '卸下' }; if (cur) return { t: '替換' }; return { t: '裝備' }; }
 const petName = id => (S.petNames && S.petNames[id]) || (itemById(id) || {}).name || '柴犬';
@@ -1757,13 +2096,15 @@ let manF = null;
 function dayStartTs(now) { const k = dayKey(now), d = keyToDate(k); d.setHours(DAY_START_HOUR, 0, 0, 0); return d.getTime(); }
 function manModal() {
   const now = nowTs(), from = dayStartTs(now);
-  if (!manF) manF = { live: false, skillId: selId || S.skills[0].id, start: Math.max(from, now - 3600e3), end: now, note: '' };
+  if (!manF) manF = { live: false, skillId: selId || S.skills[0].id, start: Math.max(from, now - 3600e3), end: now, note: '', goal: null };
+  if (!manF.goal) { const sk0 = skillById(manF.skillId); manF.goalAuto = 1; manF.goal = (sk0 && sk0.goal) || goalMin(); }
   if (manF.live) {
     const lf = Math.max(from, now - MAX_SES);
     manF.start = Math.max(lf, Math.min(now, manF.start));
     modal('<h2>補上今天的修練紀錄</h2>' + manTabs() + '<div class="dim">忘了按開始？選擇開始時間後會直接進入修練畫面，從那時候接著計時。</div>' +
       '<div class="fset"><h4>技能</h4><select id="mfS" style="width:100%">' + S.skills.map(k => '<option value="' + k.id + '"' + (k.id === manF.skillId ? ' selected' : '') + '>' + esc(skillLabel(k)) + '</option>').join('') + '</select></div>' +
       '<div class="fset"><h4>開始時間</h4><div class="row">' + timePick('mfSH', 'mfSM', manF.start, lf, now, 'manCh') + '</div><div class="dim" id="mfD" style="margin-top:6px"></div></div>' +
+      '<div class="fset"><h4>本次目標</h4><div class="row"><button class="btn alt sm" data-a="manGoal" data-v="-15">−</button><b style="min-width:96px;text-align:center" id="mfG">' + goalText(manF.goal) + '</b><button class="btn alt sm" data-a="manGoal" data-v="15">＋</button></div><div class="dim">超過本次目標 15 分鐘進入心流</div></div>' +
       '<button class="btn gold" data-a="manLive">從這個時間開始修練</button><button class="btn alt" data-a="manClose">取消</button>');
     manDur(); return;
   }
@@ -1771,13 +2112,14 @@ function manModal() {
   modal('<h2>補上今天的修練紀錄</h2>' + manTabs() + '<div class="dim">只能補登今天（清晨 5 點換日）的紀錄，不能和已有的紀錄重疊。</div>' +
     '<div class="fset"><h4>技能</h4><select id="mfS" style="width:100%">' + S.skills.map(k => '<option value="' + k.id + '"' + (k.id === manF.skillId ? ' selected' : '') + '>' + esc(skillLabel(k)) + '</option>').join('') + '</select></div>' +
     '<div class="fset"><h4>開始時間</h4><div class="row">' + timePick('mfSH', 'mfSM', manF.start, from, now, 'manCh') + '</div><h4 style="margin-top:8px">結束時間</h4><div class="row">' + timePick('mfEH', 'mfEM', manF.end, from, now, 'manCh') + '</div><div class="dim" id="mfD" style="margin-top:6px"></div></div>' +
+    '<div class="fset"><h4>本次目標</h4><div class="row"><button class="btn alt sm" data-a="manGoal" data-v="-15">−</button><b style="min-width:96px;text-align:center" id="mfG">' + goalText(manF.goal) + '</b><button class="btn alt sm" data-a="manGoal" data-v="15">＋</button></div><div class="dim">超過本次目標 15 分鐘進入心流</div></div>' +
     '<textarea id="mfN" placeholder="修練筆記（選填）">' + esc(manF.note) + '</textarea><button class="btn gold" data-a="manSave">補登</button><button class="btn alt" data-a="manClose">取消</button>');
   manDur();
 }
 const manTabs = () => '<div class="chips" style="margin:6px 0">' + [[0, '已結束'], [1, '進行中']].map(([k, l]) => '<button class="chip ' + (!!manF.live === !!k ? 'on' : '') + '" data-a="manMode" data-v="' + k + '">' + l + '</button>').join('') + '</div>';
 function manRead() {
   const now = nowTs(), from = dayStartTs(now);
-  manF.skillId = document.getElementById('mfS').value;
+  const ns = document.getElementById('mfS').value; if (ns !== manF.skillId && manF.goalAuto) { const sk1 = skillById(ns); manF.goal = (sk1 && sk1.goal) || goalMin(); const ge = document.getElementById('mfG'); if (ge) ge.textContent = goalText(manF.goal); } manF.skillId = ns;
   if (manF.live) { manF.start = readPick('mfSH', 'mfSM', Math.max(from, now - MAX_SES), now); return; }
   manF.note = document.getElementById('mfN').value;
   manF.start = readPick('mfSH', 'mfSM', from, now); manF.end = readPick('mfEH', 'mfEM', from, now);
@@ -1846,6 +2188,7 @@ const A = {
   gal(v) { const i = v.indexOf(':'), k = v.slice(0, i), x = v.slice(i + 1); if (k === 'look') galLook = +x; else if (k === 'cat') galCat = x; else if (k === 'eyes') galEyes = x || null; else if (k === 'scarf') galScarf = x || null; else if (k === 'pet') galPet = x || null; else galTier = +x; render(); },
   item(v) { itemModal(v); petExtra(v); },
   lookTab(v) { lookTab = v; render(); },
+  gender(v) { S.gender = v === 'f' ? 'f' : 'm'; save(); render(); },
   trainTab(v) { trainTab = v; render(); window.scrollTo(0, 0); },
   petRename(v) { nameModal(v, true); },
   petNameOk(v) {
@@ -1907,9 +2250,10 @@ const A = {
   selSkill(v) { selId = v; render(); },
   pickDiff(v) { newDiff = v; document.getElementById('diffbox').innerHTML = diffHTML(); document.getElementById('basebox').innerHTML = baseHTML(); },
   pickBase(v) { const r = +v; if (r > diffMax(newDiff)) { toast(DIFF[newDiff].name + '難度最高只能選到 ' + RANKS[diffMax(newDiff)]); return; } newBase = r; document.getElementById('basebox').innerHTML = baseHTML(); },
-  openScroll(v) { scrollTab = v || 'ach'; tab = 'scroll'; render(); window.scrollTo(0, 0); },
+  openScroll(v) { scrollTab = v || 'ach'; if (scrollTab === 'ach' && !claimableAch(S).length && claimableQuest(S).length) scrollTab = 'quest'; tab = 'scroll'; render(); window.scrollTo(0, 0); },
   scrollTab(v) { scrollTab = v; render(); },
-  claim(v) { const r = claimableAch(S).find(x => x.key === v); if (!r) return; const g = applyRewards(S, [r]); save(); render(); Sfx.gem(); toast('獲得 ' + g + ' 勾玉'); },
+  claim(v) { const r = claimableAch(S).concat(claimableQuest(S)).find(x => x.key === v); if (!r) return; const g = applyRewards(S, [r]); if (v.startsWith('login:')) { S.bonusGems = (S.bonusGems || 0) + g; S.loginPend = (S.loginPend || []).filter(k => 'login:' + k !== v); } save(); render(); Sfx.gem(); toast('獲得 ' + g + ' 勾玉'); },
+  claimLogin() { const k = (S.loginPend || []).slice(-1)[0]; closeModal(); if (k) A.claim('login:' + k); },
   fmAll() { fm.free = false; fm.days = fm.days.length === 7 ? [] : [0, 1, 2, 3, 4, 5, 6]; redrawSched(); },
   fmFree() { fm.free = !fm.free; if (!fm.free && !fm.days.length) fm.days = [0, 1, 2, 3, 4, 5, 6]; redrawSched(); },
   fmDay(v) { if (fm.free) return; const d = +v; fm.days = fm.days.includes(d) ? fm.days.filter(x => x !== d) : fm.days.concat(d); redrawSched(); },
@@ -1966,10 +2310,11 @@ const A = {
     if (f.start >= now) { toast('開始時間要早於現在'); return; }
     if (S.sessions.find(x => x.end > f.start && x.start < now)) { toast('這段時間和已有的修練紀錄重疊'); return; }
     const sk = skillById(f.skillId); if (!sk) return;
-    S.active = { skillId: f.skillId, start: f.start, goal: sk.goal || goalMin(), manual: 1 };
+    S.active = { skillId: f.skillId, start: f.start, goal: f.goal || sk.goal || goalMin(), manual: 1 };
     selId = f.skillId; manF = null; closeModal(); tab = 'train'; trainTab = 'train'; save(); render(); toast('從 ' + pad(new Date(f.start).getHours()) + ':' + pad(new Date(f.start).getMinutes()) + ' 開始計時');
   },
   manCh() { manDur(); },
+  manGoal(v) { manRead(); manF.goal = Math.max(15, Math.min(600, (manF.goal || goalMin()) + (+v))); manF.goalAuto = 0; const ge = document.getElementById('mfG'); if (ge) ge.textContent = goalText(manF.goal); },
   manClose() { manF = null; closeModal(); },
   manSave() {
     manRead(); const f = manF, sec = Math.floor((f.end - f.start) / 1000), sk = skillById(f.skillId);
@@ -1980,7 +2325,7 @@ const A = {
     const clash = S.sessions.find(x => x.start < f.end && x.end > f.start) || (S.active && S.active.start < f.end ? S.active : null);
     if (clash) { toast('這段時間和已有的修練紀錄重疊'); return; }
     const r = addSession(S, f.skillId, sec, f.start, f.end, (f.note || '').trim(), null);
-    r.session.manual = 1; if (sec >= (sk.goal || goalMin()) * 60 + FLOW_SEC) r.session.flow = 1;
+    r.session.manual = 1; r.session.goal = f.goal || sk.goal || goalMin(); if (sec >= r.session.goal * 60 + FLOW_SEC) r.session.flow = 1;
     manF = null; closeModal(); lastResult = r; tab = 'train'; trainTab = 'train'; save(); render();
     setTimeout(() => { const b = document.getElementById('rbar'); if (b) b.style.width = (r.after.progress * 100) + '%'; }, 100);
     breakthroughs(r);
