@@ -143,6 +143,24 @@ select{background:#0a0d26;color:var(--ink);border:0;box-shadow:inset 0 0 0 2px v
 .flowfx{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity 1.2s;background:radial-gradient(ellipse at center,rgba(255,244,205,.86) 0%,rgba(255,240,190,.95) 55%,rgba(255,236,172,1) 100%)}
 .flowfx.on{opacity:1;animation:breathe 4.5s ease-in-out infinite}
 @keyframes breathe{0%,100%{opacity:.2}50%{opacity:1}}
+.calsub{display:flex;margin:4px 0 2px;box-shadow:0 0 0 3px var(--shadow)}
+.calsub button{flex:1;padding:10px 0;background:#0a0d26;color:var(--dim);font-size:15px;box-shadow:inset 0 0 0 2px var(--ln)}
+.calsub button.on{background:var(--p2);color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+.calc.hb0{background:#0a0d26}.calc.hb1{background:#1b3a32}.calc.hb2{background:#24563f}.calc.hb3{background:#2f7a4e}.calc.hb4{background:#3fae62}
+.calc.sel.hb1,.calc.sel.hb2,.calc.sel.hb3,.calc.sel.hb4{box-shadow:inset 0 0 0 2px #fff}
+.hlg i.hb1{background:#1b3a32}.hlg i.hb2{background:#24563f}.hlg i.hb3{background:#2f7a4e}.hlg i.hb4{background:#3fae62}
+.hlg i{width:11px;height:11px;display:inline-block;margin:0 1px;vertical-align:middle}
+.hgrp{display:flex;align-items:center;width:100%;margin-top:10px;padding:4px 0;color:var(--gold);font-size:14px;background:none;border-bottom:2px solid var(--ln)}
+.hrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:2px dashed #2a3270}
+.hrow.done .hn{color:var(--dim);text-decoration:line-through}
+.ck{width:28px;height:28px;flex:none;background:#0a0d26;box-shadow:inset 0 0 0 2px var(--ln);color:#7fe08a;font-size:18px;line-height:28px;text-align:center;padding:0}
+.ck.on{background:#1f5a34;box-shadow:inset 0 0 0 2px #7fe08a}
+.ck[disabled]{opacity:.4}
+.hn{flex:1;font-size:15px;background:none;color:var(--ink);text-align:left;padding:0;min-width:0}
+.hn.f{color:var(--gold)}
+.hm{font-size:11px;color:var(--dim);text-align:right;line-height:1.3}
+.hm b{display:block;font-weight:normal;color:#ffb05a;font-size:12px}
+.hx{background:none;color:var(--dim);font-size:12px;padding:4px}
 </style></head><body><div id="app"></div><div id="md"></div>
 <script>/* ===== 練習 · 純邏輯 (可在 node 測試) ===== */
 const RANKS = ['D', 'C', 'B', 'A', 'S', 'SS'];
@@ -1492,6 +1510,16 @@ function ntfyWant(now) {
       add(base + 'a', at, '做好「' + e.title + '」的準備了嗎？');
     }
   }
+  for (const hb of (S.habits || [])) {
+    for (const hm of (hb.rem || [])) {
+      const mins = hm2m(hm);
+      for (let i = 0; i < 4; i++) {
+        const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); d.setMinutes(mins); const at = d.getTime();
+        const k = dayKey(at); if (!habOn(hb, k) || habDone(k, hb.id)) continue;
+        add(hb.id + '-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + pad(d.getHours()) + pad(d.getMinutes()), at, '習慣時間到了：「' + hb.n + '」');
+      }
+    }
+  }
   return want;
 }
 async function syncNotify() {
@@ -1938,42 +1966,163 @@ function dayMarks(k) {
   for (const e of (S.events || [])) if (evOn(e, k)) marks.push({ r: -1, img: shurikenIcon() });
   return marks;
 }
-function calView() {
-  const today = dayKey(nowTs()); if (!calSel) calSel = today;
+/* ---------- 行事曆：修練／行程／習慣 三個分頁 ---------- */
+let calSub = 'train', habF = null, habOrd = null, habClosed = {}, hf = null;
+const HCATS = ['身體', '心', '生活', '其他'];
+const HPRESET = { '身體': ['喝水', '早睡', '早起', '伸展', '散步', '吃蔬果'], '心': ['冥想', '寫日記', '感恩三件事'], '生活': ['整理房間', '不滑手機', '少喝飲料'], '其他': [] };
+const hmOf = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const habCat = h => HCATS.includes(h.c) ? h.c : '其他';
+function habOn(h, k) { if (h.created && k < h.created) return false; return !h.days || h.days.includes(keyToDate(k).getDay()); }
+function habDone(k, id) { return !!(S.hlog && S.hlog[k] && S.hlog[k].includes(id)); }
+function habStreak(h) {
+  const today = dayKey(nowTs()); let n = 0, d = keyToDate(today);
+  if (!habDone(today, h.id)) d.setDate(d.getDate() - 1);
+  for (let i = 0; i < 1000; i++) {
+    const k = ymd(d); if (h.created && k < h.created) break;
+    if (habOn(h, k)) { if (habDone(k, h.id)) n++; else break; }   // 不用做的日子跳過，不會斷
+    d.setDate(d.getDate() - 1);
+  }
+  return n;
+}
+function habRatio(k) {
+  const list = (S.habits || []).filter(h => habOn(h, k)); if (!list.length) return -1;
+  return list.filter(h => habDone(k, h.id)).length / list.length;
+}
+function calMarks(k) {
+  const wd = keyToDate(k).getDay(), today = dayKey(nowTs()), marks = [];
+  if (calSub === 'train') {
+    const ses = S.sessions.filter(x => dayKey(x.start) === k);
+    for (const x of ses) { const sk = skillById(x.skillId); if (!sk) continue; marks.push({ r: skLv(sk).rank, img: kunaiIcon(x.flow ? '#ffd43b' : '#05060c', rankColor(sk)) }); }
+    for (const sk of S.skills) {
+      if (!sk.days || !sk.days.includes(wd)) continue;
+      if (sk.created && k < dayKey(sk.created)) continue;
+      if (ses.some(x => x.skillId === sk.id)) continue;
+      if (S.active && S.active.skillId === sk.id && k === today) continue;
+      marks.push({ r: skLv(sk).rank - 10, img: kunaiIcon(k < today ? '#e0605a' : '#c9ccd6', rankColor(sk)) });
+    }
+    marks.sort((a, b) => b.r - a.r);
+  } else if (calSub === 'event') {
+    for (const e of (S.events || [])) if (evOn(e, k)) marks.push({ img: shurikenIcon() });
+  }
+  return marks;
+}
+function calGrid() {
+  const today = dayKey(nowTs());
   const first = new Date(calY, calM, 1), start = new Date(calY, calM, 1 - first.getDay());
   let h = '<div class="px" style="padding:10px"><div class="row" style="margin-bottom:8px"><button class="btn alt sm" data-a="calNav" data-v="-1">◀</button><span class="sp"></span><b style="font-weight:normal;font-size:17px;color:var(--gold)">' + calY + ' 年 ' + (calM + 1) + ' 月</b><span class="sp"></span><button class="btn alt sm" data-a="calNav" data-v="1">▶</button></div>' +
     '<div class="calg">' + '日一二三四五六'.split('').map(w => '<div class="calw">' + w + '</div>').join('');
   for (let i = 0; i < 42; i++) {
-    const d = new Date(start); d.setDate(start.getDate() + i); const k = ymd(d), mk = dayMarks(k);
+    const d = new Date(start); d.setDate(start.getDate() + i); const k = ymd(d);
     if (i === 35 && d.getMonth() !== calM) break;
-    h += '<button class="calc' + (d.getMonth() !== calM ? ' out' : '') + (k === today ? ' today' : '') + (k === calSel ? ' sel' : '') + '" data-a="calPick" data-v="' + k + '"><span class="cdn">' + d.getDate() + '</span><span class="cmk">' + mk.slice(0, 3).map(m => '<img src="' + m.img + '">').join('') + (mk.length > 3 ? '<i>+' + (mk.length - 3) + '</i>' : '') + '</span></button>';
+    let cls = '', mk = '';
+    if (calSub === 'habit') {
+      if (k <= today) {
+        if (hf) { const hb = (S.habits || []).find(x => x.id === hf); cls = hb && habDone(k, hf) ? ' hb4' : ''; }
+        else { const r = habRatio(k); cls = r < 0 ? '' : ' hb' + (r === 0 ? 0 : r < .34 ? 1 : r < .67 ? 2 : r < 1 ? 3 : 4); }
+      }
+    } else {
+      const m = calMarks(k); mk = m.slice(0, 3).map(x => '<img src="' + x.img + '">').join('') + (m.length > 3 ? '<i>+' + (m.length - 3) + '</i>' : '');
+    }
+    h += '<button class="calc' + cls + (d.getMonth() !== calM ? ' out' : '') + (k === today ? ' today' : '') + (k === calSel ? ' sel' : '') + '" data-a="calPick" data-v="' + k + '"><span class="cdn">' + d.getDate() + '</span><span class="cmk">' + mk + '</span></button>';
   }
-  h += '</div><div class="row" style="margin-top:6px"><button class="btn alt sm" data-a="calToday">今天</button><span class="sp"></span><span class="dim"><img src="' + kunaiIcon('#05060c', '#ffd43b') + '" class="lg">已修練 <img src="' + kunaiIcon('#c9ccd6', '#ffd43b') + '" class="lg">排程 <img src="' + shurikenIcon() + '" class="lg">行程</span></div></div>';
-  return h + calDay(calSel);
+  const LEG = RANK_COLORS[0];
+  const legend = calSub === 'train' ? '<img src="' + kunaiIcon('#05060c', LEG) + '" class="lg">已修練 <img src="' + kunaiIcon('#ffd43b', LEG) + '" class="lg">心流 <img src="' + kunaiIcon('#c9ccd6', LEG) + '" class="lg">排程 <img src="' + kunaiIcon('#e0605a', LEG) + '" class="lg">未完成'
+    : calSub === 'event' ? '<img src="' + shurikenIcon() + '" class="lg">行程'
+    : '<span class="hlg">少<i class="hb1"></i><i class="hb2"></i><i class="hb3"></i><i class="hb4"></i>全做完</span>';
+  return h + '</div><div class="row" style="margin-top:6px"><button class="btn alt sm" data-a="calToday">今天</button><span class="sp"></span><span class="dim">' + legend + '</span></div></div>';
 }
-function calDay(k) {
-  const d = keyToDate(k), wd = d.getDay(), today = dayKey(nowTs());
-  let h = '<div class="px"><h3>' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日（' + '日一二三四五六'[wd] + '）' + (k === today ? '　今天' : '') + '</h3>';
+function calView() {
+  const today = dayKey(nowTs()); if (!calSel) calSel = today;
+  const tabs = [['train', '修練'], ['event', '行程'], ['habit', '習慣']];
+  let h = '<div class="calsub">' + tabs.map(([k, l]) => '<button class="' + (calSub === k ? 'on' : '') + '" data-a="calSub" data-v="' + k + '">' + l + '</button>').join('') + '</div>';
+  if (calSub === 'habit' && hf) { const hb = (S.habits || []).find(x => x.id === hf); if (hb) h += '<div class="px" style="padding:8px 10px"><div class="row"><span class="dim" style="flex:1">月曆只顯示「<span style="color:var(--gold)">' + esc(hb.n) + '</span>」有做到的日子</span><button class="btn alt sm" data-a="habFilter" data-v="' + hb.id + '">顯示全部</button></div></div>'; else hf = null; }
+  h += calGrid();
+  return h + (calSub === 'train' ? calTrainDay(calSel) : calSub === 'event' ? calEventDay(calSel) : calHabitDay(calSel));
+}
+function dayHead(k) { const d = keyToDate(k), today = dayKey(nowTs()); return (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日（' + '日一二三四五六'[d.getDay()] + '）' + (k === today ? '　今天' : ''); }
+// 修練：排程與紀錄合併
+function calTrainDay(k) {
+  const wd = keyToDate(k).getDay(), today = dayKey(nowTs());
   const ses = S.sessions.filter(x => dayKey(x.start) === k).sort((a, b) => a.start - b.start);
-  const plan = S.skills.filter(sk => sk.days && sk.days.includes(wd) && !(sk.created && k < dayKey(sk.created))).sort((a, b) => hm2m(a.remind && a.remind.on ? a.remind.t : '99:99') - hm2m(b.remind && b.remind.on ? b.remind.t : '99:99'));
-  const evs = (S.events || []).filter(e => evOn(e, k)).sort((a, b) => (a.allDay ? -1 : hm2m(a.start)) - (b.allDay ? -1 : hm2m(b.start)));
-  h += '<div class="dim" style="margin:4px 0">修練排程</div>';
-  if (!plan.length) h += '<div class="dim" style="margin-bottom:6px">（無）</div>';
-  for (const sk of plan) {
-    const done = ses.some(x => x.skillId === sk.id), past = k < today;
-    h += '<div class="log"><div class="dim">' + (sk.remind && sk.remind.on ? sk.remind.t : '未定時間') + '　預設 ' + goalText(sk.goal || goalMin()) + '　' + (done ? '<span style="color:#7fe08a">已完成</span>' : past ? '<span style="color:#ff9b97">未完成</span>' : '待修練') + '</div><div>' + titleHTML(sk, true) + '</div></div>';
-  }
-  h += '<div class="dim" style="margin:8px 0 4px">修練紀錄</div>';
-  if (!ses.length) h += '<div class="dim" style="margin-bottom:6px">（無）</div>';
+  const cnt = {}, idx = {}; ses.forEach(x => cnt[x.skillId] = (cnt[x.skillId] || 0) + 1);
+  let h = '<div class="px"><h3>' + dayHead(k) + '</h3>', n = 0;
   for (const x of ses) {
-    const sk = skillById(x.skillId), t = new Date(x.start);
-    h += '<div class="log"><div class="dim">' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + '　' + Math.max(1, Math.round(x.sec / 60)) + ' 分鐘' + (x.flow ? '　<span style="color:#ffeeb0">心流</span>' : '') + (x.manual ? MANUAL_TAG : '') + '</div><div>' + (sk ? titleHTML(sk, false) : '（已刪除的技能）') + '</div>' + (x.note ? '<div style="font-size:14px;margin-top:3px;white-space:pre-wrap">' + esc(x.note) + '</div>' : '') + '</div>';
+    const sk = skillById(x.skillId); idx[x.skillId] = (idx[x.skillId] || 0) + 1; n++;
+    const nm = (sk ? esc(sk.name) : '（已刪除的技能）') + (cnt[x.skillId] > 1 ? idx[x.skillId] : '');
+    const goal = x.goal || (sk && sk.goal) || goalMin();
+    h += '<div class="log"><div>' + nm + '</div><div class="dim">預估 ' + goalText(goal) + '　實際 ' + goalText(Math.max(1, Math.round(x.sec / 60))) + '　' + hmOf(x.start) + '–' + hmOf(x.end) + (x.flow ? '　<span style="color:#ffeeb0">心流</span>' : '') + (x.manual ? MANUAL_TAG : '') + '</div>' +
+      (x.note ? '<div style="font-size:14px;margin-top:3px;white-space:pre-wrap">' + esc(x.note) + '</div>' : '') + (x.photo ? '<img data-a="bigPhoto" data-v="' + x.photo + '" data-pid="' + x.photo + '" src="' + (getPhoto(x.photo) || '') + '" alt="">' : '') + '</div>';
   }
-  h += '<div class="dim" style="margin:8px 0 4px">行程</div>';
-  if (!evs.length) h += '<div class="dim" style="margin-bottom:6px">（無）</div>';
-  for (const e of evs) h += '<button class="skill" style="margin:6px 0;padding:10px" data-a="evEdit" data-v="' + e.id + '"><div class="dim"><img src="' + shurikenIcon() + '" class="lg">' + (e.allDay ? '全天' : e.start + (e.end ? '～' + e.end : '')) + (e.rep && e.rep.type === 'week' ? '　每週' : e.rep && e.rep.type === 'month' ? '　每月 ' + e.rep.mday + ' 日' : '') + (e.remind && e.remind.on ? '　🔔' : '') + '</div><div>' + esc(e.title) + '</div>' + (e.note ? '<div class="dim" style="white-space:pre-wrap">' + esc(e.note) + '</div>' : '') + '</button>';
-  return h + '<button class="btn" data-a="evNew" data-v="' + k + '">＋ 新增行程</button></div>';
+  const plan = S.skills.filter(sk => sk.days && sk.days.includes(wd) && !(sk.created && k < dayKey(sk.created)) && !cnt[sk.id])
+    .sort((a, b) => hm2m(a.remind && a.remind.on ? a.remind.t : '99:99') - hm2m(b.remind && b.remind.on ? b.remind.t : '99:99'));
+  for (const sk of plan) {
+    n++;
+    const live = S.active && S.active.skillId === sk.id && k === today;
+    h += '<div class="log"><div>' + esc(sk.name) + '</div><div class="dim">' + (k < today ? '<span style="color:#ff9b97">未完成</span>' : live ? '修練中' : '預估 ' + goalText(sk.goal || goalMin()) + (sk.remind && sk.remind.on ? '　' + sk.remind.t : '')) + '</div></div>';
+  }
+  if (!n) h += '<div class="dim">（沒有修練）</div>';
+  return h + '</div>';
 }
+// 行程＋沒有日期的待辦
+function calEventDay(k) {
+  const evs = (S.events || []).filter(e => evOn(e, k)).sort((a, b) => (a.allDay ? -1 : hm2m(a.start)) - (b.allDay ? -1 : hm2m(b.start)));
+  let h = '<div class="px"><h3>' + dayHead(k) + '</h3>';
+  if (!evs.length) h += '<div class="dim" style="margin-bottom:6px">（沒有行程）</div>';
+  for (const e of evs) h += '<button class="skill" style="margin:6px 0;padding:10px" data-a="evEdit" data-v="' + e.id + '"><div class="dim"><img src="' + shurikenIcon() + '" class="lg">' + (e.allDay ? '全天' : e.start + (e.end ? '～' + e.end : '')) + (e.rep && e.rep.type === 'day' ? '　每天' : e.rep && e.rep.type === 'week' ? '　每週' : e.rep && e.rep.type === 'month' ? '　每月 ' + e.rep.mday + ' 日' : '') + (e.remind && e.remind.on ? '　🔔' : '') + '</div><div>' + esc(e.title) + '</div>' + (e.note ? '<div class="dim" style="white-space:pre-wrap">' + esc(e.note) + '</div>' : '') + '</button>';
+  h += '<button class="btn" data-a="evNew" data-v="' + k + '">＋ 新增行程</button></div>';
+  const td = (S.todos || []).slice().sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || (b.at || 0) - (a.at || 0));
+  h += '<div class="px"><h3>待辦（沒有日期）</h3>';
+  if (!td.length) h += '<div class="dim">（沒有待辦）</div>';
+  for (const t of td) h += '<div class="hrow' + (t.done ? ' done' : '') + '"><button class="ck' + (t.done ? ' on' : '') + '" data-a="todoChk" data-v="' + t.id + '">' + (t.done ? '✓' : '') + '</button><span class="hn">' + esc(t.n) + '</span><button class="hx" data-a="todoDel" data-v="' + t.id + '">刪除</button></div>';
+  h += '<div class="row" style="margin-top:8px"><input type="text" id="tdIn" maxlength="30" placeholder="例如：買燈泡" style="flex:1;margin:0"><button class="btn sm" data-a="todoAdd" style="margin:0">加入</button></div>';
+  if (td.some(t => t.done)) h += '<button class="btn alt sm" data-a="todoClear" style="margin-top:8px">清除已完成</button>';
+  return h + '</div>';
+}
+// 習慣
+function calHabitDay(k) {
+  const today = dayKey(nowTs()), can = k <= today, all = S.habits || [];
+  const on = all.filter(h => habOn(h, k)), n = on.filter(h => habDone(k, h.id)).length;
+  if (!habOrd || habOrd.k !== k) habOrd = { k, ids: on.slice().sort((a, b) => (habDone(k, a.id) ? 1 : 0) - (habDone(k, b.id) ? 1 : 0)).map(h => h.id) };
+  const pos = id => { const i = habOrd.ids.indexOf(id); return i < 0 ? 999 : i; };
+  let h = '<div class="px"><div class="row"><h3 style="margin:0;flex:1">' + dayHead(k) + '</h3>' + (can && on.length ? '<span style="color:#7fe08a;font-size:16px">' + n + '／' + on.length + '</span>' : '') + '</div>';
+  if (!all.length) h += '<div class="dim" style="margin-top:8px">還沒有習慣，點下面新增</div>';
+  else if (!can) h += '<div class="dim" style="margin-top:6px">未來的日子還不能打勾</div>';
+  else h += '<div class="dim" style="margin-top:4px">點名字：月曆只看這個習慣</div>';
+  for (const cat of HCATS) {
+    const list = on.filter(x => habCat(x) === cat).sort((a, b) => pos(a.id) - pos(b.id)); if (!list.length) continue;
+    const dn = list.filter(x => habDone(k, x.id)).length;
+    h += '<button class="hgrp" data-a="habGrp" data-v="' + cat + '">' + (habClosed[cat] ? '▶ ' : '▼ ') + cat + '<span class="sp"></span><span class="dim">' + dn + '／' + list.length + '</span></button>';
+    if (habClosed[cat]) continue;
+    for (const x of list) {
+      const d = habDone(k, x.id), s = habStreak(x), r = (x.rem || []).join('、');
+      h += '<div class="hrow' + (d ? ' done' : '') + '"><button class="ck' + (d ? ' on' : '') + '" data-a="habChk" data-v="' + x.id + '"' + (can ? '' : ' disabled') + '>' + (d ? '✓' : '') + '</button><button class="hn' + (hf === x.id ? ' f' : '') + '" data-a="habFilter" data-v="' + x.id + '">' + esc(x.n) + '</button>' +
+        '<span class="hm">' + (r ? '⏰' + r : '') + (s ? '<b>連續 ' + s + ' 天</b>' : '') + '</span><button class="hx" data-a="habEdit" data-v="' + x.id + '">編輯</button></div>';
+    }
+  }
+  const off = all.filter(x => !habOn(x, k));
+  if (off.length && all.length) h += '<div class="dim" style="margin-top:8px">這天不用做：' + off.map(x => esc(x.n)).join('、') + '</div>';
+  return h + '<button class="btn" data-a="habNew">＋ 新增習慣</button></div>';
+}
+function habModal(id) {
+  const x = id ? (S.habits || []).find(h => h.id === id) : null; if (id && !x) return;
+  habF = x ? { id: x.id, n: x.n, c: habCat(x), days: x.days ? x.days.slice() : [0, 1, 2, 3, 4, 5, 6], rem: (x.rem || []).slice() } : { id: null, n: '', c: '身體', days: [0, 1, 2, 3, 4, 5, 6], rem: [] };
+  modal('<h2>' + (x ? '編輯習慣' : '新增習慣') + '</h2><div id="hbf">' + habForm() + '</div><button class="btn" data-a="habSave">儲存</button>' + (x ? '<button class="btn alt sm" data-a="habDel" data-v="' + x.id + '" style="color:#ff9b97">刪除</button>' : '') + '<button class="btn alt" data-a="closeModal">取消</button>');
+}
+function habRead() {
+  const n = document.getElementById('hbN'); if (n) habF.n = n.value;
+  habF.rem = habF.rem.map((t, i) => { const e = document.getElementById('hbR' + i); return e && e.value ? e.value : t; });
+}
+function habForm() {
+  const f = habF;
+  let h = '<div class="fset"><h4>分類</h4><div class="chips">' + HCATS.map(c => '<button class="chip ' + (f.c === c ? 'on' : '') + '" data-a="habCat" data-v="' + c + '">' + c + '</button>').join('') + '</div>' +
+    (HPRESET[f.c].length ? '<div class="dim">常見項目（點一下帶入）</div><div class="chips">' + HPRESET[f.c].map(p => '<button class="chip' + (f.n.trim() === p ? ' on' : '') + '" data-a="habPre" data-v="' + p + '">' + p + '</button>').join('') + '</div>' : '') + '</div>';
+  h += '<input type="text" id="hbN" maxlength="20" placeholder="習慣名稱" value="' + esc(f.n) + '" style="margin:4px 0 8px">';
+  h += '<div class="fset"><h4>哪幾天要做</h4><div class="chips">' + '日一二三四五六'.split('').map((w, i) => '<button class="chip ' + (f.days.includes(i) ? 'on' : '') + '" data-a="habWd" data-v="' + i + '">' + w + '</button>').join('') + '</div><div class="dim">不用做的日子不會打斷連續天數</div></div>';
+  h += '<div class="fset"><h4>提醒（手機通知）</h4>' + (f.rem.length ? f.rem.map((t, i) => '<div class="row" style="margin:4px 0"><input type="time" id="hbR' + i + '" value="' + t + '"><span class="sp"></span><button class="btn alt sm" data-a="habRemDel" data-v="' + i + '">移除</button></div>').join('') : '<div class="dim">不提醒</div>') +
+    '<button class="btn alt sm" data-a="habRemAdd">＋ 加一個提醒時間</button></div>';
+  return h;
+}
+function habRedraw() { habRead(); document.getElementById('hbf').innerHTML = habForm(); }
 function evModal(id, dateKey) {
   const e = id ? (S.events || []).find(x => x.id === id) : null; if (id && !e) return;
   const dk = e ? e.date : dateKey;
@@ -2196,7 +2345,7 @@ async function breakthroughs(r) {
 
 /* ---------- 動作 ---------- */
 const A = {
-  tab(v) { if (v === 'dungeon') { modal('<h2>關卡</h2><div style="margin:10px 0 16px;font-size:17px;text-align:center">關卡功能開發中</div><button class="btn alt" data-a="closeModal">好</button>'); return; } tab = v; lastResult = null; render(); window.scrollTo(0, 0); },
+  tab(v) { habOrd = null; if (v === 'dungeon') { modal('<h2>關卡</h2><div style="margin:10px 0 16px;font-size:17px;text-align:center">關卡功能開發中</div><button class="btn alt" data-a="closeModal">好</button>'); return; } tab = v; lastResult = null; render(); window.scrollTo(0, 0); },
   go(v) { tab = v; render(); window.scrollTo(0, 0); },
   gal(v) { const i = v.indexOf(':'), k = v.slice(0, i), x = v.slice(i + 1); if (k === 'look') galLook = +x; else if (k === 'cat') galCat = x; else if (k === 'eyes') galEyes = x || null; else if (k === 'scarf') galScarf = x || null; else if (k === 'pet') galPet = x || null; else galTier = +x; render(); },
   item(v) { itemModal(v); petExtra(v); },
@@ -2212,8 +2361,52 @@ const A = {
     S.petNames[id] = n; S.petNamed[id] = 1; save(); render(); itemModal(id); petExtra(id); toast((r ? '改名為「' : '取名為「') + n + '」');
   },
   calNav(v) { const d = new Date(calY, calM + (+v), 1); calY = d.getFullYear(); calM = d.getMonth(); render(); },
-  calToday() { const d = new Date(nowTs()); calY = d.getFullYear(); calM = d.getMonth(); calSel = dayKey(nowTs()); render(); },
-  calPick(v) { calSel = v; render(); },
+  calToday() { const d = keyToDate(dayKey(nowTs())); calY = d.getFullYear(); calM = d.getMonth(); calSel = dayKey(nowTs()); habOrd = null; render(); },
+  calPick(v) { calSel = v; habOrd = null; render(); },
+  calSub(v) { calSub = v; habOrd = null; render(); },
+  habGrp(v) { habClosed[v] = !habClosed[v]; render(); },
+  habFilter(v) { hf = hf === v ? null : v; render(); window.scrollTo(0, 0); },
+  habChk(v) {
+    const k = calSel || dayKey(nowTs()); if (k > dayKey(nowTs())) return;
+    S.hlog = S.hlog || {}; const a = S.hlog[k] || (S.hlog[k] = []); const i = a.indexOf(v);
+    if (i >= 0) a.splice(i, 1); else a.push(v);
+    if (!a.length) delete S.hlog[k]; save(); render();
+  },
+  habNew() { habModal(null); },
+  habEdit(v) { habModal(v); },
+  habCat(v) { habRead(); habF.c = v; habRedraw(); },
+  habPre(v) { const n = document.getElementById('hbN'); if (n) n.value = v; habRedraw(); },
+  habWd(v) { habRead(); const d = +v, i = habF.days.indexOf(d); if (i >= 0) habF.days.splice(i, 1); else habF.days.push(d); habF.days.sort(); habRedraw(); },
+  habRemAdd() { habRead(); habF.rem.push(habF.rem.length ? habF.rem[habF.rem.length - 1] : '09:00'); habRedraw(); },
+  habRemDel(v) { habRead(); habF.rem.splice(+v, 1); habRedraw(); },
+  habSave() {
+    habRead(); const f = habF, n = f.n.trim();
+    if (!n) { toast('請輸入習慣名稱'); return; }
+    if (!f.days.length) { toast('請選擇哪幾天要做'); return; }
+    S.habits = S.habits || [];
+    const rem = Array.from(new Set(f.rem.filter(Boolean))).sort();
+    const days = f.days.length === 7 ? null : f.days.slice();
+    if (f.id) Object.assign(S.habits.find(x => x.id === f.id), { n, c: f.c, days, rem });
+    else S.habits.push({ id: 'h' + Date.now().toString(36), n, c: f.c, days, rem, created: dayKey(nowTs()) });
+    habOrd = null; save(); closeModal(); render(); toast('已儲存習慣');
+  },
+  habDel(v) { confirmModal('刪除這個習慣？過去的打勾紀錄也會一起刪除。', 'habDelYes', '刪除', '取消', v); },
+  habDelYes(v) {
+    S.habits = (S.habits || []).filter(x => x.id !== v);
+    for (const k of Object.keys(S.hlog || {})) { S.hlog[k] = S.hlog[k].filter(id => id !== v); if (!S.hlog[k].length) delete S.hlog[k]; }
+    if (hf === v) hf = null; habOrd = null; save(); closeModal(); render();
+  },
+  todoAdd() {
+    const i = document.getElementById('tdIn'); const n = i ? i.value.trim() : ''; if (!n) return;
+    S.todos = S.todos || []; S.todos.push({ id: 't' + Date.now().toString(36), n, done: false, at: Date.now() }); save(); render();
+    const j = document.getElementById('tdIn'); if (j) j.focus();
+  },
+  todoChk(v) { const t = (S.todos || []).find(x => x.id === v); if (t) { t.done = !t.done; save(); render(); } },
+  todoDel(v) { const t = (S.todos || []).find(x => x.id === v); if (t) confirmModal('刪除待辦「' + esc(t.n) + '」？', 'todoDelYes', '刪除', '取消', v); },
+  todoDelYes(v) { S.todos = (S.todos || []).filter(x => x.id !== v); save(); closeModal(); render(); },
+  todoClear() { confirmModal('清除所有已完成的待辦？', 'todoClearYes', '清除', '取消'); },
+  todoClearYes() { S.todos = (S.todos || []).filter(x => !x.done); save(); closeModal(); render(); },
+
   evNew(v) { evModal(null, v); },
   evEdit(v) { evModal(v); },
   evAll() { ef.allDay = !ef.allDay; evRedraw(); },
@@ -2354,7 +2547,7 @@ const A = {
     if (p.sec < QUALIFY_SEC) { confirmModal('結束時間調整後不滿 5 分鐘，不會獲得經驗值，也不會被記錄。確定放棄這次修練？', 'pendDrop', '放棄', '返回修改'); return; }
     const note = (document.getElementById('note') || {}).value || '';
     let pid = null; if (pendingPhoto) { pid = 'p' + p.end.toString(36); savePhoto(pid, pendingPhoto); }
-    const r = addSession(S, p.skillId, p.sec, p.start, p.end, note.trim(), pid); if (p.flow) r.session.flow = 1; if (p.manual) r.session.manual = 1;
+    const r = addSession(S, p.skillId, p.sec, p.start, p.end, note.trim(), pid); if (p.goal) r.session.goal = p.goal; if (p.flow) r.session.flow = 1; if (p.manual) r.session.manual = 1;
     S.pending = null; pendingPhoto = null; lastResult = r; save(); render();
     setTimeout(() => { const b = document.getElementById('rbar'); if (b) b.style.width = (r.after.progress * 100) + '%'; }, 100);
     breakthroughs(r);
@@ -2403,6 +2596,8 @@ document.addEventListener('click', e => {
   Sfx.init(); if (t.dataset.a !== 'startTrain') Sfx.tap();
   const f = A[t.dataset.a]; if (f) f(t.dataset.v, t, e);
 });
+document.addEventListener('input', e => { if (e.target && e.target.id === 'hbN' && habF) { habF.n = e.target.value; document.querySelectorAll('[data-a=habPre]').forEach(b => b.classList.toggle('on', b.dataset.v === habF.n.trim())); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'tdIn') { e.preventDefault(); A.todoAdd(); } });
 document.addEventListener('change', e => { const c = e.target.dataset && e.target.dataset.ch; if (c && A[c]) A[c](e.target.value, e.target, e); });
 document.addEventListener('change', async e => {
   if (e.target.id !== 'ph' || !e.target.files[0]) return;
