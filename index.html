@@ -1604,7 +1604,7 @@ function ntfyHTML() {
   const L = S.ntfy && S.ntfy.last, tm = L ? new Date(L.at) : null;
   return '<h3 style="color:#1f3f6e;font-weight:normal;margin:8px 0">手機通知</h3><div class="dim" style="margin-bottom:6px">1. 在 App Store 下載「ntfy」<br>2. 在 ntfy 按「＋」訂閱下面這個頻道名稱（伺服器用預設 ntfy.sh）<br>3. 按「發送測試通知」確認手機收得到<br>每次打開 app 會排好接下來 3 天的提醒；超過 3 天沒打開，提醒會暫停。頻道名稱等於鑰匙，請不要給別人。</div>' +
     '<input type="text" id="ntTopic" value="' + esc(ntfyTopic()) + '" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="dim" style="font-size:12px">頻道名稱變了的話（例如還原舊備份後），可以改回 ntfy 訂閱的那個再按「儲存頻道名稱」。</div><div class="row" style="flex-wrap:wrap"><button class="btn alt sm" data-a="ntCopy">複製頻道名稱</button><button class="btn alt sm" data-a="ntSave">儲存頻道名稱</button><button class="btn alt sm" data-a="ntTest">發送測試通知</button><button class="btn alt sm" data-a="ntSync">重新排定提醒</button><button class="btn alt sm" data-a="ntTest2">預約測試（1 分鐘後）</button></div>' +
-    (L ? '<div class="dim">' + (L.err ? '<span style="color:#c0392b">上次排定失敗（' + (L.err === 'net' ? '連線失敗' : '代碼 ' + L.err) + '）</span>' : '已排定 ' + L.n + ' 則提醒') + '（' + (tm.getMonth() + 1) + '/' + tm.getDate() + ' ' + pad(tm.getHours()) + ':' + pad(tm.getMinutes()) + '）</div>' : '');
+    (L ? '<div class="dim">' + (L.err ? '<span style="color:#c0392b">上次排定失敗（' + (L.err === 'net' ? '連線失敗' : L.err === 429 ? '送太多被 ntfy 暫時拒絕，代碼 429' : '代碼 ' + L.err) + '）' + (L.detail ? '<br>錯誤內容：' + esc(L.detail) : '') + (S.ntfy.pause > Date.now() ? '<br>先暫停，' + hmOf(S.ntfy.pause) + ' 後再自動重試' : '') + '</span>' : '已排定 ' + L.n + ' 則提醒' + (L.left ? '，還有 ' + L.left + ' 則稍後接著排' : '')) + '（' + (tm.getMonth() + 1) + '/' + tm.getDate() + ' ' + pad(tm.getHours()) + ':' + pad(tm.getMinutes()) + '）</div>' : '');
 }
 function startedOn(id, at) {
   const k = dayKey(at);
@@ -1651,23 +1651,43 @@ function ntfyWant(now) {
   }
   return want;
 }
-async function syncNotify() {
-  if (ntBusy) return; ntBusy = true;
+// 排定通知：每次最多送 NT_MAX 個請求，最近的先送；被拒絕（429）或連不上就停下來，暫停一段時間再試
+const NT_MAX = 15;
+let ntNext = 0;
+async function syncNotify(force) {
+  if (ntBusy) return; S.ntfy = S.ntfy || {};
+  if (!force && S.ntfy.pause && S.ntfy.pause > Date.now()) return;
+  // 兩次送出之間至少隔 1 分鐘（手動「重新排定」不受限）
+  if (!force && ntNext > Date.now()) { clearTimeout(ntT); ntT = setTimeout(() => syncNotify(), ntNext - Date.now() + 500); return; }
+  ntBusy = true;
   try {
     const topic = encodeURIComponent(ntfyTopic()), now = Date.now(), want = ntfyWant(now);
     if (S.ntfyV !== 2) { for (const seq of Object.keys(S.ntfyQ || {})) { try { await fetch(NTFY + topic + '/' + seq, { method: 'DELETE' }); } catch (e) { } } S.ntfyQ = {}; S.ntfyV = 2; }
     const q = S.ntfyQ || {};
-    let err = false;
+    let err = false, detail = '', sent = 0, stop = false, wait = 15 * 60e3;
+    const fail = (code, d, ra) => { err = code; detail = d || ''; stop = true; if (ra) wait = Math.max(60e3, ra * 1000); };
+    const call = async (url, opt) => {
+      sent++;
+      try { const r = await fetch(url, opt); if (r.status === 429) { fail(429, '', +r.headers.get('Retry-After') || 0); return null; } return r; }
+      catch (e) { fail('net', (e && (e.name + ': ' + e.message)) || ''); return null; }
+    };
     for (const seq of Object.keys(q)) {
+      if (stop || sent >= NT_MAX) break;
       if (q[seq].t <= now) { delete q[seq]; continue; }
-      if (!want[seq]) { try { const r = await fetch(NTFY + topic + '/' + seq, { method: 'DELETE' }); if (r.ok || r.status === 404) delete q[seq]; else err = r.status; } catch (e) { err = 'net'; } }
+      if (!want[seq]) { const r = await call(NTFY + topic + '/' + seq, { method: 'DELETE' }); if (r) { if (r.ok || r.status === 404) delete q[seq]; else err = r.status; } }
     }
-    for (const seq of Object.keys(want)) {
-      const w = want[seq], o = q[seq];
-      if (o && o.t === w.t && o.m === w.m) continue;
-      try { const r = await fetch(NTFY + topic + '?at=' + Math.floor(w.t / 1000) + '&title=' + encodeURIComponent('練習') + '&sequence-id=' + seq, { method: 'POST', body: w.m }); if (r.ok) q[seq] = w; else err = r.status; } catch (e) { err = 'net'; }
+    const todo = Object.keys(want).filter(seq => { const w = want[seq], o = q[seq]; return !(o && o.t === w.t && o.m === w.m); }).sort((x, y) => want[x].t - want[y].t);
+    for (const seq of todo) {
+      if (stop || sent >= NT_MAX) break;
+      const w = want[seq];
+      const r = await call(NTFY + topic + '?at=' + Math.floor(w.t / 1000) + '&title=' + encodeURIComponent('練習') + '&sequence-id=' + seq, { method: 'POST', body: w.m });
+      if (r) { if (r.ok) q[seq] = w; else err = r.status; }
     }
-    S.ntfyQ = q; S.ntfy.last = { at: now, n: Object.keys(q).length, err };
+    const left = todo.filter(seq => !q[seq] || q[seq].t !== want[seq].t || q[seq].m !== want[seq].m).length;
+    S.ntfy.pause = stop ? now + wait : 0; if (sent) ntNext = Date.now() + 60e3;
+    S.ntfyQ = q; S.ntfy.last = { at: now, n: Object.keys(q).length, err, detail, left };
+    // 這次沒送完、也沒出錯：一分半後接著送（ntfy 每 5 秒補一次額度）
+    if (!stop && left) setTimeout(() => syncNotify(), 90e3);
     save();
   } finally { ntBusy = false; }
 }
@@ -2629,8 +2649,20 @@ const A = {
     for (const [k, u] of tries) { try { const r = await fetch(u, { method: 'POST', body: '預約測試 ' + k + '：看到這則代表 ' + k + ' 寫法可以預約' }); res.push(k + (r.ok ? ' 成功' : ' ' + r.status)); } catch (e) { res.push(k + ' 連線失敗'); } }
     modal('<h2>預約測試已送出</h2><div style="margin:8px 0">' + res.join('、') + '</div><div class="dim">約 1 分鐘後，ntfy 應該會收到 A、B、C 三則測試。請告訴我收到哪幾則，我會依結果改用可行的寫法。</div><button class="btn" data-a="closeModal">知道了</button>');
   },
-  async ntTest() { try { const r = await fetch(NTFY + encodeURIComponent(S.ntfy.topic) + '?title=' + encodeURIComponent('練習'), { method: 'POST', body: '這是一則測試通知，看到代表手機通知設定成功。' }); toast(r.ok ? '已送出，請看手機' : '送出失敗（' + r.status + '）'); } catch (e) { toast('送出失敗，請確認網路'); } },
-  async ntSync() { await syncNotify(); settingsModal(); },
+  async ntTest() {
+    let msg;
+    try {
+      const r = await fetch(NTFY + encodeURIComponent(S.ntfy.topic) + '?title=' + encodeURIComponent('練習'), { method: 'POST', body: '這是一則測試通知，看到代表手機通知設定成功。' });
+      if (r.ok) { toast('已送出，請看手機'); return; }
+      let t = ''; try { t = (await r.text()).slice(0, 160); } catch (e) { }
+      msg = '送出失敗，代碼 ' + r.status + (r.status === 429 ? '（送太多被 ntfy 暫時拒絕）' : '') + (t ? '<br>' + esc(t) : '');
+    } catch (e) { msg = '送出失敗：連線失敗<br>錯誤內容：' + esc((e && (e.name + ': ' + e.message)) || '不明'); }
+    // 再試一次只讀不送的連線，分辨是「連不到 ntfy」還是「送出被拒絕」
+    let hp;
+    try { const r = await fetch(NTFY + 'v1/health', { cache: 'no-store' }); hp = r.ok ? '連得到 ntfy 伺服器（所以是送出被拒絕）' : '連得到 ntfy，但回應代碼 ' + r.status; } catch (e) { hp = '連不到 ntfy 伺服器'; }
+    modal('<h2>測試通知失敗</h2><div style="margin:8px 0;font-size:14px">' + msg + '<br><br>檢查：' + hp + '</div><div class="dim">請把這個畫面截圖給 Claude</div><button class="btn" data-a="closeModal">知道了</button>');
+  },
+  async ntSync() { await syncNotify(true); settingsModal(); },
   fmGH(v) { fm.goal = stepH(fm.goal, +v); redrawSched(); },
   fmGM(v) { fm.goal = stepM(fm.goal, +v); redrawSched(); },
   editSched(v) { schedModal(v); },
