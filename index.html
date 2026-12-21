@@ -1632,8 +1632,8 @@ function startedOn(id, at) {
 }
 function ntfyWant(now) {
   const want = {}, max = now + 7 * 864e5 - 120e3;
-  const add = (seq, t, m) => { if (t > now + 30e3 && t < max) want[seq] = { t, m }; };
-  if (S.active && S.active.rest) { const sk = skillById(S.active.skillId); add(restSeq(), S.active.rest.until, '休息時間結束！繼續修練『' + (sk ? skillLabel(sk) : '') + '』吧！'); }
+  const add = (seq, t, m, ti) => { if (t > now + 30e3 && t < max) want[seq] = { t, m, ti }; };
+  if (S.active && S.active.rest) { const sk = skillById(S.active.skillId); add(restSeq(), S.active.rest.until, '休息時間結束！繼續修練『' + (sk ? skillLabel(sk) : '') + '』吧！', '休息結束'); }
   for (const s of S.skills) {
     if (!s.days || !s.remind || !s.remind.on) continue;
     const label = skillLabel(s), rank = skLv(s).rankName, tms = remTimes(s);
@@ -1643,8 +1643,8 @@ function ntfyWant(now) {
       if (!s.days.includes(d.getDay())) continue;
       const at = d.getTime(); if (startedCount(s.id, dayKey(at)) > j) continue;
       const base = s.id + '-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + pad(d.getHours()) + pad(d.getMinutes());
-      if (s.remind.pre !== false) add(base + 'p', at - 30 * 60e3, '接到一項' + rank + '級任務，請於' + hm + '開始修練『' + label + '』。');
-      add(base + 'a', at, '請開始修練『' + label + '』。');
+      if (s.remind.pre !== false) add(base + 'p', at - 30 * 60e3, '接到一項' + rank + '級任務，請於' + hm + '開始修練『' + label + '』。', '任務預告');
+      add(base + 'a', at, '請開始修練『' + label + '』。', '修練提醒');
     }
   }
   for (const e of (S.events || [])) {
@@ -1654,8 +1654,8 @@ function ntfyWant(now) {
       const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i);
       if (!evOn(e, ymd(d))) continue; d.setMinutes(mins); const at = d.getTime();
       const base = e.id + '-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + pad(d.getHours()) + pad(d.getMinutes());
-      if (e.remind.pre !== false) add(base + 'p', at - 30 * 60e3, myPetName() + '一臉驚恐，發現你今天' + hm + '有「' + e.title + '」行程！');
-      add(base + 'a', at, '做好「' + e.title + '」的準備了嗎？');
+      if (e.remind.pre !== false) add(base + 'p', at - 30 * 60e3, myPetName() + '一臉驚恐，發現你今天' + hm + '有「' + e.title + '」行程！', '行程提醒');
+      add(base + 'a', at, '做好「' + e.title + '」的準備了嗎？', '行程提醒');
     }
   }
   for (const hb of (S.habits || [])) {
@@ -1664,7 +1664,7 @@ function ntfyWant(now) {
       for (let i = 0; i < 8; i++) {
         const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); d.setMinutes(mins); const at = d.getTime();
         const k = dayKey(at); if (!habOn(hb, k) || habDone(k, hb.id)) continue;
-        add(hb.id + '-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + pad(d.getHours()) + pad(d.getMinutes()), at, '習慣時間到了：「' + hb.n + '」');
+        add(hb.id + '-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + pad(d.getHours()) + pad(d.getMinutes()), at, '習慣時間到了：「' + hb.n + '」', '習慣提醒');
       }
     }
   }
@@ -1679,7 +1679,7 @@ async function syncNotify(force) {
     const reg = await pushReg(), sub = reg ? await reg.pushManager.getSubscription() : null, now = Date.now();
     if (!sub) { S.push.last = { at: now, err: 'nosub' }; save(); return; }
     const want = ntfyWant(now);
-    const items = Object.keys(want).sort((x, y) => want[x].t - want[y].t).map(seq => ({ seq, t: want[seq].t, title: '忍道修練', body: want[seq].m }));
+    const items = Object.keys(want).sort((x, y) => want[x].t - want[y].t).map(seq => ({ seq, t: want[seq].t, title: want[seq].ti || '忍道修練', body: want[seq].m }));
     const sig = strHash(JSON.stringify(items) + sub.endpoint);
     if (!force && sig === S.push.sig && S.push.last && !S.push.last.err && now - S.push.last.at < 6 * 3600e3) return;
     try {
