@@ -1569,6 +1569,9 @@ const FAMS = ['苦無', '冰針', '烏鴉'];
 const FXNAMES = { '苦無': ['苦無', '速射', '連發', '散射', '空落', '天降'], '冰針': ['冰針', '霜針', '冰花', '冰雨', '冰槍', '冰獄'], '烏鴉': ['烏鴉', '分鴉', '鴉陣', '鴉群', '八咫烏', '日蝕'], '忍術': ['火花', '火球', '炎輪', '炎陣', '龍炎', '業火'], '幻術': ['幻霧', '幻旋', '分身', '幻陣', '萬象', '天幻'], '體術': ['疾風', '殘影', '衝擊', '疾影', '氣焰', '雷神'] };
 const fxCat = s => (s && s.fam && FXNAMES[s.fam]) ? s.fam : (s ? s.cat : '忍術');
 const $app = document.getElementById('app'), $md = document.getElementById('md');
+// 備份＝全部資料，只排除「這台裝置自己的」或暫時的東西（之後新增的資料會自動包含在內）
+const BACKUP_SKIP = ['active', 'pending', 'push', 'ntfy', 'ntfyQ', 'ntfyV', 'updated'];
+function backupData() { const o = {}; for (const k in S) if (!BACKUP_SKIP.includes(k)) o[k] = S[k]; return o; }
 function defaultState() { return { v: 1, skills: [], sessions: [], gems: 0, claimed: {}, active: null, pending: null, settings: { sound: true }, updated: 0, owned: { dog: 1, cat: 1 }, equip: { eyes: null, scarf: null, pet: null }, login: { last: '', days: 0 }, first7: {}, bonusGems: 0, items: {}, events: [], petNames: {}, petNamed: {} }; }
 let S = defaultState();
 const LOOKS = [{ name: '見習忍者', need: '初始外型' }, { name: '下忍', need: '任一術達 C 級' }, { name: '中忍', need: '任一術達 B 級' }, { name: '上忍', need: '任一術達 A 級' }, { name: '菁英忍者', need: '升級條件尚未開放' }];
@@ -2381,7 +2384,7 @@ function drawFxChips() {
 }
 function settingsModal() {
   modal('<h2>設定</h2><div class="row" style="margin-bottom:10px"><span>音效</span><span class="sp"></span><button class="btn alt sm" data-a="toggleSound">' + (S.settings.sound ? '開啟' : '關閉') + '</button></div>' +
-    pushHTML() + '<h3 style="color:#1f3f6e;font-weight:normal;margin:8px 0">備份</h3><div class="dim" style="margin-bottom:6px">複製下方文字存好，換裝置時貼到「還原」。（照片不含在備份內）</div><textarea id="bk" readonly style="min-height:60px">' + esc(JSON.stringify({ v: 1, skills: S.skills, sessions: S.sessions, gems: S.gems, claimed: S.claimed, settings: S.settings, owned: S.owned, equip: S.equip, login: S.login, first7: S.first7, bonusGems: S.bonusGems, items: S.items, events: S.events, petNames: S.petNames, petNamed: S.petNamed, ntfy: { topic: S.ntfy && S.ntfy.topic } })) + '</textarea><button class="btn alt sm" data-a="copyBackup">複製備份</button>' +
+    pushHTML() + '<h3 style="color:#1f3f6e;font-weight:normal;margin:8px 0">備份</h3><div class="dim" style="margin-bottom:6px">複製下方文字存好，換裝置時貼到「還原」。（照片不含在備份內）</div><textarea id="bk" readonly style="min-height:60px">' + esc(JSON.stringify(backupData())) + '</textarea><button class="btn alt sm" data-a="copyBackup">複製備份</button>' +
     '<h3 style="color:#1f3f6e;font-weight:normal;margin:10px 0 6px">還原</h3><textarea id="rs" placeholder="貼上備份文字" style="min-height:60px"></textarea><button class="btn alt sm" data-a="restore">還原資料</button>' +
     testSection() + '<h3 style="color:#1f3f6e;font-weight:normal;margin:10px 0 6px">重置</h3><button class="btn alt sm" data-a="reset" style="color:#c0392b">清除所有資料</button><button class="btn" data-a="closeModal">關閉</button>');
 }
@@ -2774,7 +2777,10 @@ const A = {
     try {
       const o = JSON.parse(document.getElementById('rs').value.trim());
       if (!o || !Array.isArray(o.skills) || !Array.isArray(o.sessions)) throw 0;
-      S = Object.assign(defaultState(), o, { active: null, pending: null }); fixScarf(); save(); closeModal(); tab = 'home'; render(); toast('已還原');
+      // 保留這台裝置自己的通知設定（推播訂閱是綁在這台手機上的）
+      const keep = { push: S.push };
+      for (const k of BACKUP_SKIP) delete o[k];
+      S = Object.assign(defaultState(), o, { active: null, pending: null }, keep); if (S.push) S.push.sig = 0; fixScarf(); save(); closeModal(); tab = 'home'; render(); toast('已還原');
     } catch (e) { toast('備份格式不正確'); }
   },
   reset() { confirmModal('清除所有技能與紀錄？此動作無法復原。', 'resetYes', '清除', '取消'); },
