@@ -1593,18 +1593,36 @@ function save() {
   clearTimeout(dbT); dbT = setTimeout(pushDb, 1500);
   if (!ntBusy) { clearTimeout(ntT); ntT = setTimeout(syncNotify, 3000); }
 }
-/* ---------- 手機通知（ntfy 預約） ---------- */
-const NTFY = 'https://ntfy.sh/';
+/* ---------- 手機通知（Cloudflare Worker 推播） ---------- */
+const PUSH = 'https://ninja-notify.qazxs24.workers.dev';
 let ntT = 0, ntBusy = false;
-function ntfyTopic() {
-  if (!S.ntfy || !S.ntfy.topic) { const a = new Uint8Array(12); crypto.getRandomValues(a); S.ntfy = { topic: 'ninja-' + Array.from(a, b => (b % 36).toString(36)).join('') }; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
-  return S.ntfy.topic;
+function pushUid() {
+  S.push = S.push || {};
+  if (!S.push.uid) { const a = new Uint8Array(18); crypto.getRandomValues(a); S.push.uid = btoa(String.fromCharCode.apply(null, a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  return S.push.uid;
 }
-function ntfyHTML() {
-  const L = S.ntfy && S.ntfy.last, tm = L ? new Date(L.at) : null;
-  return '<h3 style="color:#1f3f6e;font-weight:normal;margin:8px 0">手機通知</h3><div class="dim" style="margin-bottom:6px">1. 在 App Store 下載「ntfy」<br>2. 在 ntfy 按「＋」訂閱下面這個頻道名稱（伺服器用預設 ntfy.sh）<br>3. 按「發送測試通知」確認手機收得到<br>每次打開 app 會排好接下來 3 天的提醒；超過 3 天沒打開，提醒會暫停。頻道名稱等於鑰匙，請不要給別人。</div>' +
-    '<input type="text" id="ntTopic" value="' + esc(ntfyTopic()) + '" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="dim" style="font-size:12px">頻道名稱變了的話（例如還原舊備份後），可以改回 ntfy 訂閱的那個再按「儲存頻道名稱」。</div><div class="row" style="flex-wrap:wrap"><button class="btn alt sm" data-a="ntCopy">複製頻道名稱</button><button class="btn alt sm" data-a="ntSave">儲存頻道名稱</button><button class="btn alt sm" data-a="ntTest">發送測試通知</button><button class="btn alt sm" data-a="ntSync">重新排定提醒</button><button class="btn alt sm" data-a="ntTest2">預約測試（1 分鐘後）</button></div>' +
-    (L ? '<div class="dim">' + (L.err ? '<span style="color:#c0392b">上次排定失敗（' + (L.err === 'net' ? '連線失敗' : L.err === 429 ? '送太多被 ntfy 暫時拒絕，代碼 429' : '代碼 ' + L.err) + '）' + (L.detail ? '<br>錯誤內容：' + esc(L.detail) : '') + (S.ntfy.pause > Date.now() ? '<br>先暫停，' + hmOf(S.ntfy.pause) + ' 後再自動重試' : '') + '</span>' : '已排定 ' + L.n + ' 則提醒' + (L.left ? '，還有 ' + L.left + ' 則稍後接著排' : '')) + '（' + (tm.getMonth() + 1) + '/' + tm.getDate() + ' ' + pad(tm.getHours()) + ':' + pad(tm.getMinutes()) + '）</div>' : '');
+function b64uBytes(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const t = atob(s), b = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i); return b; }
+function strHash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; }
+// 有沒有能收推播的環境（從主畫面打開、有離線程式）
+async function pushReg() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return null;
+  try { return (await navigator.serviceWorker.getRegistration()) || null; } catch (e) { return null; }
+}
+async function pushKey() {
+  const r = await fetch(PUSH + '/vapid', { cache: 'no-store' }); const j = await r.json(); S.push.vk = j.key; return j.key;
+}
+function pushHTML() {
+  S.push = S.push || {};
+  const P = S.push, L = P.last, tm = L ? new Date(L.at) : null, perm = 'Notification' in window ? Notification.permission : 'none';
+  let st;
+  if (!P.on) st = '目前：<b>關閉</b>';
+  else if (perm === 'denied') st = '<span style="color:#c0392b">iPhone 沒有允許通知：到「設定 → 通知 → 練習」打開</span>';
+  else st = '目前：<b>開啟</b>';
+  const last = L ? '<div class="dim">' + (L.err ? '<span style="color:#c0392b">上次排定失敗（' + (L.err === 'net' ? '連線失敗' : L.err === 'nosub' ? '這台裝置還沒開啟通知' : '代碼 ' + L.err) + '）' + (L.detail ? '<br>錯誤內容：' + esc(L.detail) : '') + '</span>' : '已排定 ' + L.n + ' 則提醒') + '（' + (tm.getMonth() + 1) + '/' + tm.getDate() + ' ' + pad(tm.getHours()) + ':' + pad(tm.getMinutes()) + '）</div>' : '';
+  return '<h3 style="color:#1f3f6e;font-weight:normal;margin:8px 0">手機通知</h3><div class="dim" style="margin-bottom:6px">通知直接從「練習」跳出來，要從主畫面的「練習」打開才能開啟（iPhone 需要 iOS 16.4 以上）。每次打開 app 會排好接下來 7 天的提醒；超過 7 天沒打開，提醒會暫停。</div>' +
+    '<div style="margin-bottom:4px">' + st + '</div><div class="row" style="flex-wrap:wrap">' +
+    (P.on ? '<button class="btn alt sm" data-a="pushTest">發送測試通知</button><button class="btn alt sm" data-a="ntSync">重新排定提醒</button><button class="btn alt sm" data-a="pushOff">關閉通知</button>' : '<button class="btn sm" data-a="pushOn">開啟通知</button>') +
+    '</div>' + last;
 }
 function startedOn(id, at) {
   const k = dayKey(at);
@@ -1613,12 +1631,13 @@ function startedOn(id, at) {
   return S.sessions.some(x => x.skillId === id && !x.sim && dayKey(x.start) === k);
 }
 function ntfyWant(now) {
-  const want = {}, max = now + 3 * 864e5 - 120e3;
+  const want = {}, max = now + 7 * 864e5 - 120e3;
   const add = (seq, t, m) => { if (t > now + 30e3 && t < max) want[seq] = { t, m }; };
+  if (S.active && S.active.rest) { const sk = skillById(S.active.skillId); add(restSeq(), S.active.rest.until, '休息時間結束！繼續修練『' + (sk ? skillLabel(sk) : '') + '』吧！'); }
   for (const s of S.skills) {
     if (!s.days || !s.remind || !s.remind.on) continue;
     const label = skillLabel(s), rank = skLv(s).rankName, tms = remTimes(s);
-    for (let i = 0; i < 4; i++) for (let j = 0; j < tms.length; j++) {
+    for (let i = 0; i < 8; i++) for (let j = 0; j < tms.length; j++) {
       const hm = tms[j], mins = hm2m(hm);
       const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); d.setMinutes(mins);
       if (!s.days.includes(d.getDay())) continue;
@@ -1631,7 +1650,7 @@ function ntfyWant(now) {
   for (const e of (S.events || [])) {
     if (!e.remind || !e.remind.on) continue;
     const hm = e.allDay ? e.remind.t : e.start, mins = hm2m(hm);
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 8; i++) {
       const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i);
       if (!evOn(e, ymd(d))) continue; d.setMinutes(mins); const at = d.getTime();
       const base = e.id + '-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + pad(d.getHours()) + pad(d.getMinutes());
@@ -1642,7 +1661,7 @@ function ntfyWant(now) {
   for (const hb of (S.habits || [])) {
     for (const hm of (hb.rem || [])) {
       const mins = hm2m(hm);
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 8; i++) {
         const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); d.setMinutes(mins); const at = d.getTime();
         const k = dayKey(at); if (!habOn(hb, k) || habDone(k, hb.id)) continue;
         add(hb.id + '-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + pad(d.getHours()) + pad(d.getMinutes()), at, '習慣時間到了：「' + hb.n + '」');
@@ -1651,43 +1670,23 @@ function ntfyWant(now) {
   }
   return want;
 }
-// 排定通知：每次最多送 NT_MAX 個請求，最近的先送；被拒絕（429）或連不上就停下來，暫停一段時間再試
-const NT_MAX = 15;
-let ntNext = 0;
+// 排定通知：把接下來 7 天的提醒整批交給 Worker（內容沒變就不送，最多 6 小時更新一次）
 async function syncNotify(force) {
-  if (ntBusy) return; S.ntfy = S.ntfy || {};
-  if (!force && S.ntfy.pause && S.ntfy.pause > Date.now()) return;
-  // 兩次送出之間至少隔 1 分鐘（手動「重新排定」不受限）
-  if (!force && ntNext > Date.now()) { clearTimeout(ntT); ntT = setTimeout(() => syncNotify(), ntNext - Date.now() + 500); return; }
+  S.push = S.push || {};
+  if (ntBusy || !S.push.on) return;
   ntBusy = true;
   try {
-    const topic = encodeURIComponent(ntfyTopic()), now = Date.now(), want = ntfyWant(now);
-    if (S.ntfyV !== 2) { for (const seq of Object.keys(S.ntfyQ || {})) { try { await fetch(NTFY + topic + '/' + seq, { method: 'DELETE' }); } catch (e) { } } S.ntfyQ = {}; S.ntfyV = 2; }
-    const q = S.ntfyQ || {};
-    let err = false, detail = '', sent = 0, stop = false, wait = 15 * 60e3;
-    const fail = (code, d, ra) => { err = code; detail = d || ''; stop = true; if (ra) wait = Math.max(60e3, ra * 1000); };
-    const call = async (url, opt) => {
-      sent++;
-      try { const r = await fetch(url, opt); if (r.status === 429) { fail(429, '', +r.headers.get('Retry-After') || 0); return null; } return r; }
-      catch (e) { fail('net', (e && (e.name + ': ' + e.message)) || ''); return null; }
-    };
-    for (const seq of Object.keys(q)) {
-      if (stop || sent >= NT_MAX) break;
-      if (q[seq].t <= now) { delete q[seq]; continue; }
-      if (!want[seq]) { const r = await call(NTFY + topic + '/' + seq, { method: 'DELETE' }); if (r) { if (r.ok || r.status === 404) delete q[seq]; else err = r.status; } }
-    }
-    const todo = Object.keys(want).filter(seq => { const w = want[seq], o = q[seq]; return !(o && o.t === w.t && o.m === w.m); }).sort((x, y) => want[x].t - want[y].t);
-    for (const seq of todo) {
-      if (stop || sent >= NT_MAX) break;
-      const w = want[seq];
-      const r = await call(NTFY + topic + '?at=' + Math.floor(w.t / 1000) + '&title=' + encodeURIComponent('練習') + '&sequence-id=' + seq, { method: 'POST', body: w.m });
-      if (r) { if (r.ok) q[seq] = w; else err = r.status; }
-    }
-    const left = todo.filter(seq => !q[seq] || q[seq].t !== want[seq].t || q[seq].m !== want[seq].m).length;
-    S.ntfy.pause = stop ? now + wait : 0; if (sent) ntNext = Date.now() + 60e3;
-    S.ntfyQ = q; S.ntfy.last = { at: now, n: Object.keys(q).length, err, detail, left };
-    // 這次沒送完、也沒出錯：一分半後接著送（ntfy 每 5 秒補一次額度）
-    if (!stop && left) setTimeout(() => syncNotify(), 90e3);
+    const reg = await pushReg(), sub = reg ? await reg.pushManager.getSubscription() : null, now = Date.now();
+    if (!sub) { S.push.last = { at: now, err: 'nosub' }; save(); return; }
+    const want = ntfyWant(now);
+    const items = Object.keys(want).sort((x, y) => want[x].t - want[y].t).map(seq => ({ seq, t: want[seq].t, title: '練習', body: want[seq].m }));
+    const sig = strHash(JSON.stringify(items) + sub.endpoint);
+    if (!force && sig === S.push.sig && S.push.last && !S.push.last.err && now - S.push.last.at < 6 * 3600e3) return;
+    try {
+      const r = await fetch(PUSH + '/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uid: pushUid(), sub: sub.toJSON(), items }) });
+      if (r.ok) { S.push.sig = sig; S.push.last = { at: now, n: items.length }; }
+      else { let t = ''; try { t = (await r.text()).slice(0, 160); } catch (e) { } S.push.last = { at: now, err: r.status, detail: t }; }
+    } catch (e) { S.push.last = { at: now, err: 'net', detail: (e && (e.name + ': ' + e.message)) || '' }; }
     save();
   } finally { ntBusy = false; }
 }
@@ -1822,7 +1821,6 @@ function restSeq() { return 'rest-' + S.active.start.toString(36); }
 function endRest(early) {
   const a = S.active; if (!a || !a.rest) return;
   const now = Date.now(); a.rests = (a.rests || []).concat([[a.rest.start, Math.min(now, a.rest.until)]]);
-  if (early && S.ntfy && S.ntfy.topic) fetch(NTFY + encodeURIComponent(S.ntfy.topic) + '/' + restSeq(), { method: 'DELETE' }).catch(() => { });
   a.rest = null; save();
 }
 function tick() {
@@ -2383,7 +2381,7 @@ function drawFxChips() {
 }
 function settingsModal() {
   modal('<h2>設定</h2><div class="row" style="margin-bottom:10px"><span>音效</span><span class="sp"></span><button class="btn alt sm" data-a="toggleSound">' + (S.settings.sound ? '開啟' : '關閉') + '</button></div>' +
-    ntfyHTML() + '<h3 style="color:#1f3f6e;font-weight:normal;margin:8px 0">備份</h3><div class="dim" style="margin-bottom:6px">複製下方文字存好，換裝置時貼到「還原」。（照片不含在備份內）</div><textarea id="bk" readonly style="min-height:60px">' + esc(JSON.stringify({ v: 1, skills: S.skills, sessions: S.sessions, gems: S.gems, claimed: S.claimed, settings: S.settings, owned: S.owned, equip: S.equip, login: S.login, first7: S.first7, bonusGems: S.bonusGems, items: S.items, events: S.events, petNames: S.petNames, petNamed: S.petNamed, ntfy: { topic: S.ntfy && S.ntfy.topic } })) + '</textarea><button class="btn alt sm" data-a="copyBackup">複製備份</button>' +
+    pushHTML() + '<h3 style="color:#1f3f6e;font-weight:normal;margin:8px 0">備份</h3><div class="dim" style="margin-bottom:6px">複製下方文字存好，換裝置時貼到「還原」。（照片不含在備份內）</div><textarea id="bk" readonly style="min-height:60px">' + esc(JSON.stringify({ v: 1, skills: S.skills, sessions: S.sessions, gems: S.gems, claimed: S.claimed, settings: S.settings, owned: S.owned, equip: S.equip, login: S.login, first7: S.first7, bonusGems: S.bonusGems, items: S.items, events: S.events, petNames: S.petNames, petNamed: S.petNamed, ntfy: { topic: S.ntfy && S.ntfy.topic } })) + '</textarea><button class="btn alt sm" data-a="copyBackup">複製備份</button>' +
     '<h3 style="color:#1f3f6e;font-weight:normal;margin:10px 0 6px">還原</h3><textarea id="rs" placeholder="貼上備份文字" style="min-height:60px"></textarea><button class="btn alt sm" data-a="restore">還原資料</button>' +
     testSection() + '<h3 style="color:#1f3f6e;font-weight:normal;margin:10px 0 6px">重置</h3><button class="btn alt sm" data-a="reset" style="color:#c0392b">清除所有資料</button><button class="btn" data-a="closeModal">關閉</button>');
 }
@@ -2641,28 +2639,38 @@ const A = {
   fmTDel(v) { readRts(); fm.rts.splice(+v, 1); redrawSched(); },
   fmPre() { fm.pre = !fm.pre; redrawSched(); },
   closeConflict() { if (fmCtx && fmCtx.edit) schedModal(fmCtx.edit, true); else addSkillModal(true); },
-  ntCopy() { const t = document.getElementById('ntTopic'); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { } if (!ok && navigator.clipboard) { navigator.clipboard.writeText(t.value).then(() => toast('已複製'), () => toast('請手動選取複製')); return; } toast(ok ? '已複製' : '請手動選取複製'); },
-  async ntTest2() {
-    const topic = encodeURIComponent(S.ntfy.topic), at = Math.floor(Date.now() / 1000) + 60, id = 't' + Date.now().toString(36), tl = '&title=' + encodeURIComponent('練習');
-    const tries = [['A', NTFY + topic + '/' + id + 'a?at=' + at + tl], ['B', NTFY + topic + '?at=' + at + tl + '&sequence-id=' + id + 'b'], ['C', NTFY + topic + '?at=' + at + tl]];
-    const res = [];
-    for (const [k, u] of tries) { try { const r = await fetch(u, { method: 'POST', body: '預約測試 ' + k + '：看到這則代表 ' + k + ' 寫法可以預約' }); res.push(k + (r.ok ? ' 成功' : ' ' + r.status)); } catch (e) { res.push(k + ' 連線失敗'); } }
-    modal('<h2>預約測試已送出</h2><div style="margin:8px 0">' + res.join('、') + '</div><div class="dim">約 1 分鐘後，ntfy 應該會收到 A、B、C 三則測試。請告訴我收到哪幾則，我會依結果改用可行的寫法。</div><button class="btn" data-a="closeModal">知道了</button>');
+  async ntSync() { await syncNotify(true); settingsModal(); },
+  async pushOn() {
+    const reg = await pushReg();
+    if (!reg) { modal('<h2>這裡不能開通知</h2><div style="margin:8px 0">請從手機主畫面的「練習」打開 app 再按一次（iPhone 需要 iOS 16.4 以上）。網頁版收不到通知。</div><button class="btn" data-a="closeModal">知道了</button>'); return; }
+    let perm = 'default'; try { perm = await Notification.requestPermission(); } catch (e) { }
+    if (perm !== 'granted') { modal('<h2>沒有允許通知</h2><div style="margin:8px 0">到 iPhone「設定 → 通知 → 練習」打開「允許通知」，再回來按一次。</div><button class="btn" data-a="closeModal">知道了</button>'); return; }
+    S.push = S.push || {};
+    try {
+      const k = S.push.vk || await pushKey();
+      let sub = await reg.pushManager.getSubscription();
+      if (sub && S.push.subKey && S.push.subKey !== k) { try { await sub.unsubscribe(); } catch (e) { } sub = null; }
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(k) });
+      S.push.subKey = k; S.push.on = true; S.push.sig = 0; save();
+      await syncNotify(true); settingsModal(); toast('通知已開啟');
+    } catch (e) { modal('<h2>開啟通知失敗</h2><div style="margin:8px 0;font-size:14px">錯誤內容：' + esc((e && (e.name + ': ' + e.message)) || '不明') + '</div><div class="dim">請把這個畫面截圖給 Claude</div><button class="btn" data-a="closeModal">知道了</button>'); }
   },
-  async ntTest() {
+  async pushTest() {
     let msg;
     try {
-      const r = await fetch(NTFY + encodeURIComponent(S.ntfy.topic) + '?title=' + encodeURIComponent('練習'), { method: 'POST', body: '這是一則測試通知，看到代表手機通知設定成功。' });
-      if (r.ok) { toast('已送出，請看手機'); return; }
-      let t = ''; try { t = (await r.text()).slice(0, 160); } catch (e) { }
-      msg = '送出失敗，代碼 ' + r.status + (r.status === 429 ? '（送太多被 ntfy 暫時拒絕）' : '') + (t ? '<br>' + esc(t) : '');
-    } catch (e) { msg = '送出失敗：連線失敗<br>錯誤內容：' + esc((e && (e.name + ': ' + e.message)) || '不明'); }
-    // 再試一次只讀不送的連線，分辨是「連不到 ntfy」還是「送出被拒絕」
-    let hp;
-    try { const r = await fetch(NTFY + 'v1/health', { cache: 'no-store' }); hp = r.ok ? '連得到 ntfy 伺服器（所以是送出被拒絕）' : '連得到 ntfy，但回應代碼 ' + r.status; } catch (e) { hp = '連不到 ntfy 伺服器'; }
-    modal('<h2>測試通知失敗</h2><div style="margin:8px 0;font-size:14px">' + msg + '<br><br>檢查：' + hp + '</div><div class="dim">請把這個畫面截圖給 Claude</div><button class="btn" data-a="closeModal">知道了</button>');
+      const r = await fetch(PUSH + '/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uid: pushUid() }) });
+      const j = await r.json();
+      if (j.ok) { toast('已送出，請看通知'); return; }
+      msg = j.error === 'no sub' ? '伺服器上沒有這台裝置的資料，請按「關閉通知」再「開啟通知」' : '推播失敗，代碼 ' + (j.status || r.status) + (j.text ? '<br>' + esc(j.text) : '') + (j.error ? '<br>' + esc(j.error) : '');
+    } catch (e) { msg = '連不到通知伺服器<br>錯誤內容：' + esc((e && (e.name + ': ' + e.message)) || '不明'); }
+    modal('<h2>測試通知失敗</h2><div style="margin:8px 0;font-size:14px">' + msg + '</div><div class="dim">請把這個畫面截圖給 Claude</div><button class="btn" data-a="closeModal">知道了</button>');
   },
-  async ntSync() { await syncNotify(true); settingsModal(); },
+  async pushOff() {
+    S.push = S.push || {}; S.push.on = false; S.push.sig = 0; save();
+    try { const reg = await pushReg(), sub = reg && await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) { }
+    try { await fetch(PUSH + '/unsub', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uid: pushUid() }) }); } catch (e) { }
+    settingsModal(); toast('通知已關閉');
+  },
   fmGH(v) { fm.goal = stepH(fm.goal, +v); redrawSched(); },
   fmGM(v) { fm.goal = stepM(fm.goal, +v); redrawSched(); },
   editSched(v) { schedModal(v); },
@@ -2687,8 +2695,6 @@ const A = {
   },
   restOpen() { let m = 10; const draw = () => modal('<h2>休息一下</h2><div class="row" style="justify-content:center;margin:12px 0"><button class="btn alt sm" data-a="restM" data-v="-5">−</button><b style="min-width:80px;text-align:center;font-size:20px" id="rm">' + m + ' 分鐘</b><button class="btn alt sm" data-a="restM" data-v="5">＋</button></div><div class="dim">休息時計時暫停，最多 30 分鐘。時間到會發通知提醒你。</div><button class="btn" data-a="restGo">開始休息</button><button class="btn alt" data-a="closeModal">取消</button>'); A._restM = v => { m = Math.max(5, Math.min(30, m + (+v))); document.getElementById('rm').textContent = m + ' 分鐘'; }; A._restGo = () => {
       const a = S.active; if (!a) return; const now = Date.now(); a.rest = { start: now, until: now + m * 60e3 };
-      const sk = skillById(a.skillId);
-      if (S.ntfy && S.ntfy.topic) fetch(NTFY + encodeURIComponent(S.ntfy.topic) + '?at=' + Math.floor(a.rest.until / 1000) + '&title=' + encodeURIComponent('練習') + '&sequence-id=' + restSeq(), { method: 'POST', body: '休息時間結束！繼續修練『' + (sk ? skillLabel(sk) : '') + '』吧！' }).catch(() => { });
       save(); closeModal(); render(); toast('開始休息 ' + m + ' 分鐘'); }; draw(); },
   restM(v) { A._restM(v); },
   restGo() { A._restGo(); },
@@ -2724,9 +2730,6 @@ const A = {
     setTimeout(() => { const b = document.getElementById('rbar'); if (b) b.style.width = (r.after.progress * 100) + '%'; }, 100);
     breakthroughs(r);
   },
-  ntSave() { const v = (document.getElementById('ntTopic').value || '').trim(); if (!/^[A-Za-z0-9_-]{1,64}$/.test(v)) { toast('頻道名稱只能用英文、數字、- 和 _'); return; } if (v === S.ntfy.topic) { toast('頻道名稱沒有變更'); return; }
-    const old = encodeURIComponent(S.ntfy.topic); for (const seq of Object.keys(S.ntfyQ || {})) fetch(NTFY + old + '/' + seq, { method: 'DELETE' }).catch(() => { });
-    S.ntfy.topic = v; S.ntfyQ = {}; save(); settingsModal(); toast('已更新頻道名稱，提醒會重新排定'); },
   giveup() { confirmModal('放棄這次修練？時間不會被記錄。', 'giveupYes', '放棄', '繼續修練'); },
   giveupYes() { endRest(true); S.active = null; save(); closeModal(); tab = 'train'; render(); },
   savePending() {
