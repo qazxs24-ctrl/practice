@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>練習</title>
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1f3f6e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="練習"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"><link rel="stylesheet" href="fonts.css">
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>忍道修練</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1f3f6e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="忍道修練"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"><link rel="stylesheet" href="fonts.css">
 <style>:root{--bg:#efe5cc;--p1:#f7efdb;--p2:#e9dcbc;--ln:#1d1a22;--ink:#1d1a22;--dim:#6e6450;--red:#c8452c;--gold:#9a6a1a;--shadow:#1d1a22;--indigo:#1f3f6e;--paper:#fffaf0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#070a1c;color:var(--ink);font-family:'DotGothic16','PingFang TC','Noto Sans TC','Microsoft JhengHei',monospace;font-size:15px;line-height:1.45}
@@ -283,7 +283,7 @@ h3{color:#1f3f6e}
 .tp{display:inline-flex;gap:3px;align-items:center}.tp select{width:auto;padding:4px 2px;font-size:14px;margin:0}.tp.off{opacity:.4}
 .row [data-a="fmTDel"],.row [data-a="habRemDel"]{white-space:nowrap;padding-left:8px;padding-right:8px}
 </style></head><body><div id="app"></div><div id="md"></div>
-<script>/* ===== 練習 · 純邏輯 (可在 node 測試) ===== */
+<script>/* ===== 忍道修練 · 純邏輯 (可在 node 測試) ===== */
 const RANKS = ['D', 'C', 'B', 'A', 'S', 'SS'];
 const RANK_COLORS = ['#eef0f4', '#5fe07a', '#4fa8ff', '#b878ff', '#ffd43b', '#ff4d4d'];
 const RANK_INK = ['#5a5248', '#2f7a3a', '#2a5aa8', '#7a3aa0', '#a8780a', '#c0302a'];
@@ -1563,7 +1563,7 @@ const Sfx = {
 };
 if (false) module.exports = { NINJA };
 
-/* ===== 練習 · 介面與流程 ===== */
+/* ===== 忍道修練 · 介面與流程 ===== */
 const KEY = 'ninja.v1';
 const FAMS = ['苦無', '冰針', '烏鴉'];
 const FXNAMES = { '苦無': ['苦無', '速射', '連發', '散射', '空落', '天降'], '冰針': ['冰針', '霜針', '冰花', '冰雨', '冰槍', '冰獄'], '烏鴉': ['烏鴉', '分鴉', '鴉陣', '鴉群', '八咫烏', '日蝕'], '忍術': ['火花', '火球', '炎輪', '炎陣', '龍炎', '業火'], '幻術': ['幻霧', '幻旋', '分身', '幻陣', '萬象', '天幻'], '體術': ['疾風', '殘影', '衝擊', '疾影', '氣焰', '雷神'] };
@@ -1616,10 +1616,10 @@ function pushHTML() {
   const P = S.push, L = P.last, tm = L ? new Date(L.at) : null, perm = 'Notification' in window ? Notification.permission : 'none';
   let st;
   if (!P.on) st = '目前：<b>關閉</b>';
-  else if (perm === 'denied') st = '<span style="color:#c0392b">iPhone 沒有允許通知：到「設定 → 通知 → 練習」打開</span>';
+  else if (perm === 'denied') st = '<span style="color:#c0392b">iPhone 沒有允許通知：到「設定 → 通知 → 忍道修練」打開</span>';
   else st = '目前：<b>開啟</b>';
   const last = L ? '<div class="dim">' + (L.err ? '<span style="color:#c0392b">上次排定失敗（' + (L.err === 'net' ? '連線失敗' : L.err === 'nosub' ? '這台裝置還沒開啟通知' : '代碼 ' + L.err) + '）' + (L.detail ? '<br>錯誤內容：' + esc(L.detail) : '') + '</span>' : '已排定 ' + L.n + ' 則提醒') + '（' + (tm.getMonth() + 1) + '/' + tm.getDate() + ' ' + pad(tm.getHours()) + ':' + pad(tm.getMinutes()) + '）</div>' : '';
-  return '<h3 style="color:#1f3f6e;font-weight:normal;margin:8px 0">手機通知</h3><div class="dim" style="margin-bottom:6px">通知直接從「練習」跳出來，要從主畫面的「練習」打開才能開啟（iPhone 需要 iOS 16.4 以上）。每次打開 app 會排好接下來 7 天的提醒；超過 7 天沒打開，提醒會暫停。</div>' +
+  return '<h3 style="color:#1f3f6e;font-weight:normal;margin:8px 0">手機通知</h3><div class="dim" style="margin-bottom:6px">通知直接從「忍道修練」跳出來，要從主畫面的「忍道修練」打開才能開啟（iPhone 需要 iOS 16.4 以上）。每次打開 app 會排好接下來 7 天的提醒；超過 7 天沒打開，提醒會暫停。</div>' +
     '<div style="margin-bottom:4px">' + st + '</div><div class="row" style="flex-wrap:wrap">' +
     (P.on ? '<button class="btn alt sm" data-a="pushTest">發送測試通知</button><button class="btn alt sm" data-a="ntSync">重新排定提醒</button><button class="btn alt sm" data-a="pushOff">關閉通知</button>' : '<button class="btn sm" data-a="pushOn">開啟通知</button>') +
     '</div>' + last;
@@ -1679,7 +1679,7 @@ async function syncNotify(force) {
     const reg = await pushReg(), sub = reg ? await reg.pushManager.getSubscription() : null, now = Date.now();
     if (!sub) { S.push.last = { at: now, err: 'nosub' }; save(); return; }
     const want = ntfyWant(now);
-    const items = Object.keys(want).sort((x, y) => want[x].t - want[y].t).map(seq => ({ seq, t: want[seq].t, title: '練習', body: want[seq].m }));
+    const items = Object.keys(want).sort((x, y) => want[x].t - want[y].t).map(seq => ({ seq, t: want[seq].t, title: '忍道修練', body: want[seq].m }));
     const sig = strHash(JSON.stringify(items) + sub.endpoint);
     if (!force && sig === S.push.sig && S.push.last && !S.push.last.err && now - S.push.last.at < 6 * 3600e3) return;
     try {
@@ -1810,7 +1810,7 @@ function render() {
   }
   document.querySelectorAll('img[data-pid]').forEach(i => { if (!i.getAttribute('src')) fetchPhoto(i.dataset.pid, i); });
   clearInterval(tickT);
-  if (S.active) { tickT = setInterval(tick, 500); tick(); } else document.title = '練習';
+  if (S.active) { tickT = setInterval(tick, 500); tick(); } else document.title = '忍道修練';
 }
 const MAX_SES = 10 * 3600e3, MANUAL_TAG = '　<span style="color:#2a5aa8">補登</span>';
 // 修練中扣掉休息的實際秒數
@@ -1839,7 +1839,7 @@ function tick() {
   document.querySelectorAll('.runbar').forEach(e => e.classList.toggle('flow', fl));
   if (sec >= g && !S.active.notified) { S.active.notified = 1; save(); Sfx.alert(); toast('已達預設修練時間 ' + goalText(g / 60) + '，可繼續修練，經驗照算'); }
   if (fl && !S.active.flowed) { S.active.flowed = 1; save(); Sfx.flow(); toast('進入心流狀態'); }
-  document.title = '⏱ ' + fmtDur(sec) + '　練習';
+  document.title = '⏱ ' + fmtDur(sec) + '　忍道修練';
 }
 
 function homeView() {
@@ -2642,9 +2642,9 @@ const A = {
   async ntSync() { await syncNotify(true); settingsModal(); },
   async pushOn() {
     const reg = await pushReg();
-    if (!reg) { modal('<h2>這裡不能開通知</h2><div style="margin:8px 0">請從手機主畫面的「練習」打開 app 再按一次（iPhone 需要 iOS 16.4 以上）。網頁版收不到通知。</div><button class="btn" data-a="closeModal">知道了</button>'); return; }
+    if (!reg) { modal('<h2>這裡不能開通知</h2><div style="margin:8px 0">請從手機主畫面的「忍道修練」打開 app 再按一次（iPhone 需要 iOS 16.4 以上）。網頁版收不到通知。</div><button class="btn" data-a="closeModal">知道了</button>'); return; }
     let perm = 'default'; try { perm = await Notification.requestPermission(); } catch (e) { }
-    if (perm !== 'granted') { modal('<h2>沒有允許通知</h2><div style="margin:8px 0">到 iPhone「設定 → 通知 → 練習」打開「允許通知」，再回來按一次。</div><button class="btn" data-a="closeModal">知道了</button>'); return; }
+    if (perm !== 'granted') { modal('<h2>沒有允許通知</h2><div style="margin:8px 0">到 iPhone「設定 → 通知 → 忍道修練」打開「允許通知」，再回來按一次。</div><button class="btn" data-a="closeModal">知道了</button>'); return; }
     S.push = S.push || {};
     try {
       const k = S.push.vk || await pushKey();

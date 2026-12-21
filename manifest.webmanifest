@@ -1,6 +1,6 @@
 {
- "name": "練習",
- "short_name": "練習",
+ "name": "忍道修練",
+ "short_name": "忍道修練",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
