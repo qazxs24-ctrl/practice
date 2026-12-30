@@ -193,7 +193,7 @@ html,body{background:#d9ccad}
 
 .skill{background:#f7efdb;box-shadow:0 0 0 3px #1d1a22}
 .skill.sel{background:#f3e2c8;box-shadow:0 0 0 3px #c8452c,inset 0 0 0 2px #c8452c}
-/* 技能框做成忍術卷軸：朱紅封皮圍住紙面並包住左端紙捲，紙捲夾木棒 */
+/* 忍術框做成忍術卷軸：朱紅封皮圍住紙面並包住左端紙捲，紙捲夾木棒 */
 .skill.scr{position:relative;width:calc(100% - 34px);margin:24px 8px 24px 26px;padding:12px 16px 12px 16px;border:5px solid transparent;border-left:0;
  background:linear-gradient(90deg,rgba(90,60,30,.35),rgba(90,60,30,0) 16px) padding-box,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .06' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .22 0 0 0 .55 -.18'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)'/%3E%3C/svg%3E") padding-box,linear-gradient(#f6ecd3,#f6ecd3) padding-box,linear-gradient(#2f4a3a,#2f4a3a) border-box;box-shadow:0 0 0 2px #1d1a22,inset 0 0 0 1px #1d1a22,0 5px 0 rgba(29,26,34,.18)}
 .skill.scr::before{content:'';position:absolute;left:-17px;top:-13px;bottom:-13px;width:8px;border-radius:3px;
@@ -282,6 +282,29 @@ h3{color:#1f3f6e}
 /* app 自己的時間選單 */
 .tp{display:inline-flex;gap:3px;align-items:center}.tp select{width:auto;padding:4px 2px;font-size:14px;margin:0}.tp.off{opacity:.4}
 .row [data-a="fmTDel"],.row [data-a="habRemDel"]{white-space:nowrap;padding-left:8px;padding-right:8px}
+.eltag{display:inline-block;padding:0 5px;margin-left:4px;font-size:11px;line-height:16px;color:#fff;box-shadow:0 0 0 1px #1d1a22;font-family:'DotGothic16',monospace;letter-spacing:0;vertical-align:1px}
+.rt{position:relative;height:96px;margin:6px 4px 4px}.rt svg{position:absolute;inset:0;width:100%;height:100%}
+.nd{position:absolute;top:24px;width:46px;height:46px;margin-left:-23px;background:#fffaf0;box-shadow:0 0 0 2px #1d1a22;display:flex;align-items:center;justify-content:center}
+.nd img{width:40px;height:33px;image-rendering:pixelated;object-fit:contain}.nd.boss{top:16px;width:62px;height:62px;margin-left:-31px}.nd.boss img{width:56px;height:45px}
+.nd.done img{filter:grayscale(1) opacity(.45)}.nd.done:after{content:'討';position:absolute;right:-8px;bottom:-8px;width:22px;height:22px;background:#c8452c;color:#f6ecd4;font-size:14px;line-height:22px;text-align:center;font-family:'YujiSub','Yuji Syuku',serif;transform:rotate(-8deg);box-shadow:0 0 0 1px #1d1a22}
+.nd.now{box-shadow:0 0 0 3px #c8452c}.nj{position:absolute;width:30px;height:30px;margin-left:-15px;image-rendering:pixelated;box-shadow:0 0 0 2px #1d1a22}
+.nl{position:absolute;top:76px;width:70px;margin-left:-35px;text-align:center;font-size:12px;color:#6e6450}
+.fxr{display:flex;width:100%;align-items:center;gap:8px;padding:8px;background:#f7efdb;box-shadow:inset 0 0 0 2px #1d1a22;margin:6px 0;font-size:14px;text-align:left;color:#1d1a22}.fxr.on{background:#fffaf0;box-shadow:inset 0 0 0 3px #c8452c}.fxr .mu{margin-left:auto;font-size:12px;text-align:right}
+.frag{display:flex;gap:2px}.frag i{flex:1;height:9px;background:#e9dcbc;box-shadow:inset 0 0 0 1px #1d1a22}.frag i.on{background:#a8780a}
+.dunh{margin:4px 0;color:#1f3f6e;font-weight:normal;font-size:20px;font-family:'YujiSub','WenKaiSub','Yuji Syuku',serif;letter-spacing:3px}
+.shopbtn{position:absolute;right:8px;top:62px;width:46px;height:46px;border-radius:50%;background:#fffaf0 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20fill%3D%22%23c8452c%22%20transform%3D%22translate%2814.60%2075.03%29%20scale%280.06867%20-0.06867%29%22%20d%3D%22M928%20410Q928%20408%20929%20403Q930%20392%20925%20391Q906%20384%20891.5%20381.5Q877%20379%20857%20377Q839%20348%20838.0%20305.0Q837%20262%20840%20215Q841%20195%20841.5%20175.0Q842%20155%20842%20135Q841%2065%20829.0%206.0Q817%20-53%20782%20-87Q752%20-85%20728.5%20-76.0Q705%20-67%20682.0%20-56.0Q659%20-45%20630%20-37Q624%20-16%20610.0%20-6.0Q596%204%20584.0%209.5Q572%2015%20571%2019Q580%2019%20590.5%2018.0Q601%2017%20612%2016Q638%2013%20667.0%2011.0Q696%209%20723%2013Q738%2036%20745.5%2062.0Q753%2088%20755%20116Q757%20139%20757.5%20164.5Q758%20190%20757%20217Q757%20227%20757.0%20236.0Q757%20245%20757%20255Q705%20255%20653.0%20262.0Q601%20269%20559%20287Q551%20299%20544.5%20311.0Q538%20323%20529%20338Q531%20359%20529.5%20381.0Q528%20403%20511%20422Q486%20415%20454.0%20414.5Q422%20414%20395%20409Q397%20404%20411.5%20394.5Q426%20385%20432%20362Q416%20341%20402.0%20317.0Q388%20293%20368%20274Q361%20267%20348.5%20261.0Q336%20255%20334%20250Q358%20249%20387.5%20251.5Q417%20254%20448%20257Q472%20260%20495.0%20262.0Q518%20264%20537%20264Q550%20280%20566.0%20279.0Q582%20278%20600%20270Q615%20263%20630.5%20255.5Q646%20248%20660%20244Q661%20232%20668.5%20227.0Q676%20222%20684.0%20218.5Q692%20215%20696%20206Q691%20195%20681.0%20193.0Q671%20191%20661%20190Q653%20189%20646.0%20188.0Q639%20187%20635%20182L632%20176Q636%20146%20620%20130Q622%20118%20618.5%20109.0Q615%20100%20611%2091Q608%2086%20605.5%2081.0Q603%2076%20602%2071Q600%2065%20600.0%2059.5Q600%2054%20601%2049Q601%2042%20600.5%2035.5Q600%2029%20597%2023Q577%2031%20544.0%2031.5Q511%2032%20475.5%2029.0Q440%2026%20409%2022Q402%2020%20409%2014Q415%209%20410%209Q385%203%20371.5%2015.0Q358%2027%20348%2041Q344%2045%20341.0%2049.5Q338%2054%20335%2057Q337%2093%20336.0%20129.5Q335%20166%20323%20191Q316%20205%20305.5%20215.0Q295%20225%20279%20229Q275%20230%20270.5%20229.5Q266%20229%20260%20228Q254%20227%20248.0%20226.5Q242%20226%20238%20229Q270%20260%20298.0%20295.0Q326%20330%20351%20367Q347%20378%20340.5%20384.5Q334%20391%20328%20402Q313%20403%20302.5%20401.5Q292%20400%20283%20397Q276%20395%20269.0%20394.0Q262%20393%20254%20394Q238%20381%20232.5%20348.5Q227%20316%20227.0%20276.0Q227%20236%20228%20200Q228%20191%20228.5%20182.0Q229%20173%20229%20165Q229%20161%20228.5%20157.0Q228%20153%20228%20149Q227%20139%20227.0%20129.0Q227%20119%20233%20113Q227%20106%20228.0%2098.0Q229%2090%20233%2081Q230%2070%20230.5%2053.5Q231%2037%20233%2019Q234%2010%20235.0%201.0Q236%20-8%20236%20-16Q249%20-24%20240.5%20-37.0Q232%20-50%20223%20-52Q184%20-30%20160.0%20-6.5Q136%2017%20128%2056Q129%2056%20131%2057Q136%2058%20143.0%2059.5Q150%2061%20161%2060Q162%2062%20159%2077Q157%2091%20156.0%20109.0Q155%20127%20165%20137Q157%20162%20157.5%20188.0Q158%20214%20161%20241Q163%20267%20164.0%20294.5Q165%20322%20158%20350Q150%20350%20131.5%20363.0Q113%20376%20102%20394Q110%20400%20110.5%20410.0Q111%20420%20121%20430Q132%20430%20138.5%20426.5Q145%20423%20153%20421Q179%20436%20214.5%20440.5Q250%20445%20288.0%20447.0Q326%20449%20359%20454Q347%20466%20336.0%20479.0Q325%20492%20312%20502Q318%20517%20315.0%20535.0Q312%20553%20308%20573Q307%20576%20306.5%20579.0Q306%20582%20305%20585Q294%20590%20282.5%20588.0Q271%20586%20259%20583Q244%20579%20228.5%20577.0Q213%20575%20195%20583Q185%20606%20170.5%20620.0Q156%20634%20141.5%20647.5Q127%20661%20115%20682Q118%20685%20122.5%20685.5Q127%20686%20132%20686Q138%20685%20143.5%20685.5Q149%20686%20154%20689Q211%20667%20292.5%20667.0Q374%20667%20470%20676Q469%20683%20469.5%20691.5Q470%20700%20470%20707Q471%20722%20470%20724Q468%20728%20456.0%20737.5Q444%20747%20428.0%20758.5Q412%20770%20398.0%20779.5Q384%20789%20378%20793Q383%20795%20388.5%20796.5Q394%20798%20399%20800Q420%20808%20442.5%20813.5Q465%20819%20488%20812Q517%20804%20530.5%20789.0Q544%20774%20544%20755Q544%20723%20509%20683Q515%20679%20527.5%20679.0Q540%20679%20555%20680Q561%20680%20567.5%20680.5Q574%20681%20580%20681Q626%20681%20674.5%20685.5Q723%20690%20751%20703Q783%20695%20810.0%20683.0Q837%20671%20858%20651Q841%20627%20809.0%20624.5Q777%20622%20742%20624Q730%20625%20718.0%20625.0Q706%20625%20694%20625Q692%20625%20689%20625Q681%20625%20672.5%20624.5Q664%20624%20659%20621Q680%20609%20683.0%20592.5Q686%20576%20680%20558Q673%20537%20659.5%20515.0Q646%20493%20639%20473Q658%20469%20674.5%20468.5Q691%20468%20714%20468Q720%20468%20726.0%20468.0Q732%20468%20739%20468Q742%20470%20739%20474Q736%20478%20739%20481Q792%20485%20828.0%20468.0Q864%20451%20899%20428Q906%20424%20913.5%20419.5Q921%20415%20928%20410ZM592%20559Q597%20576%20596.0%20591.0Q595%20606%20582%20619Q512%20619%20453.5%20611.5Q395%20604%20330%20599Q335%20590%20343.5%20589.5Q352%20589%20358%20584Q384%20562%20395.0%20524.0Q406%20486%20404%20454Q439%20456%20478.0%20461.5Q517%20467%20561%20467Q559%20477%20564.0%20491.0Q569%20505%20576%20520Q581%20529%20585.0%20539.0Q589%20549%20592%20559ZM545%20206Q526%20210%20497.5%20209.5Q469%20209%20440.0%20205.0Q411%20201%20390%20193Q402%20180%20403.0%20155.0Q404%20130%20403%20105Q402%2096%20402.0%2088.5Q402%2081%20402%2074Q436%2076%20471.0%2078.0Q506%2080%20530%2083Q531%2087%20532.0%2091.0Q533%2095%20533%2098Q539%20124%20542.5%20147.5Q546%20171%20545%20206ZM749%20271Q753%20296%20750.0%20324.0Q747%20352%20743%20377Q741%20391%20739.5%20403.0Q738%20415%20737%20426Q722%20425%20707.5%20425.5Q693%20426%20678%20427Q652%20428%20626.0%20428.0Q600%20428%20573%20419Q591%20403%20596.0%20386.5Q601%20370%20603%20356Q604%20347%20606.0%20340.0Q608%20333%20613%20329Q621%20326%20629.5%20325.0Q638%20324%20648%20324Q665%20324%20686.0%20320.5Q707%20317%20730%20296Z%22%2F%3E%3C%2Fsvg%3E") center/100% 100% no-repeat;box-shadow:0 0 0 2px #1d1a22,0 3px 0 2px #1d1a2266;z-index:4;padding:0}
+.shop .tiers{display:flex;justify-content:center;gap:2px;margin:4px 0 0}.shop .tiers b{min-width:26px;height:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px #1d1a22;background:#e9dcbc;color:#1d1a22;cursor:pointer}
+.shop .tiers b.on{background:#fffaf0;box-shadow:0 0 0 2px #c8452c;position:relative;z-index:1}
+.shop .tiers .rk{display:block;width:22px;height:22px;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;pointer-events:none}
+.shop{padding:10px 0 20px}.shop .top{display:flex;align-items:center;gap:8px;margin:4px 0 6px}.shop .top .btn{width:auto;margin:4px 0}
+.shop .bal{margin-left:auto;font-size:17px;display:flex;align-items:center;gap:4px}
+.shop .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shop .card{background:#fffaf0;box-shadow:0 0 0 2px #1d1a22;padding:10px 8px 8px;text-align:center;position:relative}
+.shop .card .pic{min-height:64px;display:flex;align-items:center;justify-content:center}.shop .card .pic img{max-height:60px;max-width:80px;image-rendering:pixelated}
+.shop .card .nm{font-size:16px;margin:4px 0 2px}.shop .card .ds{font-size:12px;color:#6e6450;min-height:30px;line-height:1.3}
+.shop .card .pr{display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;margin:6px 0}.shop .card .btn{width:100%;margin:0;font-size:16px;padding:9px}
+.shop .card.own{opacity:.75}.shop .tagel{position:absolute;left:6px;top:6px;font-size:12px;padding:0 5px;color:#fff;background:#1f3f6e;z-index:2}
+.shop .soon{text-align:center;color:#6e6450;margin:30px 0}
 </style></head><body><div id="app"></div><div id="md"></div>
 <script>/* ===== 忍道修練 · 純邏輯 (可在 node 測試) ===== */
 const RANKS = ['D', 'C', 'B', 'A', 'S', 'SS'];
@@ -306,6 +329,7 @@ function curGoal() { const s = skillById(selId); if (tGoalFor !== selId) { tGoal
 const flowCount = () => S.sessions.filter(x => x.flow && !x.sim).length;
 const QUEST_SEC = 15 * 60;
 const QUEST_GEMS = 3;
+const RENAME_PRICE = 150, EYE_PRICE = 95, FX_PRICE = 300;
 
 // 每個 Lv 的起始累積小時 (共30級)
 const LEVEL_STARTS = (() => {
@@ -330,7 +354,7 @@ const DIFF = {
   mid: { name: '中等', caps: [20], mult: 1.25, pow: [0.85, 0.925], scroll: 'scrollM' },
   hard: { name: '困難', caps: [], mult: 1, pow: [1], scroll: null },
 };
-const SCROLLS = { scrollE: { name: '簡單技能突破卷軸', color: '#4fa8ff', price: 500 }, scrollM: { name: '中等技能突破卷軸', color: '#b878ff', price: 1500 } };
+const SCROLLS = { scrollE: { name: '簡單忍術突破卷軸', color: '#4fa8ff', price: 400 }, scrollM: { name: '中等忍術突破卷軸', color: '#b878ff', price: 1000 } };
 const skDiff = s => DIFF[s.diff] || DIFF.hard;
 const skXp = s => (s.xp === undefined || s.xp === null) ? s.sec : s.xp;
 function lvTable(s) {
@@ -340,7 +364,7 @@ function lvTable(s) {
   return { st, per, cap: brk < d.caps.length ? d.caps[brk] : 29 };
 }
 const capSec = s => { const T = lvTable(s); return T.st[T.cap] * 3600; };
-// 技能等級（依難度、突破次數；cap 時停在該級並標示 capped）
+// 忍術等級（依難度、突破次數；cap 時停在該級並標示 capped）
 function skLv(s) {
   const T = lvTable(s), h = Math.min(Math.max(skXp(s) / 3600, 0), T.st[T.cap]);
   let idx = 0;
@@ -358,7 +382,7 @@ function skDmg(s) {
 }
 const lvNote = li => li.isMax ? '已達最高境界' : li.capped ? '已滿等，突破後才能繼續升級' : '下一級還需 ' + (li.need - li.into).toFixed(1) + ' 小時';
 function damageBonus(hours) { return 1 + 0.0018 * Math.min(Math.max(hours, 0), MAX_HOURS); }
-// 只看 app 內實際修練時數的階級（起始程度不算），也不超過技能本身的階級
+// 只看 app 內實際修練時數的階級（起始程度不算），也不超過忍術本身的階級
 function actRank(s) { return Math.min(skLv(s).rank, levelInfo(s.sec / 3600).rank); }
 function ninjaRankIndex(skills) {
   let best = 0;
@@ -454,10 +478,10 @@ function fmtDur(sec) {
 function fmtHours(sec) { const h = sec / 3600; return h >= 100 ? h.toFixed(0) : h.toFixed(1); }
 
 // 加入修練後的結果摘要 (升級判定)
-function addSession(state, skillId, sec, startTs, endTs, note, photoId) {
+function addSession(state, skillId, sec, startTs, endTs, note, photoId, noXp) {
   const sk = state.skills.find(s => s.id === skillId);
   const before = skLv(sk), nrBefore = ninjaRankIndex(state.skills);
-  sk.xp = Math.min(skXp(sk) + sec, capSec(sk)); sk.sec += sec;
+  sk.xp = Math.min(skXp(sk) + sec - (noXp || 0), capSec(sk)); sk.sec += sec;
   const ses = { id: 's' + endTs.toString(36), skillId, start: startTs, end: endTs, sec, note: note || '', photo: photoId || null };
   state.sessions.push(ses);
   const after = skLv(sk), nrAfter = ninjaRankIndex(state.skills);
@@ -651,7 +675,7 @@ function drawLog(c) {
   for (const [k, col] of m) { const [x, y] = k.split(',').map(Number); d.fillStyle = col; d.fillRect(x, y, 1, 1); }
 }
 // 木樁（只有木頭）
-const DUMMY = document.createElement('canvas'); DUMMY.width = 26; DUMMY.height = 36;
+const DUMMY = document.createElement('canvas'); DUMMY.width = 26; DUMMY.height = 36; DUMMY.isLog = 1;
 drawLog(DUMMY);
 
 /* ===== 冰針系列特效（獨立引擎，畫整個舞台） ===== */
@@ -660,7 +684,7 @@ function makeIce(x, IMG) {
   const ANCH = { stand: IMG.stand.anch, seal: IMG.seal.anch };
   const SX = p => CX - Math.round(ANCH[p]), SY = p => G - IMG[p].height;
 // ---------- 木樁（只有木頭） ----------
-const dummy = document.createElement('canvas'); dummy.width = 26; dummy.height = 36;
+const dummy = document.createElement('canvas'); dummy.width = 26; dummy.height = 36; dummy.isLog = 1;
 const FROSTN = [];
 (function drawDummy() {
   drawLog(dummy); const d = dummy.getContext('2d');
@@ -973,7 +997,7 @@ function makeCrow(x, IMG) {
 const R = (a, b) => a + Math.random() * (b - a);
 const MOON = [128, 23], HIT = [DX - 3, G - 22], FEET = [CX + 4, G];
 // ---------- 木樁 ----------
-const dummy = document.createElement('canvas'); dummy.width = 26; dummy.height = 36;
+const dummy = document.createElement('canvas'); dummy.width = 26; dummy.height = 36; dummy.isLog = 1;
 drawLog(dummy);
 
 // ---------- 烏鴉圖 ----------
@@ -1568,9 +1592,35 @@ const KEY = 'ninja.v1';
 const FAMS = ['苦無', '冰針', '烏鴉'];
 const FXNAMES = { '苦無': ['苦無', '速射', '連發', '散射', '空落', '天降'], '冰針': ['冰針', '霜針', '冰花', '冰雨', '冰槍', '冰獄'], '烏鴉': ['烏鴉', '分鴉', '鴉陣', '鴉群', '八咫烏', '日蝕'], '忍術': ['火花', '火球', '炎輪', '炎陣', '龍炎', '業火'], '幻術': ['幻霧', '幻旋', '分身', '幻陣', '萬象', '天幻'], '體術': ['疾風', '殘影', '衝擊', '疾影', '氣焰', '雷神'] };
 const fxCat = s => (s && s.fam && FXNAMES[s.fam]) ? s.fam : (s ? s.cat : '忍術');
+/* ===== 特效各自的等級：裝著這個特效修練，每 2 小時升一個大級（D→SS 共 10 小時） ===== */
+const FX_TIER_SEC = 7200;
+// 屬性（暫定，之後可改）
+const FX_EL = { '苦無': '金', '冰針': '水', '烏鴉': '陰', '忍術': '火', '幻術': '陽', '體術': '土', '金剛苦無': '金' };
+const EL_COL = { '木': '#2f7a3a', '火': '#c0302a', '土': '#a8780a', '金': '#8a8a8a', '水': '#2a5aa8', '陰': '#3a3046', '陽': '#c99a10' };
+const EL_BEAT = { '木': '土', '土': '水', '水': '火', '火': '金', '金': '木', '陰': '陽', '陽': '陰' };
+// 剋制 1、普通 0、被剋 -1
+const elVs = (a, b) => EL_BEAT[a] === b ? 1 : EL_BEAT[b] === a ? -1 : 0;
+const VS_NAME = { 1: '剋制', 0: '普通', '-1': '被剋' }, VS_MULT = { 1: 0.75, 0: 1, '-1': 1.25 }, VS_COL = { 1: '#2f7a3a', 0: '#6e6450', '-1': '#c0302a' };
+// 魔王碎片做成的特效：畫面沿用既有特效（美術之後再做）
+FXNAMES['金剛苦無'] = ['金剛', '金剛速射', '金剛連發', '金剛散射', '金剛空落', '金剛天降'];
+const FX_VIS = { '金剛苦無': '苦無' };
+const FX_SHOP = ['苦無', '冰針', '烏鴉'];
+const fxVis = f => FX_VIS[f] || f;
+const elTag = e => '<span class="eltag" style="background:' + EL_COL[e] + '">' + e + '</span>';
+function fxOwned(f) { return !!CATS[f] || !!(S.fxOwn || {})[f]; }
+const fxSecOf = f => (S.fxSec || {})[f] || 0;
+const fxMax = f => Math.min(5, Math.floor(fxSecOf(f) / FX_TIER_SEC));
+function fxAdd(f, sec) { S.fxSec = S.fxSec || {}; S.fxSec[f] = (S.fxSec[f] || 0) + sec; }
+function fxList() { return Object.keys(CATS).concat(Object.keys(FXNAMES).filter(f => !CATS[f] && fxOwned(f))); }
+// 舊資料：依過去修練紀錄補上各特效的累積時數；正在用的特效系列視為已擁有
+function fxMigrate() {
+  if (S.fxSec) return; S.fxSec = {}; S.fxOwn = S.fxOwn || {};
+  for (const k of S.skills) if (k.fam) S.fxOwn[k.fam] = 1;
+  for (const ses of S.sessions) { const k = S.skills.find(x => x.id === ses.skillId); if (k) fxAdd(fxCat(k), ses.sec || 0); }
+}
 const $app = document.getElementById('app'), $md = document.getElementById('md');
 // 本次更新內容（每次更新都要改，並先給使用者確認文字）
-const CHANGELOG = { ver: 'v34', items: ['時間選單改成上午 0–11 點、下午 12–23 點', '設定裡新增「接下來的提醒」和「推播紀錄」', '設定裡新增「本次更新內容」'] };
+const CHANGELOG = { ver: 'v35', items: ['「技能」改稱「忍術」', '新增關卡：從「關卡」分頁出戰，打烏天狗和第一隻魔王大天狗，打完一關播放戰鬥動畫', '修練每滿 15 分鐘有一次機率掉落：勾玉或剋星碎片，集滿 10 片得到新特效', '特效有各自的等級：裝著修練每 2 小時升一級，可以用修練精華加速', '新增商店：眼睛、寵物改名卷、苦無／冰針／烏鴉特效、突破卷軸', '首七日登入獎勵提高；突破卷軸、改名卷降價'] };
 function changelogModal(after) {
   modal('<h2>本次更新內容（' + CHANGELOG.ver + '）</h2><ul style="margin:8px 0 14px;padding-left:20px;line-height:1.8">' + CHANGELOG.items.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul><button class="btn" data-a="' + (after || 'closeModal') + '">知道了</button>');
 }
@@ -1594,7 +1644,7 @@ function fixScarf() {
   if (S.equip) S.equip.scarf = null;
   if (g) { S.gems = (S.gems || 0) + g; S.scarfRefund = g; }
 }
-function load() { try { const j = localStorage.getItem(KEY); if (j) { S = Object.assign(defaultState(), JSON.parse(j)); fixScarf(); } } catch (e) { } }
+function load() { try { const j = localStorage.getItem(KEY); if (j) { S = Object.assign(defaultState(), JSON.parse(j)); fixScarf(); fxMigrate(); } } catch (e) { } }
 function save() {
   S.updated = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
@@ -1753,12 +1803,12 @@ function stats() { return computeStats(S.sessions, nowTs()); }
 const cfgJ = o => JSON.stringify(o).replace(/&/g, '&amp;').replace(/'/g, '&#39;');
 const skillLabel = s => s.cat + '．「' + s.name + '」之術';
 const rankColor = s => RANK_COLORS[skLv(s).rank];
-function fxTier(s) { const r = actRank(s); return s.fx === undefined || s.fx === null ? r : Math.min(r, s.fx); }
+function fxTier(s) { const m = fxMax(fxCat(s)); return s.fx === undefined || s.fx === null ? m : Math.min(m, s.fx); }
 function lookIdx() { return ninjaRankIndex(S.skills); }
 const SLOT_NAMES = { eyes: '眼睛', scarf: '領巾', pet: '寵物' };
 const ITEMS = [].concat(EYES.map(e => Object.assign({ slot: 'eyes' }, e)), SCARVES.map(e => Object.assign({ slot: 'scarf' }, e)), PETS.map(e => Object.assign({ slot: 'pet' }, e)));
 const ITEM_SOURCE = { eye5: '首七日獎勵 第 3 天', dog: '初始贈送', cat: '初始贈送' };
-const FIRST7 = [{ gems: 5 }, { gems: 10 }, { item: 'eye5' }, { gems: 10 }, { gems: 15 }, { gems: 20 }, { gems: 50 }];
+const FIRST7 = [{ gems: 10 }, { gems: 15 }, { item: 'eye5' }, { gems: 20 }, { gems: 25 }, { gems: 30 }, { gems: 100 }];
 function itemById(id) { return ITEMS.find(i => i.id === id); }
 function eqCfg() { return { look: lookIdx(), eyes: S.equip.eyes || null, scarf: null, pet: S.equip.pet || null }; }
 const ICONC = {};
@@ -1792,7 +1842,7 @@ function topbar() {
   return '<div class="top"><span class="badge">' + NINJA_RANKS[nr] + '</span>' + (S.timeShift ? '<span class="badge" style="background:#6a3fc0">模擬 ' + dayKey(nowTs()).slice(5) + '</span>' : '') + '<span class="sp"></span><span class="gem"><i></i>' + (S.gems || 0) + '</span><button class="ibtn" data-a="settings">' + IC('gear') + '</button></div>';
 }
 function nav() {
-  const items = [['home', '道場', 'home'], ['skills', '技能', 'skills'], ['train', '修練', 'train'], ['cal', '行事曆', 'cal'], ['look', '外觀', 'look'], ['dungeon', '關卡', 'gate']];
+  const items = [['home', '道場', 'home'], ['skills', '忍術', 'skills'], ['train', '修練', 'train'], ['cal', '行事曆', 'cal'], ['look', '外觀', 'look'], ['dungeon', '關卡', 'gate']];
   return '<div class="nav">' + items.map(([k, l, ic]) => '<button data-a="tab" data-v="' + k + '" class="' + (tab === k || (k === 'home' && (tab === 'gallery' || tab === 'scroll')) ? 'on' : '') + '">' + icon(ic) + l + '</button>').join('') + '</div>';
 }
 function render() {
@@ -1800,7 +1850,9 @@ function render() {
   if (S.pending) tab = 'train';
   const locked = S.pending;
   let v = '';
-  if (tab === 'home') v = homeView(); else if (tab === 'skills') v = skillsView(); else if (tab === 'train') v = trainView(); else if (tab === 'cal') v = calView(); else if (tab === 'scroll') v = scrollView(); else if (tab === 'look') v = lookView(); else if (tab === 'gallery') v = galleryView();
+  STAGE_ENEMY = null; shopStop();
+  if (tab === 'train' && S.active && S.active.battle) { const bt = S.active.battle, bb = BOSSES[bt.boss], isB = bt.stage === bb.mins.length - 1; STAGE_ENEMY = ENEMY_IMG[isB ? bb.img : bb.mimg]; STAGE_ENEMY.dx = isB ? 15 : 0; }
+  if (tab === 'dungeon') v = dungeonView(); else if (tab === 'shop') v = shopView(); else if (tab === 'home') v = homeView(); else if (tab === 'skills') v = skillsView(); else if (tab === 'train') v = trainView(); else if (tab === 'cal') v = calView(); else if (tab === 'scroll') v = scrollView(); else if (tab === 'look') v = lookView(); else if (tab === 'gallery') v = galleryView();
   const gs0 = document.querySelector('.galscroll'), gsTop = gs0 ? gs0.scrollTop : 0;
   $app.innerHTML = (locked ? '' : topbar()) + '<div class="view' + (locked ? ' sa' : '') + '">' + (tab !== 'train' ? runBanner() : '') + v + '</div>' + (locked ? '' : nav());
   const gw = document.querySelector('.galwrap');
@@ -1817,6 +1869,7 @@ function render() {
     if (cfg.tap && cfg.once) cv.addEventListener('click', () => { stage.set(cfg.cat, cfg.tier || 0, false, cfg.look || 0, true, true); Sfx.start(); });
     else if (cfg.tap) cv.addEventListener('click', () => { const st0 = stage; st0.set(cfg.cat || '忍術', cfg.tier || 0, true, cfg.look || 0, false); setTimeout(() => { if (stage === st0) st0.set(cfg.cat || '忍術', cfg.tier || 0, false, cfg.look || 0, false); }, 3000); Sfx.start(); });
   }
+  if (tab === 'shop') shopMount();
   document.querySelectorAll('img[data-pid]').forEach(i => { if (!i.getAttribute('src')) fetchPhoto(i.dataset.pid, i); });
   clearInterval(tickT);
   if (S.active) { tickT = setInterval(tick, 500); tick(); } else document.title = '忍道修練';
@@ -1838,6 +1891,7 @@ function tick() {
   const sec = actSec(S.active);
   const rb = document.getElementById('rst'); if (rb && S.active.rest) rb.textContent = fmtDur(Math.max(0, (S.active.rest.until - Date.now()) / 1000));
   const el = document.getElementById('tm'); if (el) el.textContent = fmtDur(sec);
+  battleTick(sec);
   document.querySelectorAll('.runtm').forEach(e => e.textContent = fmtDur(sec));
   const hint = document.getElementById('qh'); if (hint) hint.textContent = sec >= QUALIFY_SEC ? '✔ 今日修練已達成（連續天數延續）' : '再修練 ' + fmtDur(QUALIFY_SEC - sec) + ' 即可延續連續天數';
   const g = (S.active.goal || goalMin()) * 60;
@@ -1851,10 +1905,255 @@ function tick() {
   document.title = '⏱ ' + fmtDur(sec) + '　忍道修練';
 }
 
+const ENEMY_SRC = { karasu: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAkCAYAAACXOioTAAACY0lEQVR4Xs1WwStEQRgfrz3JgVw2J9mbxGvTHpwkN/4COchBLhyIlByVEolycHKQg4M4yAUnSQ7bkhwUOclFpM3R6jdvv3nfGzPvzZM2v9qanffN7zff9/3evBHiP6Ml61fS7s9Lu4BE0oqlFvot6tIsNGXx/FKKcPAY/sxZCARNzfU/9vX2+qkIEXOy3qBi+ifL6lnGJSMQdBe6VejDw50aB+J+Rc9Mh+xRXGO5yOr9uVyfy7VHeCCWxOFRSUyBvFwkYgMv6+HBhwojjjpOptcb0SA4mvkUk/vm0nFgPTDR9yU2zgJD0wYiPaJ6I+BiiSiCxbwvruBZZoIm+hUQXxZfGEfWlc8ILoJMVUYDy/UilxtUO18QjxpBW2phmIYqkeEmwCQ9nNoLM5JlPI3Xof4SHxcBPKTI0yQxmkNpe+bcRWid3lOPnMLBxWiHpjiA5sm9+jtGzlNmMB0vFHR6vClKxZLw877aD/5zTM9vWdPGZqynN2VFgIhOrkPvC4d0HVlcz4qLva8OiVYE53fDcRVPvbNWETKJFLKdzIDeVGQlBTXwuJ3r8ASnQ0Da29Yfjsap3eBvsSTHSWXkAL+HstkcZYJLr3QoM5CYSRCO08HdR1hZHFPj4a6yHIMv0qPQEIBbKZPAvwTAjy8sOZCI8oWRJE4nGN8jiNHPiaWKuM957J0BjixebRu1TK4bHV+zXixjhbDDfGGk0tEZvSPc3twJ0xzibXeHml0gayaU2CO9RDZU46w9qllGNRNKdJ0QQt6QAPqkV98X4/yfuc72UjrdvW3A7sKLZHCpxJxt3kokhPgGUX9OvNoD1H4AAAAASUVORK5CYII=', tengu: 'data:image/png;base64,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', karasuFace: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAASCAYAAABfJS4tAAABZklEQVR4XmNgIAFISRj8J1Y5E7EKYYYSazjRBpMKGInRgM2Vz15cQNGLrAYkR9BgkAZBYS4M+9+//QY3HKRmzyQeuBqXvC8MLPhcDNJgYmYCV3L37jU4G2KZwX90l8MAzjBGNrTv1hGwemVlLRR3gAzHFZlM2CSQvQ8zFBdADqaNGz7BlTFqa1v9Rw8vkCxIw9bSbwx567AHBTIA6QeBXKd/DJP3QQIBHMaw8AKxj3XAtEAUI4crsQBkHgvIVSfOvUDSI0GsfqwAFjQs3t1cDMrKPnCX1TLcQ9OgRLJFoEgGBwXIuyAOiC5ahXAxOFj24jcXFj+wRAAzB57cYIbDvAJKn1YVxBsK0weLE5R0jGw4zAWwGEcHMHFY0kRP4zhzHsgFe7dPY7hw7gKDgZEB3FwQHxkUV8/C6i2MnAdzNQyADEU3DB3AwhUZsIC8hF7IIBv+oS+KQQGkw2gZgg0FDxzKsBoKAgBrP6QFVTno/AAAAABJRU5ErkJggg==', tenguFace: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA0CAYAAADfRPtlAAAFH0lEQVR4Xu2aT2hdRRTGx/AWSQii0UUppQRJoYRHCAGD0FJLKaGrKl1IyapYEUEoIsWFuCquREopDUhIS1fBlWhXUmxRiKBdhBAepVAXQapkUZ9dSMzKyjc3333nnjszd+68S3hif3B57839N9+cM+ecO/cZ84xn/D/Zv2/maUh51f6BBp1/8vjXpz4RVfubZKjJi2nud26VLAVxaK9iYC1M68CC2Fbv3ipYEvt5jN4H5P4mRLY4krjY71vrz1WNrKbOeSHrUUyMdavmttRhBeLiL740aoypJ5IdnmqftgHFNUDt6ZncMvgy1T6d9w9isOH8foX5dOQWBCkiATuX2tFmxRWxQQYj/+cf27nIVN9voqP9Ah0lF/0voAddiuhNsTK5i2YnZHMx1VXJzsV3C3f66sCOcwwfnJq37Ye/ve3cTyDgu6tjhWNOXsjiRUgc8OZBiExxVS0OTLQnggIotIqTF/6yWx2CiT5VZCxr3e18c4l0FQoSbT09/0oWlMHm0KHppKAz/PlSvoWAOAl+x1qSZFPJ5H11UUgT0iUfPtywJ+LThS9po5N0SYglh43JBWhxBO04jnQ21pknbZOch1Kc7KMuPAqVDE8iuUgDkfFFwGZnM7vEbhBpAj330FdtgF7/e31t0WpanIaRle2unCdd7MyjYXvob6tZgPn57AP76bMeWZk7ahburRZuv1vt2LZP3hozi3f+CY6Z7GtLC7s+0lVRb9OYV5/fvSA/TR4tc2spmBooLAWUeXBTlnuS0PQB1NVC5NEifZ0eFKrEEWgbkpGTyPA9KMBNaQhf4JMwZdggI6uY83+PGzMynh/7fveRU+PseBaiBxGZDwtpwsXiyIGS799c/tgGAxdNC5fzMMvNnVpj6qxFQ9A9ppevFSY/g4EUnirWF1jswF5aCPYv+DQhXdXHjz98GbwBRfkKaJnIgc8TUqgs1VjbsUzTfHO9+JRA5IhXPRlUoXNgLOizq3Z2VjK6TJPCHv9yd/eevUCkgUgk/X7FxiLThn7UU2syPSDSZzGwb7QbFKvFueaVdk+f9XwJn56m04YUOeR6YIQwiru9spyrlt8BfxfFumEnfdRxTcQBWs2XE+murZjAEsvOdtesr62bmdlsJQ0Mj/pd+ZXLl/Ljflql62fg92tHT3hvXZXsGXAKi05ceJLML7xTshyth30aiINIF1VWbAoZTfMneljSVbalEBJJtMWaAMJ0qkh6N4G557KehCLhthLXk0EMVdanML34nCQwlhhLNoErwZPKWhT45qHmyeWsjHrhw5XCrq1PTxXaOUcnvv/Mtm8e/yg/nm2WQJCRhJY5SxaEiY+9eaXUeeJzz7H9vcipXTWVJuap14JvnF8KJnqytT1uJicPOi1HYFGbPpRSaTniaiOYhxtfZ7+QC4+8fjbf57NiyYIy8UMkNsCgIoPLy5P+PKVJnY8IUtxSKAh0VTWAIgmEUVydqJgqMpZgsQ1Y1cgLcpkAguYXTC2ruWhSpKsw0WmiNAfLLzF7/5ZAgFm8s2QvzGVDneeaRpZ6eHmKZUNJ1VvpyjyoL8CcI9/U7gXyfnXuXSmQrisvmvLWqWnQnyrrgahED0Fr927aE85cbLqrYSDEtYoeIw5EWdBHHVfph1hruehL4F5w44sP+rpNXwLptoNM1Bz0MTt3bk+0xc43F1ECcYPZuXPBfw8OKlECmSqkCBlZ6+Jb0vDx9ntXkv5mBqIFarRV29NTUTo7G/drHesa3Dr8C/gdFsmU5yiNAAAAAElFTkSuQmCC' };
+// 結算動畫：只吃「結果」參數 {win, hits:[忍者每一回合是否被打中], hpEnd:剩餘體力0~1, counter:是否剋制}
+function Fight(cv, bossImg, R, done, opt) {
+  opt = opt || {};
+  const W = 168, H = 105, G = 80, x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
+  const sp = sprites(lookIdx(), S.equip.eyes || null), NX = 46, BX = opt.boss ? 112 : 120;
+  let t = 0, last = performance.now(), parts = [], texts = [], kun = [], wind = [];
+  let bossHP = 1, ninHP = 1, bossFlash = 0, ninFlash = 0, shake = 0, bossOff = 60, bossA = 1, ninA = 1, pose = 'base', ninDX = 0, ninDY = 0, banner = null, card = 0;
+  const N = R.hits.length, ROUND = 2.6, START = 1.4, END = START + N * ROUND;
+  const ninLoss = R.hits.map(h => h ? (1 - R.hpEnd) / R.hits.filter(Boolean).length : 0);
+  const fired = {};
+  const once = (k, f) => { if (!fired[k]) { fired[k] = 1; f(); } };
+  function num(s, px, py, col, big) { texts.push({ s, x: px, y: py, c: col, life: 1, big }); }
+  function burst(px, py, col, n) { for (let i = 0; i < n; i++) parts.push({ x: px, y: py, vx: (Math.random() - .5) * 60, vy: (Math.random() - .8) * 50, life: .6 + Math.random() * .4, c: col }); }
+  function step(dt) {
+    t += dt;
+    bossOff = Math.max(0, 60 * (1 - t / 1.0));
+    if (t < START) { pose = 'base'; once('in', () => banner = { s: opt.boss ? '魔王　' + opt.name : opt.name, c: opt.boss ? '#c8452c' : '#f6ecd4', life: 1.3 }); }
+    for (let r = 0; r < N; r++) {
+      const s = START + r * ROUND, last_ = r === N - 1;
+      const finalWin = last_ && R.win;
+      // 忍者攻擊
+      if (t > s && t < s + .35) pose = 'prep';
+      if (t >= s + .35 && t < s + 1.0) pose = 'throw';
+      once('k' + r, () => { if (t >= s + .35) for (let i = 0; i < (finalWin ? 6 : 3); i++) kun.push({ x: NX + 10, y: G - 24 + i * 3 - (finalWin ? 6 : 0), d: i * .06, hit: 0 }); });
+      if (t >= s + .75) once('h' + r, () => {
+        const dmg = finalWin ? bossHP : (R.win ? (1 / N) * .9 : .22);
+        bossHP = Math.max(0, bossHP - dmg); bossFlash = .25; shake = finalWin ? 4 : 2;
+        num('-' + Math.round(dmg * 1200 + Math.random() * 20), BX, G - 62, '#ffd84a', finalWin);
+        burst(BX - 10, G - 30, '#f6ecd4', finalWin ? 30 : 12);
+        if (R.counter && r === 0) texts.push({ s: '效果拔群！', x: BX - 4, y: G - 64, c: '#7dff8a', life: 1.2, big: 1 });
+      });
+      if (t >= s + 1.0 && t < s + 1.4) pose = 'base';
+      // 魔王反擊（最後一擊打贏就不反擊）
+      if (!finalWin) {
+        if (t >= s + 1.3) once('w' + r, () => { for (let i = 0; i < 14; i++) wind.push({ x: BX - 20, y: G - 40 + Math.random() * 30, v: 110 + Math.random() * 40, d: i * .03 }); });
+        if (t >= s + 1.75) once('n' + r, () => {
+          if (R.hits[r]) { ninHP = Math.max(0, ninHP - ninLoss[r]); ninFlash = .3; shake = 2; ninDX = -6; num('-' + Math.round(ninLoss[r] * 800 + 10), NX, G - 48, '#ff6a5a'); burst(NX, G - 22, '#9be08a', 10); }
+          else { ninDY = -14; texts.push({ s: '閃避', x: NX, y: G - 52, c: '#f6ecd4', life: .9 }); }
+        });
+      }
+    }
+    // 結尾
+    if (t > END) {
+      if (R.win) { bossA = Math.max(0, 1 - (t - END) / .8); once('die', () => { burst(BX - 6, G - 34, '#f6ecd4', 50); burst(BX - 6, G - 34, '#1d1a22', 30); }); once('bn', () => banner = { s: '討伐成功', c: '#e0aa2e', life: 99 }); pose = 'seal'; }
+      else { pose = 'charge'; if (t > END + .6) { once('smoke', () => burst(NX, G - 20, '#d8d4cc', 50)); ninA = Math.max(0, 1 - (t - END - .6) / .3); } once('bn', () => banner = { s: '撤　退', c: '#8a8a9a', life: 99 }); }
+      if (t > END + 1.3) card = Math.min(1, card + dt * 3);
+    }
+    ninDX *= Math.pow(.02, dt); ninDY = ninDY < 0 ? Math.min(0, ninDY + dt * 50) : 0;
+    bossFlash = Math.max(0, bossFlash - dt); ninFlash = Math.max(0, ninFlash - dt); shake = Math.max(0, shake - dt * 12);
+    kun.forEach(k => { if (t > (k.t0 || (k.t0 = t)) + k.d) k.x += dt * 260; }); kun = kun.filter(k => k.x < BX - 8);
+    wind.forEach(w => { if (t > (w.t0 || (w.t0 = t)) + w.d) w.x -= dt * w.v; }); wind = wind.filter(w => w.x > NX + 6);
+    parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 90 * dt; p.life -= dt; }); parts = parts.filter(p => p.life > 0);
+    texts.forEach(s => { s.y -= dt * 14; s.life -= dt; }); texts = texts.filter(s => s.life > 0);
+    if (banner) banner.life -= dt;
+    if (t > END + 4.2 && done) { done(); done = null; }
+  }
+  function bar(px, py, v, col) { x.fillStyle = '#1d1a22'; x.fillRect(px - 15, py, 30, 4); x.fillStyle = '#3a3046'; x.fillRect(px - 14, py + 1, 28, 2); x.fillStyle = col; x.fillRect(px - 14, py + 1, Math.round(28 * v), 2); }
+  function draw() {
+    x.setTransform(2, 0, 0, 2, 0, 0); x.imageSmoothingEnabled = false;
+    const sx = shake ? (Math.random() - .5) * shake : 0; x.translate(sx, 0);
+    x.drawImage(bgCanvas(), 0, 0, W, H);
+    x.globalAlpha = .25; x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.globalAlpha = 1;
+    // 魔王
+    if (bossA > 0) { x.globalAlpha = bossA; const bw = bossImg.width, bh = bossImg.height; x.drawImage(bossImg, Math.round(BX - bw / 2 + bossOff), G - bh); if (bossFlash > 0) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = bossFlash * 3; x.drawImage(bossImg, Math.round(BX - bw / 2 + bossOff), G - bh); x.globalCompositeOperation = 'source-over'; } x.globalAlpha = 1; }
+    // 忍者
+    const im = sp[pose] || sp.base; x.globalAlpha = ninA; x.drawImage(im, Math.round(NX - im.width / 2 + ninDX), Math.round(G - im.height + ninDY));
+    if (ninFlash > 0) { x.globalAlpha = ninFlash * 2; x.fillStyle = '#ff3a2a'; x.globalCompositeOperation = 'source-atop'; x.globalCompositeOperation = 'source-over'; x.fillRect(Math.round(NX - 12 + ninDX), G - 41, 24, 41); }
+    x.globalAlpha = 1;
+    // 苦無
+    kun.forEach(k => { if (k.t0 && t > k.t0 + k.d) { x.fillStyle = '#1d1a22'; x.fillRect(Math.round(k.x) - 1, Math.round(k.y) - 1, 8, 3); x.fillStyle = '#c8ccd4'; x.fillRect(Math.round(k.x), Math.round(k.y), 6, 1); x.fillStyle = '#c8452c'; x.fillRect(Math.round(k.x) - 1, Math.round(k.y), 1, 1); } });
+    // 羽扇的風（木屬性，綠色）
+    wind.forEach(w => { if (w.t0 && t > w.t0 + w.d) { x.fillStyle = '#9be08a'; x.fillRect(Math.round(w.x), Math.round(w.y), 7, 1); x.fillStyle = '#4f9a4a'; x.fillRect(Math.round(w.x) + 7, Math.round(w.y), 3, 1); } });
+    parts.forEach(p => { x.globalAlpha = Math.min(1, p.life * 2); x.fillStyle = p.c; x.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }); x.globalAlpha = 1;
+    // 體力條
+    if (t > .8 && bossA > 0) bar(BX, 4, bossHP, '#c8452c');
+    if (t > .8 && ninA > 0) bar(NX, G - 50, ninHP, '#7dd36a');
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    texts.forEach(s => { x.globalAlpha = Math.min(1, s.life * 2); x.font = (s.big ? 26 : 18) + "px 'YujiSub','Yuji Syuku',serif"; x.textAlign = 'center'; x.lineWidth = 4; x.strokeStyle = '#1d1a22'; x.strokeText(s.s, s.x * 2, s.y * 2); x.fillStyle = s.c; x.fillText(s.s, s.x * 2, s.y * 2); }); x.globalAlpha = 1;
+    if (banner && banner.life > 0) { x.globalAlpha = Math.min(1, banner.life * 2); x.fillStyle = 'rgba(29,26,34,.75)'; x.fillRect(0, 70, 336, 56); x.font = "30px 'YujiSub','Yuji Syuku',serif"; x.textAlign = 'center'; x.fillStyle = banner.c; x.fillText(banner.s, 168, 110); x.globalAlpha = 1; }
+  }
+  let alive = true;
+  function loop(n) { if (!alive || !cv.isConnected) return; const dt = Math.min(.05, (n - last) / 1000); last = n; step(dt); draw(); requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+  return { end: () => END, stop: () => { alive = false; } };
+}
+
+/* ===== 機率掉落、出戰與關卡 ===== */
+const DROP_SEC = 900, FRAG_NEED = 10, FRAG_P = 0.3, FRAG_PITY = 5, BOSS_GEMS = 30;
+// 魔王（目前只有第一隻有美術；之後的魔王美術做好再加進來）
+const BOSSES = [
+  { id: 'tengu', name: '大天狗', el: '木', minion: '烏天狗', img: 'tengu', mimg: 'karasu', mins: [15, 15, 30], frag: '金剛苦無', mask: '大天狗面具', trophy: '天狗的羽扇' },
+];
+const BOSS_ROUND = ['大天狗', '土蜘蛛', '河童大王', '火車', '大百足', '般若', '九尾狐'];
+const ENEMY_IMG = {};
+for (const k in ENEMY_SRC) { const im = new Image(); im.src = ENEMY_SRC[k]; ENEMY_IMG[k] = im; }
+let STAGE_ENEMY = null;
+// 出戰時，舞台上的木樁換成敵人
+(function () {
+  const o = CanvasRenderingContext2D.prototype.drawImage;
+  CanvasRenderingContext2D.prototype.drawImage = function (img, ...a) {
+    if (img && img.isLog && STAGE_ENEMY && STAGE_ENEMY.complete) {
+      if (a.length === 2) return o.call(this, STAGE_ENEMY, Math.round(a[0] + 13 - STAGE_ENEMY.width / 2 - (STAGE_ENEMY.dx || 0)), a[1] + 36 - STAGE_ENEMY.height);
+      return;
+    }
+    return o.call(this, img, ...a);
+  };
+})();
+function dun() { S.dun = S.dun || { boss: 0, stage: 0, prog: 0, beat: {}, mask: {}, frag: 0, miss: 0 }; return S.dun; }
+const curBoss = () => BOSSES[dun().boss] || null;
+const stageMins = (b, st, vs) => Math.max(5, Math.round(b.mins[st] * VS_MULT[vs] / 5) * 5);
+const stageName = (b, st) => st < b.mins.length - 1 ? b.minion : b.name;
+// 修練每滿 15 分鐘一次機率掉落：沒掉到碎片就給 1 勾玉；碎片 30%，連續 4 次沒掉第 5 次一定掉；集滿後改掉修練精華
+function rollDrops(sec) {
+  const n = Math.floor(sec / DROP_SEC), d = dun(), b = curBoss(), out = { n, gems: 0, frag: 0, ess: 0, fam: b ? b.frag : null, unlocked: false };
+  for (let i = 0; i < n; i++) {
+    const hit = b && (d.miss >= FRAG_PITY - 1 || Math.random() < FRAG_P);
+    if (!hit) { out.gems++; d.miss++; continue; }
+    d.miss = 0;
+    if (d.frag < FRAG_NEED) { d.frag++; out.frag++; if (d.frag === FRAG_NEED) { S.fxOwn = S.fxOwn || {}; S.fxOwn[b.frag] = 1; out.unlocked = true; } }
+    else { S.ess = S.ess || {}; S.ess[b.frag] = (S.ess[b.frag] || 0) + 1; out.ess++; }
+  }
+  S.gems = (S.gems || 0) + out.gems;
+  return out;
+}
+// 戰鬥結果（暫定規則：時間打完一定贏；剩多少體力看特效等級和相剋，之後訂好戰鬥數值再換）
+function battleResult(bt) {
+  const boss = bt.stage === BOSSES[bt.boss].mins.length - 1;
+  const r = Math.random() * 0.2 - 0.1;
+  const hp = boss ? 0.25 + 0.1 * bt.tier + 0.2 * bt.vs + r : 0.6 + 0.08 * bt.tier + 0.15 * bt.vs + r;
+  const hpEnd = Math.max(0.05, Math.min(1, Math.round(hp * 20) / 20));
+  const N = boss ? 4 : 3, k = Math.min(N - 1, Math.ceil((1 - hpEnd) * (N - 1) * 1.2));
+  const hits = Array.from({ length: N }, (_, i) => i < k);
+  return { win: true, hpEnd, counter: bt.vs === 1, hits, boss };
+}
+function routeHTML(bi, st, done) {
+  const b = BOSSES[bi], xs = [16, 48, 84], n = b.mins.length;
+  const at = Math.min(st, n - 1), nx = xs[at];
+  let h = '<div class="rt"><svg viewBox="0 0 100 96" preserveAspectRatio="none"><path d="M16 47 L84 47" stroke="#1d1a22" stroke-width="2.4" stroke-dasharray="3 2.4" fill="none" vector-effect="non-scaling-stroke"/><path d="M16 47 L' + nx + ' 47" stroke="#c8452c" stroke-width="5" fill="none" vector-effect="non-scaling-stroke"/></svg>';
+  for (let i = 0; i < n; i++) {
+    const last = i === n - 1, cls = (i < st || done) ? 'done' : i === st ? 'now' : '';
+    h += '<div class="nd' + (last ? ' boss' : '') + ' ' + cls + '" style="left:' + xs[i] + '%"><img src="' + ENEMY_SRC[last ? b.img + 'Face' : b.mimg + 'Face'] + '"></div><div class="nl" style="left:' + xs[i] + '%' + (last ? ';top:82px' : '') + '">' + (last ? b.name : b.minion) + '</div>';
+  }
+  if (!done) h += '<img class="nj" src="icons/icon-192.png" style="left:' + nx + '%;top:' + (at === n - 1 ? '-12px' : '-6px') + '">';
+  return h + '</div>';
+}
+// 出戰中的進度
+function battleLeft(bt, sec) { return Math.max(0, bt.need - bt.prog0 - sec); }
+let dunPrep = false, prepSk = null, prepFam = null, prepOpen = false;
+function dungeonView() {
+  if (dunPrep) return prepView();
+  const d = dun(), b = curBoss();
+  let h = '<div style="padding-top:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3 class="dunh">第一輪</h3><span class="dim">魔王 ' + Math.min(d.boss + 1, 7) + '／7</span></div>';
+  if (!b) {
+    const last = BOSSES[BOSSES.length - 1];
+    h += '<div class="px" style="text-align:center"><h3>討伐完成</h3><div style="margin:6px 0">' + last.name + ' 已被打倒！</div><div class="dim">下一隻魔王「' + BOSS_ROUND[d.boss] + '」還在製作中，敬請期待。</div></div>';
+    if (!d.mask[last.id]) h += '<div class="px"><h3>' + last.mask + '</h3><div class="dim">打贏魔王時體力剩一半以上才拿得到。重打魔王這一關可以再挑戰。</div><button class="btn" data-a="dunGo" data-v="retry"' + (S.active ? ' disabled' : '') + '>重打' + last.name + '</button></div>';
+    return h + '</div>';
+  }
+  const st = d.stage, mins = b.mins.length;
+  h += '<div class="px"><h3>' + b.name + elTag(b.el) + '</h3>' + routeHTML(d.boss, st, false) + '<div class="dim" style="text-align:center;margin-top:6px">' + (st === mins - 1 ? '魔王戰！' : '下一個對手：' + b.minion) + (d.prog > 0 ? '（這關已打 ' + Math.round(d.prog * 100) + '%）' : '') + '</div></div>';
+  h += '<div class="px"><h3>剋星碎片</h3><div class="frag">' + Array.from({ length: FRAG_NEED }, (_, i) => '<i class="' + (i < d.frag ? 'on' : '') + '"></i>').join('') + '</div><div class="dim" style="margin-top:6px">修練時機率掉落。集滿 ' + FRAG_NEED + ' 片得到特效「' + b.frag + '」' + elTag(FX_EL[b.frag]) + '（' + d.frag + '／' + FRAG_NEED + '）</div></div>';
+  h += '<div class="dim" style="text-align:center">出戰中修練時間照算，但忍術不加經驗值；這一關打完後恢復加經驗。</div>';
+  h += S.active ? '<button class="btn" disabled>修練中，結束後才能出戰</button>' : (!S.skills.length ? '<button class="btn" data-a="addSkill">先新增一個忍術</button>' : '<button class="btn" data-a="dunGo">出戰</button>');
+  return h + '</div>';
+}
+function prepTarget() { const d = dun(); return d.retry ? { b: BOSSES[BOSSES.length - 1], bi: BOSSES.length - 1, st: BOSSES[BOSSES.length - 1].mins.length - 1, prog: 0 } : { b: curBoss(), bi: d.boss, st: d.stage, prog: d.prog }; }
+function prepView() {
+  const T = prepTarget(), b = T.b;
+  if (!prepSk || !skillById(prepSk)) prepSk = (selId && skillById(selId)) ? selId : S.skills[0].id;
+  const sk = skillById(prepSk);
+  if (!prepFam || !fxOwned(prepFam)) prepFam = fxCat(sk);
+  const vs = elVs(FX_EL[prepFam], b.el), mins = stageMins(b, T.st, vs), left = Math.max(5, Math.ceil(mins * (1 - T.prog) / 5) * 5);
+  let h = '<div style="padding-top:12px"><div style="display:flex;align-items:center;gap:8px"><button class="btn alt sm" data-a="prepBack" style="width:auto;margin:4px 0">← 返回</button><h3 class="dunh" style="margin-left:8px">出戰準備</h3></div>';
+  h += '<div class="px"><h3>一　修練哪個忍術</h3>' + S.skills.map(s => '<button class="skill scr ' + (s.id === prepSk ? 'sel' : '') + '" data-r="' + skLv(s).rank + '" style="--sc:' + RANK_INK[skLv(s).rank] + '" data-a="prepSk" data-v="' + s.id + '"><div class="nm" style="margin:0">' + titleHTML(s, false) + '</div></button>').join('') + '</div>';
+  h += '<div class="px"><h3>二　帶哪個特效</h3>';
+  const row = (f, on) => { const v = elVs(FX_EL[f], b.el); return '<button class="fxr' + (on ? ' on' : '') + '" data-a="prepFx" data-v="' + f + '"><span>' + (CATS[f] ? f + '特效' : f) + elTag(FX_EL[f]) + '<span class="dim" style="margin-left:6px">' + RANKS[fxMax(f)] + ' 級</span></span><span class="mu" style="color:' + VS_COL[v] + '">' + VS_NAME[v] + '</span></button>'; };
+  if (!prepOpen) h += row(prepFam, true).replace('</span></button>', '<br><b style="font-weight:normal;color:#c8452c;font-size:12px">點這裡更換 ›</b></span></button>').replace('data-a="prepFx"', 'data-a="prepOpen"');
+  else h += fxList().map(f => row(f, f === prepFam)).join('');
+  h += '</div><div class="px" style="text-align:center"><div style="font-size:15px">' + prepFam + ' ' + VS_NAME[vs] + ' ' + b.name + '　<span style="color:' + VS_COL[vs] + '">時間 ×' + VS_MULT[vs] + '</span></div><div style="font-size:22px;margin:4px 0">打完' + stageName(b, T.st) + '約 ' + left + ' 分鐘</div></div><button class="btn" data-a="dunStart">開始出戰</button></div>';
+  return h;
+}
+function battleHTML(a) {
+  const bt = a.battle, b = BOSSES[bt.boss];
+  return '<div class="px" style="margin:8px 0;text-align:left"><h3>出戰中</h3>' + routeHTML(bt.boss, bt.stage, false) + '<div class="dim" id="bh" style="text-align:center;margin-top:6px"></div></div>';
+}
+function battleTick(sec) {
+  const a = S.active, bt = a && a.battle; if (!bt) return;
+  const b = BOSSES[bt.boss], left = battleLeft(bt, sec), el = document.getElementById('bh');
+  if (bt.result) { if (el) el.textContent = '這一關打完了！剩下的修練時間恢復加經驗值'; return; }
+  if (el) el.textContent = (bt.stage === b.mins.length - 1 ? '魔王戰！' + b.name : '正在打' + b.minion) + '　這關還剩 ' + Math.ceil(left / 60) + ' 分';
+  if (left <= 0) { bt.result = battleResult(bt); save(); Sfx.alert(); fightModal(bt); }
+}
+let fightAnim = null;
+function fightModal(bt, after) {
+  const b = BOSSES[bt.boss], R = bt.result, boss = R.boss;
+  modal('<h2>' + (boss ? '魔王戰　' : '') + stageName(b, bt.stage) + '</h2><canvas id="fc" width="336" height="210" style="width:100%;image-rendering:pixelated;box-shadow:0 0 0 3px #1d1a22"></canvas><div id="fcard" class="dim" style="min-height:22px;margin:8px 0;opacity:0;transition:opacity .4s">' + (boss ? '打倒' + b.name + '！剩餘體力 ' + Math.round(R.hpEnd * 100) + '%　' + (R.hpEnd >= 0.5 ? '拿到「' + b.mask + '」' : b.mask + '：體力剩一半以上才拿得到') : '打倒' + b.minion + '！剩餘體力 ' + Math.round(R.hpEnd * 100) + '%') + '。獎勵在收功時發放。</div><button class="btn" data-a="' + (after || 'fightClose') + '">好</button>');
+  if (fightAnim) fightAnim.stop();
+  const im = ENEMY_IMG[boss ? b.img : b.mimg]; im.dx = boss ? 15 : 0;
+  fightAnim = Fight(document.getElementById('fc'), im, R, null, { name: stageName(b, bt.stage), boss });
+  setTimeout(() => { const c = document.getElementById('fcard'); if (c) c.style.opacity = 1; }, (fightAnim.end() + 1.4) * 1000);
+}
+// 收功時結算出戰：回傳這次用在關卡的秒數與結果
+function settleBattle(p) {
+  const bt = p.battle; if (!bt) return null;
+  const d = dun(), b = BOSSES[bt.boss], left = bt.need - bt.prog0, used = Math.min(p.sec, left), out = { used, name: stageName(b, bt.stage), done: false };
+  if (p.sec < left) { if (!bt.retry) d.prog = (bt.prog0 + p.sec) / bt.need; out.left = Math.ceil((left - p.sec) / 60); return out; }
+  const R = bt.result || battleResult(bt); out.done = true; out.R = R; out.rw = [];
+  if (bt.retry) { if (R.hpEnd >= 0.5) { d.mask[b.id] = 1; out.rw.push('外觀「' + b.mask + '」'); } d.retry = false; return out; }
+  d.prog = 0;
+  if (R.boss) {
+    d.beat[b.id] = 1; S.gems = (S.gems || 0) + BOSS_GEMS; S.essAll = (S.essAll || 0) + 1; S.trophy = S.trophy || {}; S.trophy[b.id] = 1;
+    out.rw.push(BOSS_GEMS + ' 勾玉', '萬用修練精華 1 顆', '紀念品「' + b.trophy + '」');
+    if (R.hpEnd >= 0.5) { d.mask[b.id] = 1; out.rw.push('外觀「' + b.mask + '」'); }
+    d.boss++; d.stage = 0; d.frag = 0; d.miss = 0;
+  } else d.stage++;
+  return out;
+}
+
+const RANK_IMG = ["data:image/png;base64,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", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAFYElEQVR42u2bTWgdVRTHfzOTpE39jFptK8EEg9ZYRBTqB65EFL8QxF03IkUUrG7VRakrt4JKiy50o6KW6EIEBaWoBLW1UEULWqii/bBqGm2NbfJmxsWcSw/Xe+fNy5v33rzxXbhM5mU+zvnf83XPOUOapsNpmq5gMAZjMAbjfziCitAQKFpsmlJr9j0AARDKMQXiFu+N5L6kDECCLjIdeRiOgLXApcAa4HxgpVx7EpgDDsmcc9wbVxkAs9KayHOBa4EbgRuADcA4MNrkWb8DPwCzwHvALvWOjqhHu4yH6vwS4EFgBjjs0Gsj0g1gSc2GgOe6fjfwgPXOShi0SJ1fB7wE/OZgVjOYeJj0AaRBeUOkqucg6JdfDbxuEdqQWYTZIjMWMFLgS+CiXoIwJMcR4BlgQRG6VCLTrrkox8+Bs3oBgmF+A/CFteJpl6aRhI+BVRZdXWH+fuDPFlY8USKsZ9yGtBhJ2KlsQtAN5h9pYdUbBSUjXqbqmGf/Amwpog5RG8w3hPntilDf82LlGkPgH+Br4BPx518BP4ntWCUxgY4hgoKrGQot5wF3Ck27VBBWyoiU2KdNLHtseYKPgM3ARM7zLxbidwC/Wnpe1IvEymVeVqZhNA+ZljA1zglUtKjPADd5wBySGTlWeTXwJPBzzrPzQEiBu9qU9v8EOSPA3iaEGKt8ALjXAnCoyWqY92iCx4BHxcqfUIY0yTGyhoYry5IAQ9BWi0kf8+8AF6p7w2WCbruzceBxh2o0HJHijrJW3xikCeDvHHdlmN/u8BbtSp8tOZuAYzni/7y6Jyhr9V/OWX3z2yueDVGZIbcBdQ3wGPAa8KFI3TbZbZYe44+Lm3LpnhG5WaW/nd5qRwWltrSA52nP6puo7gQwVZbOtagaxsZEBYzsslNY+zyW3wCytZsxeLe3uNMew2fOj0kqK6xIonVZe/i8/98if8eOEBcxQvMqPVUbAMzY2OT+nSrLSx3rBp859N+I/xGViAj6Vcd9zKdi1NY6GEzkuF+Co7AfJaCICpztSTAYZn+sUla2EwCMAHn9A8fr4ObaGXHdAVgCTjdRkVoDcFLCXCwjZ+zBOsf/agFAKkwuiavzAXCFJ0iqhQSYTc33OQBMAZP96gmKErzbEyc0gGHgjn52hUUAusaTBzCR4Z66AqCTlN9ayQ87GXJPHbfDmqFtnoSI2Sbvl4Ap6sc9QRE1mCSr6OSpwgty7XDdpMB4g1cLJEW3KBCCOklBAFwuUtDwZIeMJDxRQv2xslKQVxjRILzImVp92AUggk5LnPEGw2QtKXmlMfP7N8DdDqMalpisDbvZ+Raq6G/O4xZdBcwPyIqUkQMMXb0JclZWp71d100A67sBgmHiVrKujCQHBLt6vA94iqyJqsjK5jEyBlwldDxE1pT1PmfK4UEnGyVNg8R9wNuiFnGTBolASVAiYHxK1tz0HVkn6Lw816bxHLIy2BRZtXeSrPA6KnO1XDtDVhCdL9o8GbQZIDWA24A3gQvkPC8QMjGEK1qcB/6Q4ym5boQsHTdG1vURifFdkC36Illb7RHgOeCtXkWJ62mtQ0w3STVa6AtcBP4CjpIVY46S1SSmy64HLscmrACeVd1aiaOrswgosVXv1+0upyQ7tSCqs6kq8UZotce+6+nY0K1wiQcEu4UusSRrFnhYpeKCqvYJb5Rg6GCBlW/W+HSQrDfhdst+RFX8XiC0CiejIhU3A9eLFV8nxm2lde9psobLw5KF2iOivpes+KIZr/wHE65vBVDfDIyJexuR3xbFsh8XQ+ezNUmZCdigwp/IROqepFNZ56DHH0rhyUbXrso8GIMxGINRyfEvkI/QTlwcM5MAAAAASUVORK5CYII=", "data:image/png;base64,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", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAFsklEQVR42u2bX4gVVRzHP3Pm7mqulhWZZYRtGoQZhRUEkqxIBIFhlJRgvbTUey9FhdBDEES91INEERVYPhSIDwkRRZBID/2DqMQ0oxa2ss3U3N07Mz3M7weH4ZyZe+/cmXvv1MBhZ+6emTm/3+/7+38mSJJkDDBBEMxT7xEAoZzHMv4zR+j4zQhTBr6QqqUeiLRXAPcCm4E2MGPNaeRhE3Yn8B2QWON1YKnFpMYRHwBXAB9ZRLeBRSCS6wOiCqZpDFCCDgqhNtE65uXvYzK31TTirwTOi9TjDPGJMCQCjgHjdalC3VBbyDG8upZJYEqYYppmAA9bup84hqLjiDDKNMEgqsTvAM4IzGMPA2zm7BmQq65MzT4skL4OjQr/BlaNemygC18lBCUF0s+iYEfVKDA1SX8SWC5EdSJNZcSGqhFgakLApJX0dHPvuqa4wXWWZHthXDSqDFCCN/SInGuBZV2ozlAeLeCoFe0lHQ71BjdXaQhNDep1g0C528guEqlPVWkI62DADjn36XHssQ1K8H09GNChiQHGgB9y4B93oAYRcGNVamAqDn+3AOuFEOMwkAHwHDDr8RKR3Ld71CJCZcDbVv6fTX1j4LjMezVnXgKcBC4YFSboAi8D5jxQV0KflLm35SRJyoTt8uyhL5ToAh/1JD9K5F/A5RbDPvbMX5R73h+V7NAU5P4q/ddk3hLL2ucx7Cxw1YAKOV3r/k0FkI6BTVZzJCCtCP/o8RjKtMeHvV6oC3vJY9S04vNJRpJ631MFxvCrYa4S6aImgF88klR478wQroxYI1Wj2IEefdbmYbUFLWHC/R5dVgJOiEvLVn2VoLc8KMjajnBYjd8HIj2f8dvj0WO1Bbd70KOIOAVcMmwxgRK/nrTBkYWwXp8Drs6x5KrfRzwo0uvpYTOGupBnC+C7P6MuOrQdNi5ImC5gwGHrvqHp+y2V0NYFX73e0gV0j+eoQiyutrQtaPXJ98ekHd+1suAwk+4a4AuR3Lhch5ItjkkwNEHaMr8YWEnaLl/rSZ9D4AngAYuhyaDhf7AgkjsllaETktz8KlngHPBPl9UifceLg44MjZX2LnRJRF7+3y6oFdheZlMZJpiSxCekPf/9AuWiAmnsCXISqz5gLJeYZ3f0nrvL0NIqafxi4BnSzk+74HlVtLuDsvGAKfHiCLjQyuIGpYdrLDTUrvsbe9TxyNoeY4+2NSJL19s59cQ5Kb70JNC6pKbE2EFPKCpjj9AaxkqXQ4eEA2HMRcCDvdLTKoGA2KrWRo6AJLGKmvq/s8CfwB/Ab+IGf5fzOakSnZGQeV4IXC1F0e2ODpESPA28UmULzce4Nzyhb3YcALaJvi7r0eb8bKmQK8rcltl9Wkv151tHuKpw/xp4GdiVg6IiNQitktnzBXnGe3WlycZqXC44qr5qsO5x7AvuxRUaq8HqCpA0rjgPXFNHkqTw3+UIffX8cyF4vE/5humgcpwAL9SRJuvD9zog2c5kfWGf3/lQTr4RA6elclwpCvTh32T0f9Ha89tvXVS1WSkew9VsUabsqxIFLv23Dd9JSWerqNyGHXieyjdXKVd3Z8rcupitFVpirSLtzNlup4KYAS6tYuN16NB/Jf7pig2QveNsIae9ruvZW5UwxoDPJKrTvX/vZKRUZd9hjHRDdd6eA80fNvYz5NeHXE/6scMx4CfgXYnu6ujY6BoOFew6VRS8WYQC08PL7xL/flTi70ckdqeGlFTX8GVBCqzztpI2YSKfcMIetrwtEagfEpd3rsaipL5nuRREfXUInbeCtK0+48koS9uCursz9uaL0wXlNf39ln4bQ9OPUlQfPNG+zKc22XggIq08TzTtQyz17avFCCeO6pIy4uGmfHPgM3LXAZ86EDBLukWn0NAHI84E3Tw5BdwqcP+e9OOM2cycRh6m7FexTTAMgSMIiwbZK/z/GKXjXwWN0Ezg+1H6AAAAAElFTkSuQmCC", "data:image/png;base64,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", "data:image/png;base64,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"];
+/* ===== 商店 ===== */
+let shopCat = 'look', shopPv = {};
+const SHOP_FX_DESC = { '苦無': '金屬苦無連射', '冰針': '寒冰細針', '烏鴉': '鴉群襲擊' };
+function shopStop() { for (const k in shopPv) shopPv[k].stop(); shopPv = {}; }
+function shopView() {
+  const pr = n => '<span class="pr"><span class="mg"></span>' + n + '</span>';
+  const card = (pic, nm, ds, p, own, act, v, tag) => '<div class="card' + (own ? ' own' : '') + '">' + (tag ? '<span class="tagel">' + tag + '</span>' : '') + '<div class="pic">' + pic + '</div><div class="nm">' + nm + '</div><div class="ds">' + ds + '</div>' + (p ? pr(p) : '') + (own ? '<button class="btn alt" disabled>已擁有</button>' : '<button class="btn" data-a="' + act + '" data-v="' + v + '">購買</button>') + '</div>';
+  let body = '';
+  if (shopCat === 'look') body = '<div class="grid">' + ['eye1', 'eye2', 'eye3', 'eye4'].map(id => { const it = itemById(id); return card('<img src="' + itemIcon(it) + '">', esc(it.name), esc(it.desc), EYE_PRICE, !!S.owned[id], 'buyEye', id, '眼睛'); }).join('') + '</div><div class="dim" style="text-align:center;margin-top:10px">買了之後到「外觀」裝備。赤瞳是首七日獎勵。</div>';
+  if (shopCat === 'pet') body = '<div class="grid">' + card(IC('pet'), '寵物改名卷', '幫寵物取新名字（持有 ' + ((S.items || {}).petRename || 0) + ' 張）', RENAME_PRICE, false, 'buyRename', '') + '</div><div class="soon">新寵物敬請期待</div>';
+  if (shopCat === 'fx') body = '<div class="grid">' + FX_SHOP.map(f => card('<div><canvas class="fxpv" data-fam="' + f + '" width="336" height="210" style="width:150px;height:94px"></canvas><div class="tiers" data-fam="' + f + '">' + RANKS.map((r, i) => '<b data-a="shopTier" data-v="' + f + '|' + i + '" class="' + (i === 0 ? 'on' : '') + '"><i class="rk" style="-webkit-mask-image:url(' + RANK_IMG[i] + ');mask-image:url(' + RANK_IMG[i] + ')"></i></b>').join('') + '</div></div>', f + elTag(FX_EL[f]), SHOP_FX_DESC[f] + '，從 D 級開始練', FX_PRICE, fxOwned(f), 'buyFx', f, '特效')).join('') + '</div><div class="dim" style="margin-top:10px;text-align:center">點 D～SS 可以預覽各等級。買了之後到忍術裡切換特效。之後會加入帶附加效果的特效。</div>';
+  if (shopCat === 'scroll') body = '<div class="grid">' + card('<img src="' + UKI_IC.scroll + '">', '<span style="color:#2a5aa8">簡單突破卷軸</span>', '簡單忍術突破 A 級上限（持有 ' + ((S.items || {}).scrollE || 0) + ' 張）', SCROLLS.scrollE.price, false, 'buyScroll', 'scrollE') + card('<img src="' + UKI_IC.scroll + '">', '<span style="color:#7a3aa0">中等突破卷軸</span>', '中等忍術突破 S 級上限（持有 ' + ((S.items || {}).scrollM || 0) + ' 張）', SCROLLS.scrollM.price, false, 'buyScroll', 'scrollM') + '</div>';
+  const tabs = [['look', '外觀'], ['pet', '寵物'], ['fx', '忍術特效'], ['scroll', '突破卷軸']];
+  return '<div class="shop"><div class="top"><button class="btn alt sm" data-a="backHome">← 返回道場</button><span class="bal"><span class="mg"></span>' + (S.gems || 0) + '</span></div><h3 class="dunh">商店</h3><div class="chips" style="margin:6px 0 12px">' + tabs.map(([k, l]) => '<button class="chip' + (k === shopCat ? ' on' : '') + '" data-a="shopCat" data-v="' + k + '">' + l + '</button>').join('') + '</div>' + body + '</div>';
+}
+function shopMount() {
+  shopStop();
+  document.querySelectorAll('canvas.fxpv').forEach(cv => { const s2 = new Stage(cv); s2.eyes = S.equip.eyes || null; s2.set(cv.dataset.fam, 0, true, lookIdx(), false); s2.start(); shopPv[cv.dataset.fam] = s2; });
+}
+function shopBuy(price, name, act, v) {
+  if ((S.gems || 0) < price) { toast('勾玉不足（需要 ' + price + '）'); return; }
+  confirmModal('用 ' + price + ' 勾玉購買「' + name + '」？', act, '購買', '取消', v);
+}
+function shopPaid(price, msg) { S.gems -= price; save(); closeModal(); Sfx.gem(); render(); toast(msg); }
+
 function homeView() {
   const st = stats(), b = bestSkill();
-  const cat = b ? fxCat(b) : '忍術', tier = b ? fxTier(b) : 0;
-  let h = '<div class="stagewrap"><canvas id="st" class="stage" data-cfg=\'' + cfgJ({ cat, tier, tap: 1, ...eqCfg(), label: b ? skillLabel(b) : '', lcolor: b ? rankColor(b) : '#fff' }) + '\'></canvas><div class="ov">' + (b ? titleHTML(b, true) : '見習忍者') + '</div>' + (S.skills.length ? '<button class="scrollbtn" data-a="openScroll" data-v="ach"><img src="' + scrollIcon() + '">' + (claimableCount(S) ? '<i class="dot"></i>' : '') + '</button>' : '') + '</div>';
+  const cat = b ? fxVis(fxCat(b)) : '忍術', tier = b ? fxTier(b) : 0;
+  let h = '<div class="stagewrap"><canvas id="st" class="stage" data-cfg=\'' + cfgJ({ cat, tier, tap: 1, ...eqCfg(), label: b ? skillLabel(b) : '', lcolor: b ? rankColor(b) : '#fff' }) + '\'></canvas><div class="ov">' + (b ? titleHTML(b, true) : '見習忍者') + '</div>' + (S.skills.length ? '<button class="scrollbtn" data-a="openScroll" data-v="ach"><img src="' + scrollIcon() + '">' + (claimableCount(S) ? '<i class="dot"></i>' : '') + '</button><button class="shopbtn" data-a="openShop" aria-label="商店"></button>' : '') + '</div>';
   if (!S.skills.length) {
     h += '<div class="px"><h3>歡迎，見習忍者</h3><div class="dim" style="font-size:14px">每一次真實的修練，都會讓你的忍術升級。<br>先選定一項想精進的事，把它變成你的第一個忍術。</div><button class="btn" data-a="addSkill">創立第一個忍術</button></div>' + first7Card();
     return h;
@@ -1873,8 +2172,8 @@ function homeView() {
   return h;
 }
 function skillsView() {
-  let h = '<div class="row" style="margin:12px 0 0"><h3 style="margin:0;color:var(--gold);font-weight:normal">技能</h3><span class="sp"></span><button class="btn sm" data-a="addSkill">＋ 新增技能</button></div>';
-  if (!S.skills.length) return h + '<div class="empty">還沒有任何忍術。<br>點右上角新增你的第一個技能。</div>';
+  let h = '<div class="row" style="margin:12px 0 0"><h3 style="margin:0;color:var(--gold);font-weight:normal">忍術</h3><span class="sp"></span><button class="btn sm" data-a="addSkill">＋ 新增忍術</button></div>';
+  if (!S.skills.length) return h + '<div class="empty">還沒有任何忍術。<br>點右上角新增你的第一個忍術。</div>';
   for (const s of S.skills) {
     const li = skLv(s);
     h += '<button class="skill scr" data-r="' + li.rank + '" style="--sc:' + RANK_INK[li.rank] + '" data-a="openSkill" data-v="' + s.id + '"><div class="nm">' + titleHTML(s, true) + '</div><div class="bar" style="--c:' + RANK_INK[li.rank] + '"><i style="width:' + (li.progress * 100) + '%"></i></div><div class="dim" style="margin-top:5px">' + lvNote(li) + '　累積 ' + fmtHours(s.sec) + 'h</div></button>';
@@ -1890,10 +2189,10 @@ function trainView() {
   return tt + trainPick();
 }
 function trainPick() {
-  if (!S.skills.length) return '<div class="empty" style="padding-top:60px">先到「技能」新增一個忍術，才能開始修練。<button class="btn" data-a="addSkill">新增技能</button></div>';
+  if (!S.skills.length) return '<div class="empty" style="padding-top:60px">先到「忍術」新增一個忍術，才能開始修練。<button class="btn" data-a="addSkill">新增忍術</button></div>';
   if (!selId || !skillById(selId)) selId = (S.sessions.length && skillById(S.sessions[S.sessions.length - 1].skillId)) ? S.sessions[S.sessions.length - 1].skillId : S.skills[0].id;
   const sel = skillById(selId), li = skLv(sel);
-  let h = '<div class="stagewrap"><canvas id="st" class="stage" data-cfg=\'' + cfgJ({ cat: fxCat(sel), tier: fxTier(sel), tap: 1, train: 1, once: 1, ...eqCfg(), bonus: skDmg(sel), label: skillLabel(sel), lcolor: rankColor(sel) }) + '\'></canvas></div><h3 style="color:#1f3f6e;font-weight:normal;margin:6px 0">選擇要修練的術</h3>';
+  let h = '<div class="stagewrap"><canvas id="st" class="stage" data-cfg=\'' + cfgJ({ cat: fxVis(fxCat(sel)), tier: fxTier(sel), tap: 1, train: 1, once: 1, ...eqCfg(), bonus: skDmg(sel), label: skillLabel(sel), lcolor: rankColor(sel) }) + '\'></canvas></div><h3 style="color:#1f3f6e;font-weight:normal;margin:6px 0">選擇要修練的術</h3>';
   for (const s of S.skills) h += '<button class="skill scr ' + (s.id === selId ? 'sel' : '') + '" data-r="' + skLv(s).rank + '" style="--sc:' + RANK_INK[skLv(s).rank] + '" data-a="selSkill" data-v="' + s.id + '"><div class="nm" style="margin:0">' + titleHTML(s, false) + '</div></button>';
   const gm = curGoal();
   h += '<div class="px"><h3>本次目標</h3>' + goalPick('tgH', 'tgM', gm, 'goalSel') + '<div class="dim" style="font-size:13px;margin-top:6px">時間到會提醒（目前只在打開 app 時）。不影響計時，經驗值照算；超過本次目標 15 分鐘進入心流狀態。</div></div>' +
@@ -1902,7 +2201,7 @@ function trainPick() {
 }
 function runningView() {
   const s = skillById(S.active.skillId), li = skLv(s);
-  return '<div style="padding-top:14px;text-align:center"><div style="font-size:17px;margin:6px 0">' + titleHTML(s, false) + '</div><div class="stagewrap"><canvas id="st" class="stage" data-cfg=\'' + cfgJ({ cat: fxCat(s), tier: fxTier(s), train: 1, ...eqCfg(), bonus: skDmg(s), label: skillLabel(s), lcolor: rankColor(s) }) + '\'></canvas><div id="flowfx" class="flowfx"></div></div><div class="timer" id="tm">00:00</div><div class="dim" id="gh"></div><div class="dim" id="fh" style="color:#a87810"></div><div class="dim" id="qh"></div>' + (S.active.rest ? '<div class="px" style="margin:10px 0"><h3>休息中</h3><div class="timer" id="rst" style="font-size:26px">' + fmtDur(Math.max(0, (S.active.rest.until - Date.now()) / 1000)) + '</div><div class="dim">休息時計時暫停</div><button class="btn" data-a="restEnd">繼續修練</button></div>' : '<button class="btn alt" data-a="restOpen">休息一下</button>') + '<button class="btn gold" data-a="finish">完成修練</button><button class="btn alt sm" data-a="giveup">放棄</button><div class="dim" style="margin-top:8px">可以先去其他頁面看看，計時不會停止</div></div>';
+  return '<div style="padding-top:14px;text-align:center"><div style="font-size:17px;margin:6px 0">' + titleHTML(s, false) + '</div><div class="stagewrap"><canvas id="st" class="stage" data-cfg=\'' + cfgJ({ cat: S.active.battle ? fxVis(S.active.battle.fam) : fxVis(fxCat(s)), tier: S.active.battle ? S.active.battle.tier : fxTier(s), train: 1, ...eqCfg(), bonus: skDmg(s), label: skillLabel(s), lcolor: rankColor(s) }) + '\'></canvas><div id="flowfx" class="flowfx"></div></div><div class="timer" id="tm">00:00</div>' + (S.active.battle ? battleHTML(S.active) : '') + '<div class="dim" id="gh"></div><div class="dim" id="fh" style="color:#a87810"></div><div class="dim" id="qh"></div>' + (S.active.rest ? '<div class="px" style="margin:10px 0"><h3>休息中</h3><div class="timer" id="rst" style="font-size:26px">' + fmtDur(Math.max(0, (S.active.rest.until - Date.now()) / 1000)) + '</div><div class="dim">休息時計時暫停</div><button class="btn" data-a="restEnd">繼續修練</button></div>' : '<button class="btn alt" data-a="restOpen">休息一下</button>') + '<button class="btn gold" data-a="finish">完成修練</button><button class="btn alt sm" data-a="giveup">放棄</button><div class="dim" style="margin-top:8px">可以先去其他頁面看看，計時不會停止</div></div>';
 }
 function hourOpts(from, to, sel) {
   let h = ''; const d = new Date(from); d.setMinutes(0, 0, 0);
@@ -1935,6 +2234,8 @@ function pendingView() {
 function resultView() {
   const r = lastResult, s = skillById(r.session.skillId), li = r.after;
   let h = '<div style="padding-top:16px"><div class="px" style="text-align:center"><h3>本次修練</h3><div style="font-size:17px">' + titleHTML(s, true) + '</div><div style="font-size:34px;margin:8px 0">+' + (r.session.sec / 60).toFixed(r.session.sec >= 3600 ? 0 : 1) + ' 分</div><div class="bar" style="--c:' + RANK_INK[li.rank] + '"><i id="rbar" style="width:' + ((r.levelUp ? 0 : r.before.progress) * 100) + '%"></i></div><div class="dim" style="margin-top:6px">' + lvNote(li) + '</div></div>';
+  if (r.battle) { const B = r.battle; h += '<div class="px"><h3>出戰</h3>' + (B.done ? '<div>打倒' + esc(B.name) + '！剩餘體力 ' + Math.round(B.R.hpEnd * 100) + '%</div>' + (B.rw.length ? '<div style="margin-top:4px">獲得：' + B.rw.map(esc).join('、') + '</div>' : '') + (B.R.boss && B.R.hpEnd < 0.5 && !B.rw.some(x => /外觀/.test(x)) ? '<div class="dim">外觀要體力剩一半以上才拿得到，可以到關卡重打魔王這一關</div>' : '') : '<div>' + esc(B.name) + ' 還沒打完，下次出戰接著打（約剩 ' + B.left + ' 分）</div>') + '<div class="dim" style="margin-top:4px">' + Math.round(B.used / 60) + ' 分鐘用在關卡，沒有加忍術經驗值</div></div>'; }
+  if (r.drops && r.drops.n) { const D = r.drops; h += '<div class="px"><h3>機率掉落 ' + D.n + ' 次</h3>' + (D.gems ? '<div class="ms ok"><span>勾玉</span><span>+' + D.gems + '</span></div>' : '') + (D.frag ? '<div class="ms ok"><span>剋星碎片（' + esc(D.fam) + '）</span><span>+' + D.frag + '　' + dun().frag + '／' + FRAG_NEED + '</span></div>' : '') + (D.unlocked ? '<div style="color:#c8452c;margin-top:4px">碎片集滿！得到特效「' + esc(D.fam) + '」</div>' : '') + (D.ess ? '<div class="ms ok"><span>修練精華（' + esc(D.fam) + '）</span><span>+' + D.ess + '</span></div>' : '') + '</div>'; }
   if (r.rewards.length) h += '<div class="px"><h3>獲得勾玉 +' + r.gems + '</h3>' + r.rewards.map(x => '<div class="ms ok"><span>' + esc(x.label) + '</span><span>+' + x.gems + '</span></div>').join('') + '</div>';
   if (r.questNew) h += '<button class="px" style="display:block;width:100%;text-align:left" data-a="openScroll" data-v="quest"><h3>每日任務達成</h3><div>可以領取 ' + QUEST_GEMS + ' 勾玉，點這裡到卷軸的「任務」分頁</div></button>';
   if (r.achNew) h += '<button class="px" style="display:block;width:100%;text-align:left" data-a="openScroll" data-v="ach"><h3>成就達成</h3><div>有 ' + r.achNew + ' 個成就可以領取，點這裡前往</div></button>';
@@ -1942,7 +2243,7 @@ function resultView() {
   h += '<div class="px"><div class="grid3"><div class="stat"><b>' + st.streak + '</b><span>連續天數</span></div><div class="stat"><b>' + st.days + '</b><span>累積天數</span></div><div class="stat"><b>' + skDmg(s).toFixed(2) + '×</b><span>傷害加成</span></div></div></div>';
   return h + '<button class="btn" data-a="backHome">回到道場</button></div>';
 }
-// 成為忍者的日子：沒有記錄時，用最早的修練紀錄或最早建立的技能當起點，之後固定不變
+// 成為忍者的日子：沒有記錄時，用最早的修練紀錄或最早建立的忍術當起點，之後固定不變
 function joinedTs() {
   if (!S.joined) { const c = [nowTs()].concat(S.sessions.map(x => x.start), S.skills.map(k => k.created || nowTs())); S.joined = Math.min(...c); save(); }
   return S.joined;
@@ -1957,13 +2258,13 @@ function logView() {
   const real = S.sessions.filter(x => !x.sim), n = real.length, longest = n ? Math.max(...real.map(x => x.sec)) : 0;
   const row = (a, b) => '<div class="ms"><span>' + a + '</span><span>' + b + '</span></div>';
   h += '<div class="px"><h3>統計</h3>' + row('修練次數', n + ' 次') + row('平均每次', n ? fmtDur(real.reduce((a, x) => a + x.sec, 0) / n) : '—') + row('最長一次', n ? fmtDur(longest) : '—') + row('心流次數', flowCount() + ' 次') + row('補登次數', real.filter(x => x.manual).length + ' 次') + row('最長連續', st.best + ' 天') +
-    '<div class="dim" style="margin:8px 0 4px">各技能實際修練時數</div>' + S.skills.slice().sort((a, b) => b.sec - a.sec).map(k => row(titleHTML(k, false), fmtHours(k.sec) + ' 小時')).join('') + '</div>';
+    '<div class="dim" style="margin:8px 0 4px">各忍術實際修練時數</div>' + S.skills.slice().sort((a, b) => b.sec - a.sec).map(k => row(titleHTML(k, false), fmtHours(k.sec) + ' 小時')).join('') + '</div>';
   h += '<div class="px"><h3>歷程</h3>';
   const list = S.sessions.slice().reverse().slice(0, 40);
   if (!list.length) h += '<div class="empty">還沒有修練紀錄</div>';
   for (const s of list) {
     const sk = skillById(s.skillId), d = new Date(s.end);
-    h += '<div class="log"><div class="dim">' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '　' + Math.max(1, Math.round(s.sec / 60)) + ' 分鐘' + (s.flow ? '　<span style="color:#a87810">心流</span>' : '') + (s.manual ? MANUAL_TAG : '') + '</div><div>' + (sk ? titleHTML(sk, false) : '（已刪除的技能）') + '</div>' + (s.note ? '<div style="font-size:14px;margin-top:3px;white-space:pre-wrap">' + esc(s.note) + '</div>' : '') + (s.photo ? '<img data-a="bigPhoto" data-v="' + s.photo + '" data-pid="' + s.photo + '" src="' + (getPhoto(s.photo) || '') + '" alt="">' : '') + '</div>';
+    h += '<div class="log"><div class="dim">' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '　' + Math.max(1, Math.round(s.sec / 60)) + ' 分鐘' + (s.flow ? '　<span style="color:#a87810">心流</span>' : '') + (s.manual ? MANUAL_TAG : '') + '</div><div>' + (sk ? titleHTML(sk, false) : '（已刪除的忍術）') + '</div>' + (s.note ? '<div style="font-size:14px;margin-top:3px;white-space:pre-wrap">' + esc(s.note) + '</div>' : '') + (s.photo ? '<img data-a="bigPhoto" data-v="' + s.photo + '" data-pid="' + s.photo + '" src="' + (getPhoto(s.photo) || '') + '" alt="">' : '') + '</div>';
   }
   return h + '</div>';
 }
@@ -1997,7 +2298,7 @@ function galleryView() {
   const chipRow = (arr, cur, key, none) => '<div class="chips"><button class="chip ' + (cur === null ? 'on' : '') + '" data-a="gal" data-v="' + key + ':">' + none + '</button>' + arr.map(e => '<button class="chip ' + (cur === e.id ? 'on' : '') + (S.owned[e.id] ? '' : ' lock') + '" data-a="gal" data-v="' + key + ':' + e.id + '">' + (S.owned[e.id] ? '' : '' + IC('lock') + '') + esc(e.name) + '</button>').join('') + '</div>';
   h += '<div class="px"><h3>眼睛造型</h3>' + chipRow(EYES, galEyes, 'eyes', '基本') + '<h3 style="margin-top:12px">寵物</h3>' + chipRow(PETS, galPet, 'pet', '無') + '</div>';
   h += '<div class="px"><h3>忍者外型</h3><div class="chips">' + LOOKS.map((l, i) => '<button class="chip ' + (i === galLook ? 'on' : '') + (i > nr ? ' lock' : '') + '" data-a="gal" data-v="look:' + i + '">' + (i > nr ? '' + IC('lock') + '' : '') + l.name + '</button>').join('') + '</div>';
-  h += '<h3 style="margin-top:12px">技能特效</h3><div class="chips">' + Object.keys(CATS).concat(FAMS).map(c => '<button class="chip ' + (c === galCat ? 'on' : '') + '" style="color:' + (CATS[c] ? CATS[c].color : '#c9d1e6') + '" data-a="gal" data-v="cat:' + c + '">' + c + '</button>').join('') + '</div><div class="chips">' + FXNAMES[galCat].map((n, i) => '<button class="chip ' + (i === galTier ? 'on' : '') + (i > bestRank(galCat) ? ' lock' : '') + '" style="color:' + RANK_COLORS[i] + '" data-a="gal" data-v="tier:' + i + '">' + (i > bestRank(galCat) ? '' + IC('lock') + '' : '') + RANKS[i] + '．' + n + '</button>').join('') + '</div><div class="dim">所有素材都可預覽；新增的特效與外觀會自動加入這裡。</div></div>';
+  h += '<h3 style="margin-top:12px">忍術特效</h3><div class="chips">' + Object.keys(CATS).concat(FAMS).map(c => '<button class="chip ' + (c === galCat ? 'on' : '') + '" style="color:' + (CATS[c] ? CATS[c].color : '#c9d1e6') + '" data-a="gal" data-v="cat:' + c + '">' + c + '</button>').join('') + '</div><div class="chips">' + FXNAMES[galCat].map((n, i) => '<button class="chip ' + (i === galTier ? 'on' : '') + (i > bestRank(galCat) ? ' lock' : '') + '" style="color:' + RANK_COLORS[i] + '" data-a="gal" data-v="tier:' + i + '">' + (i > bestRank(galCat) ? '' + IC('lock') + '' : '') + RANKS[i] + '．' + n + '</button>').join('') + '</div><div class="dim">所有素材都可預覽；新增的特效與外觀會自動加入這裡。</div></div>';
   return h + '</div></div>';
 }
 function fmtHM(sec) { const m = Math.round(sec / 60), h = Math.floor(m / 60), mm = m % 60; return h > 0 ? h + '小時' + mm + '分' : mm + '分'; }
@@ -2022,7 +2323,7 @@ function weekChart(st) {
 }
 function stageBlock() {
   const b = bestSkill();
-  return '<div class="stagewrap"><canvas id="st" class="stage" data-cfg=\'' + cfgJ(Object.assign({ cat: b ? fxCat(b) : '忍術', tier: b ? fxTier(b) : 0, tap: 1, label: b ? skillLabel(b) : '忍術', lcolor: b ? rankColor(b) : '#fff' }, eqCfg())) + '\'></canvas></div>';
+  return '<div class="stagewrap"><canvas id="st" class="stage" data-cfg=\'' + cfgJ(Object.assign({ cat: b ? fxVis(fxCat(b)) : '忍術', tier: b ? fxTier(b) : 0, tap: 1, label: b ? skillLabel(b) : '忍術', lcolor: b ? rankColor(b) : '#fff' }, eqCfg())) + '\'></canvas></div>';
 }
 function slotGrid(items) {
   return '<div class="eqgrid">' + items.map(it => { const own = !!S.owned[it.id], on = S.equip[it.slot] === it.id; return '<button class="eqcell ' + (own ? '' : 'lock') + (on ? ' on' : '') + '" data-a="item" data-v="' + it.id + '"><img class="eqi" src="' + itemIcon(it) + '"><div class="eqn">' + esc(it.name) + '</div>' + (on ? '<span class="eqb">已裝備</span>' : '') + (own ? '' : '<span class="eqlk">' + IC('lock') + '</span>') + '</button>'; }).join('') + '</div>';
@@ -2042,14 +2343,14 @@ function nameModal(id, rename) {
 function itemModal(id) {
   const it = itemById(id); if (!it) return; const st = eqState(it);
   if (it.slot === 'pet' && S.owned[id] && !(S.petNamed || {})[id]) { nameModal(id); return; }
-  modal('<div class="eqm"><div class="eqleft"><h2 style="margin:0 0 8px">' + esc(it.name) + '</h2><img class="eqimg" src="' + itemIcon(it) + '"></div><div class="eqdesc"><div>' + esc(it.desc) + '</div><div class="dim" style="margin-top:12px">部位：' + SLOT_NAMES[it.slot] + '</div><div class="dim">取得方式：' + (ITEM_SOURCE[it.id] || '尚未開放（之後可由商店或抽獎取得）') + '</div></div></div><button class="btn" ' + (st.d ? 'disabled' : 'data-a="eqDo" data-v="' + it.id + '"') + '>' + st.t + '</button><button class="btn alt" data-a="closeModal">關閉</button>');
+  modal('<div class="eqm"><div class="eqleft"><h2 style="margin:0 0 8px">' + esc(it.name) + '</h2><img class="eqimg" src="' + itemIcon(it) + '"></div><div class="eqdesc"><div>' + esc(it.desc) + '</div><div class="dim" style="margin-top:12px">部位：' + SLOT_NAMES[it.slot] + '</div><div class="dim">取得方式：' + (ITEM_SOURCE[it.id] || '商店（' + EYE_PRICE + ' 勾玉）') + '</div></div></div><button class="btn" ' + (st.d ? 'disabled' : 'data-a="eqDo" data-v="' + it.id + '"') + '>' + st.t + '</button><button class="btn alt" data-a="closeModal">關閉</button>');
 }
 function petExtra(id) {
   const it = itemById(id); if (!it || it.slot !== 'pet' || !S.owned[id]) return;
   const box = document.querySelector('.modal .eqdesc'); if (!box) return;
-  const have = (S.items || {}).petRename || 0, poor = (S.gems || 0) < 300;
+  const have = (S.items || {}).petRename || 0, poor = (S.gems || 0) < RENAME_PRICE;
   const d = document.createElement('div'); d.style.marginTop = '10px';
-  d.innerHTML = '<div>名字：<b style="font-weight:normal;color:var(--gold)">' + esc(petName(id)) + '</b></div><button class="btn alt sm" data-a="petRename" data-v="' + id + '"' + (!have && poor ? ' disabled' : '') + '>' + (have ? '改名（持有更名卷軸 ' + have + ' 張）' : '改名（以 300 勾玉購買更名卷軸）') + '</button>';
+  d.innerHTML = '<div>名字：<b style="font-weight:normal;color:var(--gold)">' + esc(petName(id)) + '</b></div><button class="btn alt sm" data-a="petRename" data-v="' + id + '"' + (!have && poor ? ' disabled' : '') + '>' + (have ? '改名（持有更名卷軸 ' + have + ' 張）' : '改名（以 ' + RENAME_PRICE + ' 勾玉購買更名卷軸）') + '</button>';
   box.appendChild(d);
 }
 function first7Card() {
@@ -2183,7 +2484,7 @@ function calTrainDay(k) {
   let h = '<div class="px"><h3>' + dayHead(k) + '</h3>', n = 0;
   for (const x of ses) {
     const sk = skillById(x.skillId); idx[x.skillId] = (idx[x.skillId] || 0) + 1; n++;
-    const nm = (sk ? esc(sk.name) : '（已刪除的技能）') + (cnt[x.skillId] > 1 || (sk && slotsOn(sk, k) > 1) ? idx[x.skillId] : '');
+    const nm = (sk ? esc(sk.name) : '（已刪除的忍術）') + (cnt[x.skillId] > 1 || (sk && slotsOn(sk, k) > 1) ? idx[x.skillId] : '');
     const goal = x.goal || (sk && sk.goal) || goalMin();
     h += '<div class="log"><div>' + nm + '</div><div class="dim">預估 ' + goalText(goal) + '　實際 ' + goalText(Math.max(1, Math.round(x.sec / 60))) + '　' + hmOf(x.start) + '–' + hmOf(x.end) + (x.flow ? '　<span style="color:#a87810">心流</span>' : '') + (x.manual ? MANUAL_TAG : '') + '</div>' +
       (x.note ? '<div style="font-size:14px;margin-top:3px;white-space:pre-wrap">' + esc(x.note) + '</div>' : '') + (x.photo ? '<img data-a="bigPhoto" data-v="' + x.photo + '" data-pid="' + x.photo + '" src="' + (getPhoto(x.photo) || '') + '" alt="">' : '') + '</div>';
@@ -2296,7 +2597,7 @@ function evSave() {
   const e = { id: f.id || 'e' + Date.now().toString(36), title: t, date: f.date, allDay: f.allDay, start: f.allDay ? '' : f.start, end: f.allDay ? '' : f.end, note: f.note.trim(), rep: f.rep === 'day' ? { type: 'day' } : f.rep === 'week' ? { type: 'week', days: f.wd.slice().sort() } : f.rep === 'month' ? { type: 'month', mday: f.mday } : { type: 'none' }, remind: { on: f.ron, t: f.allDay ? f.rt : f.start, pre: f.pre } };
   S.events = (S.events || []).filter(x => x.id !== e.id).concat(e); calSel = f.date; save(); closeModal(); render(); toast('已儲存行程');
 }
-/* ---------- 技能 modal ---------- */
+/* ---------- 忍術 modal ---------- */
 let newCat = '忍術';
 let fm = null, newDiff = 'hard', newName = '', newBase = 0;
 const WD = ['一', '二', '三', '四', '五', '六', '日'], WDN = [1, 2, 3, 4, 5, 6, 0];
@@ -2309,7 +2610,7 @@ function schedHTML() {
     WD.map((n, i) => '<button class="chip ' + (!fm.free && fm.days.includes(WDN[i]) ? 'on' : '') + (fm.free ? ' lock' : '') + '" data-a="fmDay" data-v="' + WDN[i] + '">' + n + '</button>').join('') + '</div></div>';
   h += '<div class="fset ' + (fm.free ? 'off' : '') + '"><h4>修練提醒</h4><div class="row"><button class="btn alt sm" data-a="fmRem">' + (fm.ron ? '開啟' : '關閉') + '</button></div>' + fm.rts.map((t, i) => '<div class="row" style="margin:4px 0"><span style="font-size:14px;min-width:44px">時段' + (i + 1) + '</span>' + tpick('fmT' + i, t, !fm.ron) + '<span class="sp"></span>' + (fm.rts.length > 1 ? '<button class="btn alt sm" data-a="fmTDel" data-v="' + i + '"' + (fm.ron ? '' : ' disabled') + '>移除</button>' : '') + '</div>').join('') +
     '<button class="btn alt sm" data-a="fmTAdd"' + (fm.ron ? '' : ' disabled') + '>＋ 加一個時間（一天練好幾次）</button><div class="dim" style="margin-top:2px">時段會照時間先後排序</div>' + (fm.free ? '<div class="dim" style="margin-top:4px">修練日不固定時無法設定提醒</div>' : '') + '<div class="row" style="margin-top:6px"><span style="font-size:14px">提前 30 分鐘通知</span><span class="sp"></span><button class="btn alt sm" data-a="fmPre"' + (fm.ron ? '' : ' disabled') + '>' + (fm.pre ? '開啟' : '關閉') + '</button></div><div class="dim" style="margin-top:4px">通知會透過 ntfy 發到手機，請先在「設定」完成手機通知設定</div></div>';
-  h += '<div class="fset"><h4>預設修練時長</h4><div class="row"><button class="btn alt sm" data-a="fmGH" data-v="-1">−</button><b style="min-width:58px;text-align:center">' + Math.floor(gm / 60) + ' 小時</b><button class="btn alt sm" data-a="fmGH" data-v="1">＋</button><span class="sp"></span><button class="btn alt sm" data-a="fmGM" data-v="-15">−</button><b style="min-width:52px;text-align:center">' + (gm % 60) + ' 分</b><button class="btn alt sm" data-a="fmGM" data-v="15">＋</button></div><div class="dim" style="margin-top:4px">選擇這個技能修練時自動帶入，修練頁仍可調整</div></div>';
+  h += '<div class="fset"><h4>預設修練時長</h4><div class="row"><button class="btn alt sm" data-a="fmGH" data-v="-1">−</button><b style="min-width:58px;text-align:center">' + Math.floor(gm / 60) + ' 小時</b><button class="btn alt sm" data-a="fmGH" data-v="1">＋</button><span class="sp"></span><button class="btn alt sm" data-a="fmGM" data-v="-15">−</button><b style="min-width:52px;text-align:center">' + (gm % 60) + ' 分</b><button class="btn alt sm" data-a="fmGM" data-v="15">＋</button></div><div class="dim" style="margin-top:4px">選擇這個忍術修練時自動帶入，修練頁仍可調整</div></div>';
   return h;
 }
 function readRts() { fm.rts = fm.rts.map((t, i) => { const e = document.getElementById('fmT' + i); return e && e.value ? e.value : t; }).sort((x, y) => hm2m(x) - hm2m(y)); }
@@ -2327,7 +2628,7 @@ function readSched(selfId) {
   readRts();
   if (!fm.free && !fm.days.length) { toast('請選擇修練日，或選「不固定」'); return null; }
   const r = { days: fm.free ? null : WDN.filter(d => fm.days.includes(d)), remind: { on: !fm.free && fm.ron, t: fm.rts[0], ts: Array.from(new Set(fm.rts)), pre: fm.pre }, goal: fm.goal };
-  if (r.remind.on && selfOverlap(r.remind.ts, r.goal)) { modal('<h2>時段衝突</h2><div style="margin:8px 0 14px">這個技能自己的時段重疊了（每個時段要隔開至少一次預設修練時長）</div><button class="btn" data-a="closeConflict">返回修改</button>'); return null; }
+  if (r.remind.on && selfOverlap(r.remind.ts, r.goal)) { modal('<h2>時段衝突</h2><div style="margin:8px 0 14px">這個忍術自己的時段重疊了（每個時段要隔開至少一次預設修練時長）</div><button class="btn" data-a="closeConflict">返回修改</button>'); return null; }
   if (r.remind.on) { const c = slotConflict(selfId, r.days, r.remind.ts, r.goal); if (c) { modal('<h2>時段衝突</h2><div style="margin:8px 0 14px">這個時段已安排『' + esc(skillLabel(c)) + '』的修練</div><button class="btn" data-a="closeConflict">返回修改</button>'); return null; } }
   return r;
 }
@@ -2358,7 +2659,7 @@ function slotConflict(selfId, days, ts, goal) {
   }
   return null;
 }
-// 同一技能的時段之間是否重疊（含跨午夜）
+// 同一忍術的時段之間是否重疊（含跨午夜）
 function selfOverlap(ts, goal) {
   for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) {
     const d = Math.abs(hm2m(ts[i]) - hm2m(ts[j])); if (Math.min(d, 1440 - d) < goal) return true;
@@ -2367,9 +2668,9 @@ function selfOverlap(ts, goal) {
 }
 function addSkillModal(keep) {
   if (!keep) { newCat = '忍術'; newDiff = 'hard'; fm = fmFrom(null); newName = ''; newBase = 0; } fmCtx = { add: 1 };
-  modal('<h2>新增技能</h2><div class="dim">名稱格式：類別．「○○」之術</div><input type="text" id="sn" maxlength="6" placeholder="例如：滑板、畫畫、日文" style="margin:10px 0" value="' + esc(newName) + '"><div class="cats">' +
+  modal('<h2>新增忍術</h2><div class="dim">名稱格式：類別．「○○」之術</div><input type="text" id="sn" maxlength="6" placeholder="例如：滑板、畫畫、日文" style="margin:10px 0" value="' + esc(newName) + '"><div class="cats">' +
     Object.keys(CATS).map(c => '<button class="cat ' + (c === newCat ? 'on' : '') + '" data-a="pickCat" data-v="' + c + '"><b style="color:' + CATS[c].color + '">' + c + '</b>' + CATS[c].desc + '</button>').join('') +
-    '</div><div class="dim">類別決定施展時的特效風格。新技能從 D 級 Lv.1 開始。</div><h3 style="color:#1f3f6e;font-weight:normal;margin:12px 0 0">難度</h3><div id="diffbox">' + diffHTML() + '</div><div id="basebox">' + baseHTML() + '</div><div id="sched">' + schedHTML() + '</div><button class="btn" data-a="createSkill">創立</button><button class="btn alt" data-a="closeModal">取消</button>');
+    '</div><div class="dim">類別決定施展時的特效風格。新忍術從 D 級 Lv.1 開始。</div><h3 style="color:#1f3f6e;font-weight:normal;margin:12px 0 0">難度</h3><div id="diffbox">' + diffHTML() + '</div><div id="basebox">' + baseHTML() + '</div><div id="sched">' + schedHTML() + '</div><button class="btn" data-a="createSkill">創立</button><button class="btn alt" data-a="closeModal">取消</button>');
 }
 let skFx = 0;
 function skillModal(id) {
@@ -2378,17 +2679,23 @@ function skillModal(id) {
   const bonus = skDmg(s);
   let h = '<h2>' + titleHTML(s, true) + '</h2><div class="chips">' + RANKS.map((r, i) => '<span class="chip ' + (i === li.rank ? 'on' : '') + '" style="color:' + RANK_INK[i] + '">' + r + '</span>').join('') + '</div>' +
     '<div class="bar" style="--c:' + RANK_INK[li.rank] + '"><i style="width:' + (li.progress * 100) + '%"></i></div><div class="dim" style="margin:6px 0">難度 ' + skDiff(s).name + (s.base ? '　起始 ' + RANKS[levelInfo(s.base / 3600).rank] + '（' + fmtHours(s.base) + ' 小時）' : '') + '　實際修練 ' + fmtHours(s.sec) + ' 小時　傷害加成 ' + (bonus * 100).toFixed(0) + '%<br>' + lvNote(li) + '</div>' + (li.capped ? '<button class="btn gold" data-a="lbOpen" data-v="' + s.id + '">突破</button>' : '') + '<div class="dim" style="margin:2px 0 4px">' + schedText(s) + '</div><button class="btn alt sm" data-a="editSched" data-v="' + s.id + '">修練設定</button>' +
-    '<h3 style="color:#1f3f6e;font-weight:normal;margin:12px 0 4px">施術特效</h3><div class="chips" id="famchips" style="margin-bottom:6px"></div><div class="stagewrap"><canvas id="mst" class="stage"></canvas></div><div class="chips" id="fxchips"></div><div class="dim">點選已解鎖的特效即可裝備（◆ 為目前裝備），修練畫面會用它攻擊木樁</div>' +
-    '<button class="btn alt" data-a="closeModal">關閉</button><button class="btn alt sm" data-a="delSkill" data-v="' + s.id + '" style="color:#c0392b">刪除技能</button>';
+    '<h3 style="color:#1f3f6e;font-weight:normal;margin:12px 0 4px">施術特效</h3><div class="chips" id="famchips" style="margin-bottom:6px"></div><div class="stagewrap"><canvas id="mst" class="stage"></canvas></div><div class="chips" id="fxchips"></div><div id="fxinfo"></div><div class="dim">點選已解鎖的特效即可裝備（◆ 為目前裝備），修練畫面會用它攻擊木樁</div>' +
+    '<button class="btn alt" data-a="closeModal">關閉</button><button class="btn alt sm" data-a="delSkill" data-v="' + s.id + '" style="color:#c0392b">刪除忍術</button>';
   modal(h);
-  const cv = document.getElementById('mst'); skFx = fxTier(s); modalStage = new Stage(cv); modalStage.eyes = S.equip.eyes || null; modalStage.scarf = S.equip.scarf || null; modalStage.pet = S.equip.pet || null; modalStage.bonus = skDmg(s); modalStage.label = skillLabel(s); modalStage.lcolor = rankColor(s); modalStage.set(fxCat(s), skFx, true, lookIdx(), true); modalStage.start();
+  const cv = document.getElementById('mst'); skFx = fxTier(s); modalStage = new Stage(cv); modalStage.eyes = S.equip.eyes || null; modalStage.scarf = S.equip.scarf || null; modalStage.pet = S.equip.pet || null; modalStage.bonus = skDmg(s); modalStage.label = skillLabel(s); modalStage.lcolor = rankColor(s); modalStage.set(fxVis(fxCat(s)), skFx, true, lookIdx(), true); modalStage.start();
   modalStage.skill = s;
   drawFxChips();
 }
 function drawFxChips() {
-  const s = modalStage.skill, li = skLv(s);
-  document.getElementById('famchips').innerHTML = '<button class="chip ' + (!s.fam ? 'on' : '') + '" data-a="fam" data-v="">' + s.cat + '特效</button>' + FAMS.map(f => '<button class="chip ' + (s.fam === f ? 'on' : '') + '" data-a="fam" data-v="' + f + '">' + f + '系列</button>').join('');
-  document.getElementById('fxchips').innerHTML = FXNAMES[fxCat(s)].map((n, i) => '<button class="chip ' + (i <= actRank(s) ? '' : 'lock') + (i === skFx ? ' on' : '') + '" style="color:' + RANK_INK[i] + '" data-a="fx" data-v="' + i + '">' + (i <= li.rank ? '' : '' + IC('lock') + '') + (i === fxTier(s) ? '◆' : '') + n + '</button>').join('');
+  const s = modalStage.skill, f = fxCat(s), m = fxMax(f), sec = fxSecOf(f);
+  document.getElementById('famchips').innerHTML = fxList().map(k => '<button class="chip ' + (f === k ? 'on' : '') + '" data-a="fam" data-v="' + k + '">' + (CATS[k] ? k + '特效' : k) + elTag(FX_EL[k]) + '</button>').join('') +
+    FX_SHOP.filter(k => !fxOwned(k)).map(k => '<button class="chip lock" data-a="fam" data-v="' + k + '">' + IC('lock') + k + '</button>').join('');
+  document.getElementById('fxchips').innerHTML = FXNAMES[f].map((n, i) => '<button class="chip ' + (i <= m ? '' : 'lock') + (i === skFx ? ' on' : '') + '" style="color:' + RANK_INK[i] + '" data-a="fx" data-v="' + i + '">' + (i <= m ? '' : IC('lock')) + (i === fxTier(s) ? '◆' : '') + n + '</button>').join('');
+  const nx = m < 5 ? '，再 ' + fmtHours((m + 1) * FX_TIER_SEC - sec) + ' 小時升到 ' + RANKS[m + 1] : '，已練到最高級';
+  const own = (S.ess || {})[f] || 0, all = S.essAll || 0;
+  let e = '<div class="dim" style="margin-top:6px">這個特效已裝著修練 ' + fmtHours(sec) + ' 小時（' + RANKS[m] + ' 級' + nx + '）。每 2 小時升一級。</div>';
+  if (m < 5 && (own || all)) e += '<div class="row" style="margin-top:6px">' + (own ? '<button class="btn alt sm" data-a="essUse" data-v="own">用修練精華（' + own + '）</button>' : '') + (all ? '<button class="btn alt sm" data-a="essUse" data-v="all">用萬用精華（' + all + '）</button>' : '') + '</div><div class="dim" style="font-size:12px">一顆精華＝這個特效 15 分鐘的修練時間</div>';
+  document.getElementById('fxinfo').innerHTML = e;
 }
 function settingsModal() {
   modal('<h2>設定</h2><div class="row" style="margin-bottom:10px"><button class="btn alt sm" data-a="clogShow">本次更新內容（' + CHANGELOG.ver + '）</button></div><div class="row" style="margin-bottom:10px"><span>音效</span><span class="sp"></span><button class="btn alt sm" data-a="toggleSound">' + (S.settings.sound ? '開啟' : '關閉') + '</button></div>' +
@@ -2403,7 +2710,7 @@ function testSection() {
   let h = '<h3 style="color:#1f3f6e;font-weight:normal;margin:10px 0 6px">測試工具（臨時）</h3><div class="dim" style="margin-bottom:6px">增加時數、模擬修練都會產生標示（模擬）的紀錄（計入今日任務、連續天數、勾玉），可一鍵清除；把時數往下調則直接扣除。</div>';
   h += S.skills.map(k => '<div style="margin:8px 0"><div style="margin-bottom:4px">' + titleHTML(k, true) + '　<span class="dim">' + (k.sec / 3600).toFixed(1) + 'h</span></div><div class="row"><input type="text" inputmode="decimal" id="th_' + k.id + '" placeholder="小時" style="width:80px"><button class="btn alt sm" data-a="thSet" data-v="' + k.id + '">設定</button><button class="btn alt sm" data-a="thAdd" data-v="' + k.id + '|1">+1h</button><button class="btn alt sm" data-a="thAdd" data-v="' + k.id + '|10">+10h</button></div><div class="row"><button class="btn alt sm" data-a="simSes" data-v="' + k.id + '">模擬修練 30 分</button></div></div>').join('');
   h += '<div style="margin:10px 0"><div>模擬日期：' + sim + (S.timeShift ? '（+' + Math.round(S.timeShift / 864e5) + ' 天）' : '（今天）') + '</div><div class="row" style="flex-wrap:wrap"><button class="btn alt sm" data-a="simDay" data-v="1">+1 天</button><button class="btn alt sm" data-a="simDay" data-v="7">+7 天</button><button class="btn alt sm" data-a="simDay" data-v="0">回到今天</button></div>';
-  h += '<div class="row" style="margin-top:6px"><input type="text" inputmode="numeric" id="simN" placeholder="天數" style="width:80px"><button class="btn alt sm" data-a="simRun">連續模擬 N 天（每天 30 分）</button></div><div class="dim">連續模擬使用「修練」頁目前選擇的技能；中間想斷掉就先按「+1 天」略過一天。</div><button class="btn alt sm" data-a="simClear" style="color:#c0392b">清除所有模擬紀錄</button></div>' + gearBtns;
+  h += '<div class="row" style="margin-top:6px"><input type="text" inputmode="numeric" id="simN" placeholder="天數" style="width:80px"><button class="btn alt sm" data-a="simRun">連續模擬 N 天（每天 30 分）</button></div><div class="dim">連續模擬使用「修練」頁目前選擇的忍術；中間想斷掉就先按「+1 天」略過一天。</div><button class="btn alt sm" data-a="simClear" style="color:#c0392b">清除所有模擬紀錄</button></div>' + gearBtns;
   return h;
 }
 async function setHours(id, hours) {
@@ -2427,7 +2734,7 @@ function manModal() {
     const lf = Math.max(from, now - MAX_SES);
     manF.start = Math.max(lf, Math.min(now, manF.start));
     modal('<h2>補上今天的修練紀錄</h2>' + manTabs() + '<div class="dim">忘了按開始？選擇開始時間後會直接進入修練畫面，從那時候接著計時。</div>' +
-      '<div class="fset"><h4>技能</h4><select id="mfS" style="width:100%">' + S.skills.map(k => '<option value="' + k.id + '"' + (k.id === manF.skillId ? ' selected' : '') + '>' + esc(skillLabel(k)) + '</option>').join('') + '</select></div>' +
+      '<div class="fset"><h4>忍術</h4><select id="mfS" style="width:100%">' + S.skills.map(k => '<option value="' + k.id + '"' + (k.id === manF.skillId ? ' selected' : '') + '>' + esc(skillLabel(k)) + '</option>').join('') + '</select></div>' +
       '<div class="fset"><h4>開始時間</h4><div class="row">' + timePick('mfSH', 'mfSM', manF.start, lf, now, 'manCh') + '</div><div class="dim" id="mfD" style="margin-top:6px"></div></div>' +
       '<div class="fset"><h4>本次目標</h4>' + goalPick('mgH', 'mgM', manF.goal, 'manGoalSel') + '<div class="dim" style="margin-top:6px">超過本次目標 15 分鐘進入心流</div></div>' +
       '<button class="btn gold" data-a="manLive">從這個時間開始修練</button><button class="btn alt" data-a="manClose">取消</button>');
@@ -2435,7 +2742,7 @@ function manModal() {
   }
   manF.start = Math.max(from, Math.min(now, manF.start)); manF.end = Math.max(from, Math.min(now, manF.end));
   modal('<h2>補上今天的修練紀錄</h2>' + manTabs() + '<div class="dim">只能補登今天（清晨 5 點換日）的紀錄，不能和已有的紀錄重疊。</div>' +
-    '<div class="fset"><h4>技能</h4><select id="mfS" style="width:100%">' + S.skills.map(k => '<option value="' + k.id + '"' + (k.id === manF.skillId ? ' selected' : '') + '>' + esc(skillLabel(k)) + '</option>').join('') + '</select></div>' +
+    '<div class="fset"><h4>忍術</h4><select id="mfS" style="width:100%">' + S.skills.map(k => '<option value="' + k.id + '"' + (k.id === manF.skillId ? ' selected' : '') + '>' + esc(skillLabel(k)) + '</option>').join('') + '</select></div>' +
     '<div class="fset"><h4>開始時間</h4><div class="row">' + timePick('mfSH', 'mfSM', manF.start, from, now, 'manCh') + '</div><h4 style="margin-top:8px">結束時間</h4><div class="row">' + timePick('mfEH', 'mfEM', manF.end, from, now, 'manCh') + '</div><div class="dim" id="mfD" style="margin-top:6px"></div></div>' +
     '<div class="fset"><h4>本次目標</h4>' + goalPick('mgH', 'mgM', manF.goal, 'manGoalSel') + '<div class="dim" style="margin-top:6px">超過本次目標 15 分鐘進入心流</div></div>' +
     '<textarea id="mfN" placeholder="修練筆記（選填）">' + esc(manF.note) + '</textarea><button class="btn gold" data-a="manSave">補登</button><button class="btn alt" data-a="manClose">取消</button>');
@@ -2454,19 +2761,19 @@ function confirmModal(msg, yesAct, yesLabel, noLabel, v) {
   modal('<h2>確認</h2><div style="margin:8px 0 14px">' + msg + '</div><button class="btn" data-a="' + yesAct + '" data-v="' + (v || '') + '">' + yesLabel + '</button><button class="btn alt" data-a="closeModal">' + (noLabel || '取消') + '</button>');
 }
 
-// 技能的提醒時段（照時間排序）；舊資料只有一個 t
+// 忍術的提醒時段（照時間排序）；舊資料只有一個 t
 function remTimes(s) {
   if (!s || !s.remind) return [];
   const a = s.remind.ts && s.remind.ts.length ? s.remind.ts : [s.remind.t || '20:00'];
   return Array.from(new Set(a)).sort((x, y) => hm2m(x) - hm2m(y));
 }
-// 某技能某天有幾次排程（有開提醒＝時段數，沒開提醒＝1 次）
+// 某忍術某天有幾次排程（有開提醒＝時段數，沒開提醒＝1 次）
 function slotsOn(sk, k) {
   if (!sk.days || !sk.days.includes(keyToDate(k).getDay())) return 0;
   if (sk.created && k < dayKey(sk.created)) return 0;
   return sk.remind && sk.remind.on ? remTimes(sk).length : 1;
 }
-// 某天某技能已開始的次數（含修練中、待結算）
+// 某天某忍術已開始的次數（含修練中、待結算）
 function startedCount(id, k) {
   let c = S.sessions.filter(x => x.skillId === id && !x.sim && dayKey(x.start) === k).length;
   if (S.active && S.active.skillId === id && dayKey(S.active.start) === k) c++;
@@ -2484,12 +2791,12 @@ function schedModal(id, keep) {
   const s = skillById(id); if (!s) return; if (!keep) fm = fmFrom(s); fmCtx = { edit: id };
   modal('<h2>修練設定</h2><div style="margin-bottom:4px">' + titleHTML(s, false) + '</div><div class="dim">難度：' + skDiff(s).name + '（建立後無法修改）</div><div id="sched">' + schedHTML() + '</div><button class="btn" data-a="saveSched" data-v="' + id + '">儲存</button><button class="btn alt" data-a="openSkill" data-v="' + id + '">取消</button>');
 }
-/* ---------- 技能突破（卷軸） ---------- */
+/* ---------- 忍術突破（卷軸） ---------- */
 function lbInfo(s) { const d = skDiff(s), li = skLv(s); return { d, li, sc: SCROLLS[d.scroll], color: li.rank === 3 ? '#ff9a3c' : RANK_COLORS[5] }; }
 function lbModal(id) {
   const s = skillById(id); if (!s) return; const o = lbInfo(s); if (!o.li.capped || !o.sc) return;
   S.items = S.items || {}; const have = S.items[o.d.scroll] || 0, poor = (S.gems || 0) < o.sc.price;
-  modal('<h2>' + titleHTML(s, true) + '</h2><div style="margin:10px 0;font-size:17px;text-align:center;line-height:1.7">技能已滿等，是否<span style="color:' + o.color + '">突破</span>？<br>消耗 <span style="color:' + o.sc.color + '">' + o.sc.name + '</span> x1</div>' +
+  modal('<h2>' + titleHTML(s, true) + '</h2><div style="margin:10px 0;font-size:17px;text-align:center;line-height:1.7">忍術已滿等，是否<span style="color:' + o.color + '">突破</span>？<br>消耗 <span style="color:' + o.sc.color + '">' + o.sc.name + '</span> x1</div>' +
     '<div class="dim" style="text-align:center">持有 ' + have + ' 張　勾玉 ' + (S.gems || 0) + '</div>' +
     (have ? '<button class="btn" data-a="lbYes" data-v="' + id + '">是</button>' : '<button class="btn" data-a="lbBuy" data-v="' + id + '"' + (poor ? ' disabled' : '') + '>是（以 ' + o.sc.price + ' 勾玉購買卷軸）</button>' + (poor ? '<div class="dim" style="text-align:center">勾玉不足</div>' : '')) +
     '<button class="btn alt" data-a="lbNo" data-v="' + id + '">否</button>');
@@ -2527,7 +2834,7 @@ async function breakthroughs(r) {
 
 /* ---------- 動作 ---------- */
 const A = {
-  tab(v) { habOrd = null; if (v === 'dungeon') { modal('<h2>關卡</h2><div style="margin:10px 0 16px;font-size:17px;text-align:center">關卡功能開發中</div><button class="btn alt" data-a="closeModal">好</button>'); return; } tab = v; lastResult = null; render(); window.scrollTo(0, 0); },
+  tab(v) { habOrd = null; if (v === 'dungeon') dunPrep = false; tab = v; lastResult = null; render(); window.scrollTo(0, 0); },
   go(v) { tab = v; render(); window.scrollTo(0, 0); },
   gal(v) { const i = v.indexOf(':'), k = v.slice(0, i), x = v.slice(i + 1); if (k === 'look') galLook = +x; else if (k === 'cat') galCat = x; else if (k === 'eyes') galEyes = x || null; else if (k === 'scarf') galScarf = x || null; else if (k === 'pet') galPet = x || null; else galTier = +x; render(); },
   item(v) { itemModal(v); petExtra(v); },
@@ -2539,7 +2846,7 @@ const A = {
     const [id, r] = v.split('|'); const n = (document.getElementById('pn').value || '').trim().replace(/\s+/g, '');
     if (!n) { toast('請輸入名字'); return; }
     S.items = S.items || {}; S.petNames = S.petNames || {}; S.petNamed = S.petNamed || {};
-    if (r) { if (!S.items.petRename) { if ((S.gems || 0) < 300) { toast('勾玉不足'); return; } S.gems -= 300; S.items.petRename = 1; } S.items.petRename--; }
+    if (r) { if (!S.items.petRename) { if ((S.gems || 0) < RENAME_PRICE) { toast('勾玉不足'); return; } S.gems -= RENAME_PRICE; S.items.petRename = 1; } S.items.petRename--; }
     S.petNames[id] = n; S.petNamed[id] = 1; save(); render(); itemModal(id); petExtra(id); toast((r ? '改名為「' : '取名為「') + n + '」');
   },
   calNav(v) { const d = new Date(calY, calM + (+v), 1); calY = d.getFullYear(); calM = d.getMonth(); render(); },
@@ -2621,8 +2928,8 @@ const A = {
   createSkill() {
     newName = document.getElementById('sn').value || '';
     let n = (newName || '').trim().replace(/\s+/g, '').replace(/之術$/, '');
-    if (!n) { toast('請輸入技能名稱'); return; }
-    if (S.skills.some(s => s.name === n && s.cat === newCat)) { toast('已有同名技能'); return; }
+    if (!n) { toast('請輸入忍術名稱'); return; }
+    if (S.skills.some(s => s.name === n && s.cat === newCat)) { toast('已有同名忍術'); return; }
     const sc = readSched(null); if (!sc) return;
     const base = newBase ? LEVEL_STARTS[newBase * 5] * 3600 : 0, nk = Object.assign({ id: 'k' + Date.now().toString(36), name: n, cat: newCat, sec: 0, xp: base, base, diff: newDiff, brk: 0, created: Date.now() }, sc);
     S.skills.push(nk);
@@ -2630,9 +2937,10 @@ const A = {
     if (skLv(nk).capped) setTimeout(() => lbModal(nk.id), 600);
   },
   openSkill(v) { skillModal(v); },
-  fx(v) { const i = +v, s = modalStage.skill, li = skLv(s); if (i > actRank(s)) { toast('在 app 內修練累積 ' + LEVEL_STARTS[i * 5] + ' 小時解鎖'); return; } skFx = i; s.fx = i; save(); modalStage.set(fxCat(s), i, true, lookIdx(), true); drawFxChips(); toast('已裝備「' + FXNAMES[fxCat(s)][i] + '」'); },
-  fam(v) { const s = modalStage.skill; s.fam = v || null; save(); modalStage.set(fxCat(s), skFx, true, lookIdx(), true); drawFxChips(); toast(v ? '已切換為「' + v + '」特效系列' : '已改回依類別特效'); },
-  delSkill(v) { confirmModal('刪除這個技能？已累積的時數會一併消失，修練歷程保留。', 'delSkillYes', '確定刪除', '取消', v); },
+  fx(v) { const i = +v, s = modalStage.skill, f = fxCat(s); if (i > fxMax(f)) { toast('裝著這個特效修練累積 ' + (i * 2) + ' 小時解鎖'); return; } skFx = i; s.fx = i; save(); modalStage.set(fxVis(f), i, true, lookIdx(), true); drawFxChips(); toast('已裝備「' + FXNAMES[f][i] + '」'); },
+  fam(v) { const s = modalStage.skill; if (!fxOwned(v)) { toast('「' + v + '」要到商店購買'); return; } s.fam = CATS[v] ? (v === s.cat ? null : v) : v; s.fx = null; skFx = fxTier(s); save(); modalStage.set(fxVis(fxCat(s)), skFx, true, lookIdx(), true); drawFxChips(); toast('已切換為「' + (CATS[v] ? v + '特效' : v) + '」'); },
+  essUse(v) { const s = modalStage.skill, f = fxCat(s); S.ess = S.ess || {}; if (v === 'own') { if (!S.ess[f]) return; S.ess[f]--; } else { if (!S.essAll) return; S.essAll--; } const b = fxMax(f); fxAdd(f, 900); save(); skFx = fxTier(s); s.fx = null; modalStage.set(fxVis(f), skFx, true, lookIdx(), true); drawFxChips(); toast(fxMax(f) > b ? '特效升到 ' + RANKS[fxMax(f)] + ' 級！' : '特效修練時間 +15 分'); },
+  delSkill(v) { confirmModal('刪除這個忍術？已累積的時數會一併消失，修練歷程保留。', 'delSkillYes', '確定刪除', '取消', v); },
   delSkillYes(v) { S.skills = S.skills.filter(s => s.id !== v); save(); closeModal(); render(); },
   closeModal() { closeModal(); },
   selSkill(v) { selId = v; render(); },
@@ -2717,18 +3025,42 @@ const A = {
   lbOpen(v) { lbModal(v); },
   lbYes(v) { lbDo(v); },
   lbBuy(v) { const s = skillById(v), o = lbInfo(s); if ((S.gems || 0) < o.sc.price) { toast('勾玉不足'); return; } S.gems -= o.sc.price; S.items = S.items || {}; S.items[o.d.scroll] = (S.items[o.d.scroll] || 0) + 1; save(); lbDo(v); },
-  lbNo(v) { modal('<h2>確認</h2><div style="margin:8px 0 14px">未突破技能僅會累積時數，不會保留經驗值。</div><button class="btn" data-a="closeModal">確認</button><button class="btn alt" data-a="lbOpen" data-v="' + v + '">取消</button>'); },
+  lbNo(v) { modal('<h2>確認</h2><div style="margin:8px 0 14px">未突破忍術僅會累積時數，不會保留經驗值。</div><button class="btn" data-a="closeModal">確認</button><button class="btn alt" data-a="lbOpen" data-v="' + v + '">取消</button>'); },
   simGems() { S.gems = (S.gems || 0) + 500; S.bonusGems = (S.bonusGems || 0) + 500; save(); render(); settingsModal(); toast('勾玉 +500（測試）'); },
   goalH(v) { tGoal = stepH(curGoal(), +v); render(); },
   goalSel() { curGoal(); tGoal = readGoal('tgH', 'tgM'); setGoalPick('tgH', 'tgM', tGoal); },
   goalM(v) { tGoal = stepM(curGoal(), +v); render(); },
   startTrain() { Sfx.init(); Sfx.start(); S.active = { skillId: selId, start: Date.now(), goal: curGoal() }; tGoalFor = null; tab = 'train'; save(); render(); },
+  dunGo(v) { if (S.active) return; dun().retry = v === 'retry'; dunPrep = true; prepOpen = false; prepFam = null; render(); window.scrollTo(0, 0); },
+  prepBack() { dunPrep = false; dun().retry = false; render(); },
+  prepSk(v) { prepSk = v; prepFam = null; render(); },
+  prepOpen() { prepOpen = true; render(); },
+  prepFx(v) { prepFam = v; prepOpen = false; render(); },
+  dunStart() {
+    const T = prepTarget(), sk = skillById(prepSk); if (!sk || !T.b) return;
+    const vs = elVs(FX_EL[prepFam], T.b.el), need = stageMins(T.b, T.st, vs) * 60;
+    Sfx.init(); Sfx.start(); selId = sk.id;
+    S.active = { skillId: sk.id, start: Date.now(), goal: Math.max(15, Math.ceil(need * (1 - T.prog) / 60)), battle: { boss: T.bi, stage: T.st, fam: prepFam, tier: fxMax(prepFam), vs, need, prog0: Math.round(need * T.prog), retry: !!dun().retry } };
+    dunPrep = false; tGoalFor = null; tab = 'train'; save(); render(); window.scrollTo(0, 0);
+  },
+  fightClose() { if (fightAnim) { fightAnim.stop(); fightAnim = null; } closeModal(); render(); },
+  openShop() { tab = 'shop'; render(); window.scrollTo(0, 0); },
+  shopCat(v) { shopCat = v; render(); },
+  shopTier(v) { const [f, t] = v.split('|'), s2 = shopPv[f]; if (!s2) return; s2.set(f, +t, true, lookIdx(), false); document.querySelectorAll('.tiers[data-fam="' + f + '"] b').forEach((b, i) => b.classList.toggle('on', i === +t)); },
+  buyEye(v) { const it = itemById(v); if (!it || S.owned[v]) return; shopBuy(EYE_PRICE, it.name, 'buyEyeYes', v); },
+  buyEyeYes(v) { if (S.gems < EYE_PRICE || S.owned[v]) return; S.owned[v] = 1; shopPaid(EYE_PRICE, '買到了「' + itemById(v).name + '」，到外觀裝備'); },
+  buyFx(v) { if (fxOwned(v)) return; shopBuy(FX_PRICE, v + '特效', 'buyFxYes', v); },
+  buyFxYes(v) { if (S.gems < FX_PRICE || fxOwned(v)) return; S.fxOwn = S.fxOwn || {}; S.fxOwn[v] = 1; shopPaid(FX_PRICE, '買到了「' + v + '」，到忍術裡切換特效'); },
+  buyRename() { shopBuy(RENAME_PRICE, '寵物改名卷', 'buyRenameYes', ''); },
+  buyRenameYes() { if (S.gems < RENAME_PRICE) return; S.items = S.items || {}; S.items.petRename = (S.items.petRename || 0) + 1; shopPaid(RENAME_PRICE, '買到了寵物改名卷'); },
+  buyScroll(v) { const sc = SCROLLS[v]; if (sc) shopBuy(sc.price, sc.name, 'buyScrollYes', v); },
+  buyScrollYes(v) { const sc = SCROLLS[v]; if (!sc || S.gems < sc.price) return; S.items = S.items || {}; S.items[v] = (S.items[v] || 0) + 1; shopPaid(sc.price, '買到了「' + sc.name + '」'); },
   finish() {
     const sec = actSec(S.active);
     if (sec < QUALIFY_SEC && Date.now() - S.active.start < MAX_SES) { modal('<h2>時間太短</h2><div style="margin:8px 0 14px">修練不滿 5 分鐘，不會獲得經驗值，也不會被記錄。</div><button class="btn" data-a="closeModal">繼續修練</button><button class="btn alt" data-a="giveupYes">放棄這次</button>'); return; }
     endRest(true);
     const a = S.active, now = Date.now(), over = now - a.start > MAX_SES, end = over ? a.start + MAX_SES : now;
-    const p = { skillId: a.skillId, start: a.start, end, real: now, rests: a.rests || [], goal: a.goal || goalMin(), over: over ? 1 : 0, manual: a.manual ? 1 : 0 };
+    const p = { skillId: a.skillId, start: a.start, end, real: now, rests: a.rests || [], goal: a.goal || goalMin(), over: over ? 1 : 0, manual: a.manual ? 1 : 0 }; if (a.battle) p.battle = a.battle;
     p.sec = pendSec(p); p.flow = p.sec >= p.goal * 60 + FLOW_SEC ? 1 : 0;
     S.pending = p; S.active = null; pendingPhoto = null; save(); render();
   },
@@ -2776,7 +3108,10 @@ const A = {
     if (p.sec < QUALIFY_SEC) { confirmModal('結束時間調整後不滿 5 分鐘，不會獲得經驗值，也不會被記錄。確定放棄這次修練？', 'pendDrop', '放棄', '返回修改'); return; }
     const note = (document.getElementById('note') || {}).value || '';
     let pid = null; if (pendingPhoto) { pid = 'p' + p.end.toString(36); savePhoto(pid, pendingPhoto); }
-    const r = addSession(S, p.skillId, p.sec, p.start, p.end, note.trim(), pid); if (p.goal) r.session.goal = p.goal; if (p.flow) r.session.flow = 1; if (p.manual) r.session.manual = 1;
+    const sk0 = skillById(p.skillId), bres = settleBattle(p);
+    fxAdd(p.battle ? p.battle.fam : fxCat(sk0), p.sec);
+    const drops = p.manual ? null : rollDrops(p.sec);
+    const r = addSession(S, p.skillId, p.sec, p.start, p.end, note.trim(), pid, bres ? bres.used : 0); r.drops = drops; r.battle = bres; if (bres) r.session.battle = bres.used; if (p.goal) r.session.goal = p.goal; if (p.flow) r.session.flow = 1; if (p.manual) r.session.manual = 1;
     S.pending = null; pendingPhoto = null; lastResult = r; save(); render();
     setTimeout(() => { const b = document.getElementById('rbar'); if (b) b.style.width = (r.after.progress * 100) + '%'; }, 100);
     breakthroughs(r);
@@ -2819,7 +3154,7 @@ const A = {
       S = Object.assign(defaultState(), o, { active: null, pending: null }, keep); if (S.push) S.push.sig = 0; fixScarf(); save(); closeModal(); tab = 'home'; render(); toast('已還原');
     } catch (e) { toast('備份格式不正確'); }
   },
-  reset() { confirmModal('清除所有技能與紀錄？此動作無法復原。', 'resetYes', '清除', '取消'); },
+  reset() { confirmModal('清除所有忍術與紀錄？此動作無法復原。', 'resetYes', '清除', '取消'); },
   resetYes() { S = defaultState(); selId = null; save(); closeModal(); tab = 'home'; render(); },
   bigPhoto(v) { const u = getPhoto(v); if (u) modal('<img src="' + u + '" style="width:100%;display:block"><button class="btn alt" data-a="closeModal">關閉</button>'); },
 };
