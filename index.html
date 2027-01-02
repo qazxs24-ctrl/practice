@@ -318,6 +318,10 @@ h3{color:#1f3f6e}
 .fsfx{display:inline-block;min-width:40px;padding:6px 6px;background:#1d1a22;color:#f6ecd4;font-size:14px;font-family:'YujiSub','WenKaiSub','Yuji Syuku',serif}
 .fsa{display:flex;justify-content:space-between;align-items:center;background:#fffaf0;box-shadow:0 0 0 2px #1d1a22;padding:12px 14px;margin:8px 0;font-size:16px}.fsa b{font-weight:normal}
 .fstap{position:absolute;bottom:40px;font-size:14px;color:#6e6450;animation:blink 1.2s steps(2) infinite}
+.log.tapn{cursor:pointer}
+.bagr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #c8b894}.bagr:last-child{border-bottom:0}.bagr img,.bagr .bagic,.bagr svg{width:34px;height:34px;flex:none}
+.bagic{display:inline-flex;align-items:center;justify-content:center;background:#1d1a22;color:#f6ecd4;font-size:16px;font-family:'YujiSub','WenKaiSub','Yuji Syuku',serif}.bagt{flex:1}.bagn{margin-left:8px;color:#6e6450}.bagr .btn{width:auto;margin:0}
+.tbox{margin:6px 0 2px;padding:6px 8px;background:#fffaf0;box-shadow:inset 0 0 0 1px #c8b894;font-size:13px}.tbox div{display:flex;gap:8px;align-items:baseline;padding:2px 0}.tbox b{font-weight:normal;margin-left:auto}.tbox span{min-width:64px;text-align:right;color:#6e6450}
 </style></head><body><div id="app"></div><div id="md"></div>
 <script>/* ===== 忍道修練 · 純邏輯 (可在 node 測試) ===== */
 const RANKS = ['D', 'C', 'B', 'A', 'S', 'SS'];
@@ -476,6 +480,14 @@ function claimableQuest(state, now) {
   return out;
 }
 // 每日登入和每日任務自動領取（不用按領取）
+// 清掉測試資料：模擬的修練紀錄、測試給的勾玉、測試解鎖的裝備、時間快轉（真的資料不動）
+function devClear() {
+  for (const x of S.sessions.filter(x => x.sim)) { const k = skillById(x.skillId); if (k) { k.xp = Math.max(0, skXp(k) - x.sec); k.sec = Math.max(0, k.sec - x.sec); } }
+  S.sessions = S.sessions.filter(x => !x.sim); S.timeShift = 0;
+  S.gems = Math.max(0, (S.gems || 0) - (S.testGems || 0)); S.testGems = 0;
+  for (const id in (S.testOwned || {})) { delete S.owned[id]; for (const k in S.equip) if (S.equip[k] === id) S.equip[k] = null; }
+  S.testOwned = {};
+}
 function autoQuests() {
   const q = claimableQuest(S); if (!q.length) return 0;
   let g = 0;
@@ -1612,8 +1624,11 @@ const KEY = 'ninja.v1';
 const FAMS = ['苦無', '冰針', '烏鴉'];
 const FXNAMES = { '苦無': ['苦無', '速射', '連發', '散射', '空落', '天降'], '冰針': ['冰針', '霜針', '冰花', '冰雨', '冰槍', '冰獄'], '烏鴉': ['烏鴉', '分鴉', '鴉陣', '鴉群', '八咫烏', '日蝕'], '忍術': ['火花', '火球', '炎輪', '炎陣', '龍炎', '業火'], '幻術': ['幻霧', '幻旋', '分身', '幻陣', '萬象', '天幻'], '體術': ['疾風', '殘影', '衝擊', '疾影', '氣焰', '雷神'] };
 // 特效只能用在同分類的忍術（忍術用忍術特效、幻術用幻術特效、體術用體術特效）
-const FX_CAT = { '苦無': '體術', '冰針': '忍術', '烏鴉': '幻術', '金剛苦無': '體術' };
-const fxCatOf = f => CATS[f] ? f : FX_CAT[f];
+const FX_CAT = { '苦無': '體術', '冰針': '忍術', '烏鴉': '幻術' };
+// 魔王碎片做成的特效：兌換時自己選要當忍術、幻術還是體術的特效（選錯可用轉換卷軸換）
+const FX_FRAG = ['金剛苦無'];
+const fxCatOf = f => CATS[f] ? f : (FX_CAT[f] || (S.fxCatSel || {})[f]);
+const CONV_PRICE = 200;
 const fxCat = s => (s && s.fam && FXNAMES[s.fam] && fxCatOf(s.fam) === s.cat) ? s.fam : (s ? s.cat : '忍術');
 /* ===== 特效各自的等級：裝著這個特效修練，每 2 小時升一個大級（D→SS 共 10 小時） ===== */
 const FX_TIER_SEC = 7200;
@@ -1646,12 +1661,12 @@ function fxMigrate() {
 }
 const $app = document.getElementById('app'), $md = document.getElementById('md');
 // 本次更新內容（每次更新都要改，並先給使用者確認文字）
-const CHANGELOG = { ver: 'v35', items: ['「技能」改稱「忍術」', '新增關卡：從「關卡」分頁出戰，一路打烏天狗到第一隻魔王大天狗，敵人也會還手，打倒一隻播放戰鬥動畫', '修練每滿 15 分鐘可能撿到勾玉或剋星碎片，集滿 10 片得到新特效', '特效改成一段到五段：裝著修練每 2 小時升一段，每一段打關卡的時間少 2%；特效只能用在同分類的忍術', '修練結束改成全螢幕結算：修練時間、撿到的東西、達成', '新增商店：上方可以預覽眼睛和特效', '外觀頁新增「特效」分頁；外觀只顯示已擁有的；首七日獎勵的外觀可以點開預覽', '忍術列表顯示裝備的特效', '每日登入和每日任務改成自動領取', '補登進行中的修練也能寫筆記，補登的修練也會撿到東西', '行事曆的苦無圖示改大、改直；心流加金色閃光，排程和未完成改成淡淡的', '時間選單 0～23 點都能選；設定右上角可以直接關閉', '首七日登入獎勵提高；突破卷軸、改名卷降價'] };
+const CHANGELOG = { ver: 'v35', items: ['「技能」改稱「忍術」', '新增關卡：從「關卡」分頁出戰，一路打烏天狗到第一隻魔王大天狗，忍者和敵人輪流攻擊，打倒一隻播放戰鬥動畫', '出戰準備會寫出特效段位和相剋各省多少時間，以及已戰鬥、剩餘的時間', '修練每滿 15 分鐘可能撿到勾玉或剋星碎片，集滿 10 片得到兌換券，自己選要做成忍術、幻術或體術的特效', '特效改成一段到五段：裝著修練每 2 小時升一段，每一段打關卡的時間少 2%；特效只能用在同分類的忍術', '修練結束改成全螢幕結算：修練時間、撿到的東西、達成', '新增商店：上方可以預覽眼睛和特效；新增特效轉換卷軸', '外觀頁新增「特效」和「道具」分頁；外觀只顯示已擁有的；首七日獎勵的外觀可以點開預覽', '忍術列表顯示裝備的特效', '每日登入和每日任務改成自動領取', '行事曆的修練紀錄點了可以編輯心得；補登進行中的修練也能寫筆記', '行事曆的苦無圖示改大、改直；心流會閃金色，排程和未完成改成淡淡的', '時間選單 0～23 點都能選；設定右上角可以直接關閉', '首七日登入獎勵提高；突破卷軸、改名卷降價'] };
 function changelogModal(after) {
   modal('<h2>本次更新內容（' + CHANGELOG.ver + '）</h2><ul style="margin:8px 0 14px;padding-left:20px;line-height:1.8">' + CHANGELOG.items.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul><button class="btn" data-a="' + (after || 'closeModal') + '">知道了</button>');
 }
 // 備份＝全部資料，只排除「這台裝置自己的」或暫時的東西（之後新增的資料會自動包含在內）
-const BACKUP_SKIP = ['dev', 'active', 'pending', 'push', 'ntfy', 'ntfyQ', 'ntfyV', 'updated', 'seenVer'];
+const BACKUP_SKIP = ['dev', 'testGems', 'testOwned', 'active', 'pending', 'push', 'ntfy', 'ntfyQ', 'ntfyV', 'updated', 'seenVer'];
 function backupData() { const o = {}; for (const k in S) if (!BACKUP_SKIP.includes(k)) o[k] = S[k]; return o; }
 function defaultState() { return { v: 1, skills: [], sessions: [], gems: 0, claimed: {}, active: null, pending: null, settings: { sound: true }, updated: 0, owned: { dog: 1, cat: 1 }, equip: { eyes: null, scarf: null, pet: null }, login: { last: '', days: 0 }, first7: {}, bonusGems: 0, items: {}, events: [], petNames: {}, petNamed: {} }; }
 let S = defaultState();
@@ -1670,7 +1685,7 @@ function fixScarf() {
   if (S.equip) S.equip.scarf = null;
   if (g) { S.gems = (S.gems || 0) + g; S.scarfRefund = g; }
 }
-function load() { try { const j = localStorage.getItem(KEY); if (j) { S = Object.assign(defaultState(), JSON.parse(j)); fixScarf(); fxMigrate(); } } catch (e) { } }
+function load() { try { const j = localStorage.getItem(KEY); if (j) { S = Object.assign(defaultState(), JSON.parse(j)); fixScarf(); fxMigrate(); for (const f of FX_FRAG) if ((S.fxOwn || {})[f] && !(S.fxCatSel || {})[f]) { delete S.fxOwn[f]; S.tickets = S.tickets || {}; S.tickets[f] = (S.tickets[f] || 0) + 1; } } } catch (e) { } }
 function save() {
   S.updated = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
@@ -2042,30 +2057,28 @@ let STAGE_ENEMY = null;
     return o.call(this, img, ...a);
   };
 })();
-// 戰鬥進行中：敵人每隔幾秒還手（烏天狗丟羽毛、大天狗用羽扇颳風），忍者被打中會閃紅或閃開
+// 戰鬥進行中：忍者打一次、敵人還手一次（烏天狗丟羽毛、大天狗颳綠色的風），忍者被打中閃紅
 (function () {
   const orig = Stage.prototype.step;
   Stage.prototype.step = function (dt) {
+    const n0 = this.dmgs ? this.dmgs.length : 0, c0 = this._hitN || 0;
     orig.call(this, dt);
     if (!STAGE_ENEMY || this.c.id !== 'st' || !S.active || !S.active.battle) return;
     const x = this.x, boss = !!STAGE_ENEMY.dx, NX = 46, EX = 136 - (STAGE_ENEMY.dx || 0), G = 80;
-    const A = this._atk || (this._atk = { t: 2 + Math.random() * 2, w: [], hit: 0, dodge: 0, txt: null });
-    A.t -= dt;
-    if (A.t <= 0) {
-      A.t = (boss ? 3.2 : 4.2) + Math.random() * 2; const n = boss ? 12 : 5;
-      for (let i = 0; i < n; i++) A.w.push({ x: EX - 14, y: G - 38 + Math.random() * 26, v: (boss ? 120 : 95) + Math.random() * 40, d: i * (boss ? 0.03 : 0.07) });
-      A.willHit = Math.random() < 0.6; A.res = false;
-    }
+    const A = this._atk || (this._atk = { wait: -1, w: [], hit: 0, fired: false });
+    // 忍者的攻擊打中敵人（出現傷害數字）之後，過一下子敵人還手
+    A.idle = (A.idle || 0) + dt;
+    // 有些特效不會跳傷害數字，就每隔幾秒輪一次
+    if (A.wait < 0 && !A.w.length && ((this.dmgs ? this.dmgs.length : 0) > n0 || A.idle > 4.5)) { A.wait = 0.8; A.idle = 0; }
+    if (A.wait >= 0) { A.wait -= dt; if (A.wait < 0) { const k = boss ? 12 : 5; for (let i = 0; i < k; i++) A.w.push({ x: EX - 14, y: G - 38 + Math.random() * 26, v: (boss ? 120 : 95) + Math.random() * 40, d: i * (boss ? 0.03 : 0.07) }); A.fired = false; } }
     x.setTransform(2, 0, 0, 2, 0, 0); x.imageSmoothingEnabled = false;
     let arrived = false;
     for (const w of A.w) { if (w.d > 0) { w.d -= dt; continue; } w.x -= w.v * dt; if (w.x < NX + 8) arrived = true;
       if (boss) { x.fillStyle = '#9be08a'; x.fillRect(Math.round(w.x), Math.round(w.y), 7, 1); x.fillStyle = '#4f9a4a'; x.fillRect(Math.round(w.x) + 7, Math.round(w.y), 3, 1); }
       else { x.fillStyle = '#1d1a22'; x.fillRect(Math.round(w.x), Math.round(w.y), 5, 2); x.fillStyle = '#5a5870'; x.fillRect(Math.round(w.x) + 1, Math.round(w.y), 3, 1); } }
     A.w = A.w.filter(w => w.x >= NX + 8);
-    if (arrived && !A.res) { A.res = true; if (A.willHit) { A.hit = 0.35; A.txt = { s: '-' + (boss ? 40 + Math.floor(Math.random() * 40) : 10 + Math.floor(Math.random() * 20)), y: G - 50, l: 0.9, c: '#ff6a5a' }; } else { A.dodge = 0.5; A.txt = { s: '閃避', y: G - 52, l: 0.8, c: '#f6ecd4' }; } }
-    if (A.hit > 0) { A.hit -= dt; x.globalAlpha = Math.min(0.55, A.hit * 2); x.fillStyle = '#ff3a2a'; x.fillRect(NX - 14, G - 42, 26, 42); x.globalAlpha = 1; if (A.hit <= 0) A.hit = 0; }
-    if (A.dodge > 0) { A.dodge -= dt; x.globalAlpha = Math.min(0.5, A.dodge); x.fillStyle = '#f6ecd4'; x.fillRect(NX - 16, G - 44, 2, 40); x.fillRect(NX + 12, G - 44, 2, 40); x.globalAlpha = 1; if (A.dodge <= 0) A.dodge = 0; }
-    if (A.txt) { A.txt.l -= dt; A.txt.y -= dt * 14; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = Math.max(0, Math.min(1, A.txt.l * 2)); x.font = "18px 'YujiSub','Yuji Syuku',serif"; x.textAlign = 'center'; x.lineWidth = 4; x.strokeStyle = '#1d1a22'; x.strokeText(A.txt.s, NX * 2, A.txt.y * 2); x.fillStyle = A.txt.c; x.fillText(A.txt.s, NX * 2, A.txt.y * 2); x.globalAlpha = 1; x.textAlign = 'left'; if (A.txt.l <= 0) A.txt = null; }
+    if (arrived && !A.fired) { A.fired = true; A.hit = 0.35; }
+    if (A.hit > 0) { A.hit -= dt; x.globalAlpha = Math.max(0, Math.min(0.55, A.hit * 2)); x.fillStyle = '#ff3a2a'; x.fillRect(NX - 14, G - 42, 26, 42); x.globalAlpha = 1; }
   };
 })();
 function dun() { S.dun = S.dun || { boss: 0, stage: 0, prog: 0, beat: {}, mask: {}, frag: 0, miss: 0 }; return S.dun; }
@@ -2087,7 +2100,7 @@ function rollDrops(sec) {
     const hit = b && (full ? Math.random() < ESS_P : (d.miss >= FRAG_PITY - 1 || Math.random() < FRAG_P));
     if (!hit) { out.gems++; d.miss++; continue; }
     d.miss = 0;
-    if (d.frag < FRAG_NEED) { d.frag++; out.frag++; if (d.frag === FRAG_NEED) { S.fxOwn = S.fxOwn || {}; S.fxOwn[b.frag] = 1; out.unlocked = true; } }
+    if (d.frag < FRAG_NEED) { d.frag++; out.frag++; if (d.frag === FRAG_NEED) { S.tickets = S.tickets || {}; S.tickets[b.frag] = (S.tickets[b.frag] || 0) + 1; out.unlocked = true; } }
     else { S.ess = S.ess || {}; S.ess[b.frag] = (S.ess[b.frag] || 0) + 1; out.ess++; }
   }
   S.gems = (S.gems || 0) + out.gems;
@@ -2133,12 +2146,12 @@ function dungeonView() {
   }
   const st = d.stage, mins = b.mins.length;
   h += '<div class="px"><h3>' + b.name + elTag(b.el) + '</h3>' + routeHTML(d.boss, st, false) + '<div class="dim" style="text-align:center;margin-top:6px">' + (st === mins - 1 ? '魔王戰！' : '下一個對手：' + b.minion) + (d.prog > 0 ? '（這關已打 ' + Math.round(d.prog * 100) + '%）' : '') + '</div></div>';
-  h += '<div class="px"><h3>剋星碎片</h3><div class="frag">' + Array.from({ length: FRAG_NEED }, (_, i) => '<i class="' + (i < d.frag ? 'on' : '') + '"></i>').join('') + '</div><div class="dim" style="margin-top:6px">修練時機率掉落。集滿 ' + FRAG_NEED + ' 片得到特效「' + b.frag + '」' + elTag(FX_EL[b.frag]) + '（' + d.frag + '／' + FRAG_NEED + '）</div></div>';
+  h += '<div class="px"><h3>剋星碎片</h3><div class="frag">' + Array.from({ length: FRAG_NEED }, (_, i) => '<i class="' + (i < d.frag ? 'on' : '') + '"></i>').join('') + '</div><div class="dim" style="margin-top:6px">修練時機率掉落。集滿 ' + FRAG_NEED + ' 片得到「' + b.frag + '兌換券」' + elTag(FX_EL[b.frag]) + '，兌換時自己選忍術、幻術或體術（' + d.frag + '／' + FRAG_NEED + '）</div></div>';
   h += '<div class="dim" style="text-align:center">出戰中修練時間照算，但忍術不加經驗值；這一關打完後恢復加經驗。</div>';
   h += S.active ? '<button class="btn" disabled>修練中，結束後才能出戰</button>' : (!S.skills.length ? '<button class="btn" data-a="addSkill">先新增一個忍術</button>' : '<button class="btn" data-a="dunGo">出戰</button>');
   return h + '</div>';
 }
-function prepTarget() { const d = dun(); return d.retry ? { b: BOSSES[BOSSES.length - 1], bi: BOSSES.length - 1, st: BOSSES[BOSSES.length - 1].mins.length - 1, prog: 0 } : { b: curBoss(), bi: d.boss, st: d.stage, prog: d.prog }; }
+function prepTarget() { const d = dun(); return d.retry ? { b: BOSSES[BOSSES.length - 1], bi: BOSSES.length - 1, st: BOSSES[BOSSES.length - 1].mins.length - 1, prog: 0, retry: true } : { b: curBoss(), bi: d.boss, st: d.stage, prog: d.prog }; }
 function prepView() {
   const T = prepTarget(), b = T.b;
   if (!prepSk || !skillById(prepSk)) prepSk = (selId && skillById(selId)) ? selId : S.skills[0].id;
@@ -2151,7 +2164,13 @@ function prepView() {
   const row = (f, on) => { const v = elVs(FX_EL[f], b.el); return '<button class="fxr' + (on ? ' on' : '') + '" data-a="prepFx" data-v="' + f + '"><span>' + (CATS[f] ? f + '特效' : f) + '<span class="dim" style="margin-left:6px">' + danName(f) + '</span></span><span class="mu" style="color:' + VS_COL[v] + '">' + VS_NAME[v] + '</span></button>'; };
   if (!prepOpen) h += row(prepFam, true).replace('</span></button>', '<br><b style="font-weight:normal;color:#c8452c;font-size:12px">點這裡更換 ›</b></span></button>').replace('data-a="prepFx"', 'data-a="prepOpen"');
   else h += fxList(sk.cat).map(f => row(f, f === prepFam)).join('');
-  h += '</div><div style="text-align:center;font-size:20px;margin:10px 0 4px">打倒' + b.name + '需要 ' + left + ' 分鐘' + (vs ? '<span class="vstag" style="background:' + VS_COL[vs] + '">' + VS_NAME[vs] + '</span>' : '') + '</div>' + '<div class="dim" style="text-align:center">一路打到' + b.name + '，或到你結束戰鬥為止' + (T.prog > 0 ? '（這關上次打到一半，接著打）' : '') + '</div>' + '<button class="btn" data-a="dunStart">開始出戰</button></div>';
+  // 時間明細：段位減幾 %、相剋減（加）幾 %，各省（多）幾分；通過此關卡＝整隻魔王的所有關
+  const t = fxMax(prepFam), all = battleSegs(Object.assign({}, T, { st: T.retry ? T.st : 0 }), 1), B = all.reduce((x, g) => x + g.need, 0);
+  const cutDan = B * DAN_CUT * t, B1 = B - cutDan, dVs = B1 * (VS_MULT[vs] - 1), N = Math.round(B * battleMult(vs, t));
+  const doneSec = T.retry ? 0 : battleSegs(Object.assign({}, T, { st: 0 }), battleMult(vs, t)).slice(0, T.st).reduce((x, g) => x + g.need, 0) + segs[0].need * T.prog;
+  const m1 = x => Math.max(0, Math.round(Math.abs(x) / 60));
+  h += '<div class="tbox"><div>' + danName(prepFam, t) + '<b style="color:#2f7a3a">−' + Math.round(DAN_CUT * t * 100) + '%</b><span>省 ' + m1(cutDan) + ' 分</span></div><div>' + (vs === 1 ? '剋制' + b.name + '<b style="color:#2f7a3a">−25%</b><span>省 ' + m1(dVs) + ' 分</span>' : vs === -1 ? '被' + b.name + '剋<b style="color:#c0302a">+25%</b><span>多 ' + m1(dVs) + ' 分</span>' : '和' + b.name + '不相剋<b>±0%</b><span></span>') + '</div></div>';
+  h += '</div><div style="text-align:center;font-size:20px;margin:10px 0 4px">通過此關卡需要 ' + Math.ceil(N / 60) + ' 分鐘</div><div class="dim" style="text-align:center">已戰鬥 ' + Math.floor(doneSec / 60) + ' 分鐘．剩餘 ' + left + ' 分鐘</div><button class="btn" data-a="dunStart">開始出戰</button></div>';
   return h;
 }
 function battleHTML(a) {
@@ -2213,7 +2232,7 @@ function shopView() {
   if (shopCat === 'look') body = '<div class="grid">' + ['eye1', 'eye2', 'eye3', 'eye4'].map(id => { const it = itemById(id); return card('<img src="' + itemIcon(it) + '">', esc(it.name), esc(it.desc), EYE_PRICE, !!S.owned[id], 'buyEye', id, 'eyes|' + id, P.eyes === id); }).join('') + '</div><div class="dim" style="text-align:center;margin-top:10px">點商品可以在上面預覽。赤瞳是首七日獎勵。</div>';
   if (shopCat === 'pet') body = '<div class="grid">' + card(IC('pet'), '寵物改名卷', '幫寵物取新名字（持有 ' + ((S.items || {}).petRename || 0) + ' 張）', RENAME_PRICE, false, 'buyRename', '') + '</div><div class="soon">新寵物敬請期待</div>';
   if (shopCat === 'fx') body = '<div class="grid">' + FX_SHOP.map(f => card('<span class="fxic">' + f + '</span>', f + elTag(FX_EL[f]), fxCatOf(f) + '特效・' + SHOP_FX_DESC[f] + '，從一段開始練', FX_PRICE, fxOwned(f), 'buyFx', f, 'fam|' + f, fam === f)).join('') + '</div><div class="dim" style="margin-top:10px;text-align:center">點特效在上面預覽，點一段～五段看各段的樣子。特效只能用在同分類的忍術。</div>';
-  if (shopCat === 'scroll') body = '<div class="grid">' + card('<img src="' + scrollIc('scrollE') + '">', '<span style="color:#2a5aa8">簡單突破卷軸</span>', '簡單忍術突破 A 級上限（持有 ' + ((S.items || {}).scrollE || 0) + ' 張）', SCROLLS.scrollE.price, false, 'buyScroll', 'scrollE') + card('<img src="' + scrollIc('scrollM') + '">', '<span style="color:#7a3aa0">中等突破卷軸</span>', '中等忍術突破 S 級上限（持有 ' + ((S.items || {}).scrollM || 0) + ' 張）', SCROLLS.scrollM.price, false, 'buyScroll', 'scrollM') + '</div>';
+  if (shopCat === 'scroll') body = '<div class="grid">' + card('<img src="' + scrollIc('scrollE') + '">', '<span style="color:#2a5aa8">簡單突破卷軸</span>', '簡單忍術突破 A 級上限（持有 ' + ((S.items || {}).scrollE || 0) + ' 張）', SCROLLS.scrollE.price, false, 'buyScroll', 'scrollE') + card('<img src="' + scrollIc('scrollM') + '">', '<span style="color:#7a3aa0">中等突破卷軸</span>', '中等忍術突破 S 級上限（持有 ' + ((S.items || {}).scrollM || 0) + ' 張）', SCROLLS.scrollM.price, false, 'buyScroll', 'scrollM') + card('<span class="fxic">轉</span>', '特效轉換卷軸', '把碎片換來的特效改成別的分類，段位保留（持有 ' + ((S.items || {}).fxConv || 0) + ' 張）', CONV_PRICE, false, 'buyConv', '') + '</div>';
   const tabs = [['look', '外觀'], ['pet', '寵物'], ['fx', '忍術特效'], ['scroll', '突破卷軸']];
   return '<div class="shop"><div class="top"><button class="btn alt sm" data-a="backHome">← 返回道場</button><span class="bal"><span class="mg"></span>' + (S.gems || 0) + '</span></div><h3 class="dunh">商店</h3>' + (shopCat !== 'scroll' ? top : '') + '<div class="chips" style="margin:6px 0 12px">' + tabs.map(([k, l]) => '<button class="chip' + (k === shopCat ? ' on' : '') + '" data-a="shopCat" data-v="' + k + '">' + l + '</button>').join('') + '</div>' + body + '</div>';
 }
@@ -2317,7 +2336,7 @@ function resultView() {
   const r = lastResult, s = skillById(r.session.skillId), li = r.after;
   let h = '<div style="padding-top:16px"><div class="px" style="text-align:center"><h3>本次修練</h3><div style="font-size:17px">' + titleHTML(s, true) + '</div><div style="font-size:34px;margin:8px 0">+' + (r.session.sec / 60).toFixed(r.session.sec >= 3600 ? 0 : 1) + ' 分</div><div class="bar" style="--c:' + RANK_INK[li.rank] + '"><i id="rbar" style="width:' + ((r.levelUp ? 0 : r.before.progress) * 100) + '%"></i></div><div class="dim" style="margin-top:6px">' + lvNote(li) + '</div></div>';
   if (r.battle) { const B = r.battle; h += '<div class="px"><h3>出戰</h3>' + (B.beat.length ? '<div>打倒：' + B.beat.map(esc).join('、') + '</div>' : '') + (B.R && B.R.boss ? '<div>剩餘體力 ' + Math.round(B.R.hpEnd * 100) + '%</div>' : '') + (B.rw.length ? '<div style="margin-top:4px">獲得：' + B.rw.map(esc).join('、') + '</div>' : '') + (B.R && B.R.boss && B.R.hpEnd < 0.5 ? '<div class="dim">外觀要體力剩一半以上才拿得到，可以到關卡重打魔王這一關</div>' : '') + (!B.done ? '<div>下次接著打' + esc(B.now || '') + '（打倒魔王約剩 ' + B.left + ' 分）</div>' : '') + '<div class="dim" style="margin-top:4px">' + Math.round(B.used / 60) + ' 分鐘用在關卡，沒有加忍術經驗值</div></div>'; }
-  if (r.drops && (r.drops.gems || r.drops.frag || r.drops.ess)) { const D = r.drops; h += '<div class="px"><h3>修練中撿到</h3>' + (D.gems ? '<div class="ms ok"><span>勾玉</span><span>+' + D.gems + '</span></div>' : '') + (D.frag ? '<div class="ms ok"><span>剋星碎片（' + esc(D.fam) + '）</span><span>+' + D.frag + '　' + dun().frag + '／' + FRAG_NEED + '</span></div>' : '') + (D.unlocked ? '<div style="color:#c8452c;margin-top:4px">碎片集滿！得到特效「' + esc(D.fam) + '」</div>' : '') + (D.ess ? '<div class="ms ok"><span>修練精華（' + esc(D.fam) + '）</span><span>+' + D.ess + '</span></div>' : '') + '</div>'; }
+  if (r.drops && (r.drops.gems || r.drops.frag || r.drops.ess)) { const D = r.drops; h += '<div class="px"><h3>修練中撿到</h3>' + (D.gems ? '<div class="ms ok"><span>勾玉</span><span>+' + D.gems + '</span></div>' : '') + (D.frag ? '<div class="ms ok"><span>剋星碎片（' + esc(D.fam) + '）</span><span>+' + D.frag + '　' + dun().frag + '／' + FRAG_NEED + '</span></div>' : '') + (D.unlocked ? '<div style="color:#c8452c;margin-top:4px">碎片集滿！得到「' + esc(D.fam) + '兌換券」，到外觀的道具欄兌換</div>' : '') + (D.ess ? '<div class="ms ok"><span>修練精華（' + esc(D.fam) + '）</span><span>+' + D.ess + '</span></div>' : '') + '</div>'; }
   if (r.rewards.length) h += '<div class="px"><h3>獲得勾玉 +' + r.gems + '</h3>' + r.rewards.map(x => '<div class="ms ok"><span>' + esc(x.label) + '</span><span>+' + x.gems + '</span></div>').join('') + '</div>';
   if (r.questNew) h += '<div class="px"><h3>每日任務達成</h3><div>獲得 ' + QUEST_GEMS + ' 勾玉</div></div>';
   if (r.achNew) h += '<button class="px" style="display:block;width:100%;text-align:left" data-a="openScroll" data-v="ach"><h3>成就達成</h3><div>有 ' + r.achNew + ' 個成就可以領取，點這裡前往</div></button>';
@@ -2420,7 +2439,7 @@ function slotGrid(items) {
 let lookTab = 'gear', trainTab = 'train';
 const tabsHTML = (act, cur, list) => '<div class="chips" style="margin:12px 0 0">' + list.map(([k, l]) => '<button class="chip ' + (cur === k ? 'on' : '') + '" style="color:var(--gold);font-size:15px;padding:6px 16px" data-a="' + act + '" data-v="' + k + '">' + l + '</button>').join('') + '</div>';
 function genderChips() { const g = gender(); return '<div class="px"><h3>角色</h3><div class="chips">' + [['m', '男'], ['f', '女']].map(([k, n]) => '<button class="chip ' + (k === g ? 'on' : '') + '" data-a="gender" data-v="' + k + '">' + n + '</button>').join('') + '</div></div>'; }
-function lookView() { return tabsHTML('lookTab', lookTab, [['gear', '裝備'], ['pet', '寵物'], ['fx', '特效']]) + (lookTab === 'fx' ? fxOwnView() : lookTab === 'pet' ? petView() : stageBlock() + genderChips() + '<div class="px"><h3>外觀裝備</h3>' + slotGrid(ITEMS.filter(i => i.slot !== 'pet' && S.owned[i.id])) + '<div class="dim" style="margin-top:8px">更多外觀可以到道場的「商」店看看。</div></div>'); }
+function lookView() { return tabsHTML('lookTab', lookTab, [['gear', '裝備'], ['pet', '寵物'], ['fx', '特效'], ['bag', '道具']]) + (lookTab === 'bag' ? bagView() : lookTab === 'fx' ? fxOwnView() : lookTab === 'pet' ? petView() : stageBlock() + genderChips() + '<div class="px"><h3>外觀裝備</h3>' + slotGrid(ITEMS.filter(i => i.slot !== 'pet' && S.owned[i.id])) + '<div class="dim" style="margin-top:8px">更多外觀可以到道場的「商」店看看。</div></div>'); }
 // 外觀頁的「特效」：列出擁有的所有特效和段位，點了在上面預覽
 let lookFx = null;
 function fxOwnView() {
@@ -2432,6 +2451,22 @@ function fxOwnView() {
     h += '<div class="px"><h3>' + c + '特效</h3>' + fxList(c).map(f => '<button class="fxr' + (f === lookFx ? ' on' : '') + '" data-a="lookFx" data-v="' + f + '"><span>' + (CATS[f] ? f + '特效' : f) + elTag(FX_EL[f]) + '</span><span class="mu">' + danName(f) + '<br><span class="dim">' + fmtHours(fxSecOf(f)) + ' 小時</span></span></button>').join('') + '</div>';
   }
   return h + '<div class="dim" style="text-align:center;margin-bottom:10px">特效只能用在同分類的忍術。要換裝到忍術頁點進忍術。</div>';
+}
+// 道具欄：修練精華、剋星碎片、兌換券、卷軸
+function bagView() {
+  const d = dun(), b = curBoss(), I = S.items || {}, row = (ic, nm, n, note, btn) => '<div class="bagr">' + ic + '<div class="bagt"><div>' + nm + '<span class="bagn">×' + n + '</span></div>' + (note ? '<div class="dim" style="font-size:12px">' + note + '</div>' : '') + '</div>' + (btn || '') + '</div>';
+  const img = u => '<img src="' + u + '">';
+  let h = '<div class="px"><h3>兌換券</h3>';
+  const tk = Object.keys(S.tickets || {}).filter(f => S.tickets[f] > 0);
+  h += tk.length ? tk.map(f => row('<span class="bagic">券</span>', f + '兌換券' + elTag(FX_EL[f]), S.tickets[f], '兌換時選要當忍術、幻術還是體術的特效', '<button class="btn sm" data-a="ticketUse" data-v="' + f + '">兌換</button>')).join('') : '<div class="dim">剋星碎片集滿 ' + FRAG_NEED + ' 片就會得到兌換券</div>';
+  h += '</div><div class="px"><h3>剋星碎片</h3>' + (b ? row(img(FRAG_IC), b.frag + '碎片' + elTag(FX_EL[b.frag]), d.frag, '對付' + b.name + '。集滿 ' + FRAG_NEED + ' 片換一張兌換券') : '<div class="dim">目前沒有要打的魔王</div>') + '</div>';
+  const ess = Object.keys(S.ess || {}).filter(f => S.ess[f] > 0);
+  h += '<div class="px"><h3>修練精華</h3>' + (S.essAll ? row(img(ESS_IC), '萬用修練精華', S.essAll, '任何特效都能用，一顆＝15 分鐘的特效修練') : '') + ess.map(f => row(img(ESS_IC), f + '修練精華', S.ess[f], '只能用在' + f + '，一顆＝15 分鐘的特效修練')).join('') + (S.essAll || ess.length ? '<div class="dim" style="font-size:12px;margin-top:4px">到忍術頁點進忍術，在「施術特效」使用</div>' : '<div class="dim">打倒魔王或碎片集滿後修練會撿到</div>') + '</div>';
+  h += '<div class="px"><h3>卷軸</h3>' + row('<img src="' + scrollIc('scrollE') + '">', '簡單突破卷軸', I.scrollE || 0) + row('<img src="' + scrollIc('scrollM') + '">', '中等突破卷軸', I.scrollM || 0) + row(IC('pet'), '寵物改名卷', I.petRename || 0) + row('<span class="bagic">轉</span>', '特效轉換卷軸', I.fxConv || 0, '把碎片換來的特效改成別的分類，段位保留', (I.fxConv && FX_FRAG.some(f => fxOwned(f))) ? '<button class="btn sm" data-a="convPick">使用</button>' : '') + '</div>';
+  return h;
+}
+function catPickModal(title, msg, act, f, cur) {
+  modal('<h2>' + title + '</h2><div style="margin:6px 0 10px">' + msg + '</div>' + Object.keys(CATS).filter(c => c !== cur).map(c => '<button class="btn" data-a="' + act + '" data-v="' + f + '|' + c + '">' + c + '特效</button>').join('') + '<button class="btn alt" data-a="closeModal">取消</button>');
 }
 function petView() { return stageBlock() + '<div class="px"><h3>寵物</h3>' + slotGrid(ITEMS.filter(i => i.slot === 'pet' && S.owned[i.id])) + '<div class="dim" style="margin-top:8px">寵物會站在忍者左側，施展忍術時會氣呼呼的。</div></div>'; }
 function eqState(it) { const own = !!S.owned[it.id], cur = S.equip[it.slot]; if (!own) return { t: '尚未取得', d: 1 }; if (cur === it.id) return { t: '卸下' }; if (cur) return { t: '替換' }; return { t: '裝備' }; }
@@ -2467,10 +2502,10 @@ const KUNAI_ICON = {};
 // 行事曆苦無：已修練＝全黑；心流＝全黑＋小金閃光；排程／未完成＝淡淡的、沒有框
 function kunaiIcon(mode) {
   const k = 'k' + mode; if (KUNAI_ICON[k]) return KUNAI_ICON[k];
-  const c = '#1d1a22', ghost = mode === 'sched', op = ghost ? ' opacity=".28"' : '';
+  const c = '#1d1a22', ghost = mode === 'sched', op = ghost ? ' opacity=".28"' : '', an = mode === 'flow' ? '<animate attributeName="fill" values="#1d1a22;#1d1a22;#f2c230;#1d1a22" dur="2.4s" repeatCount="indefinite"/>' : '';
   const st = ghost ? '' : ' stroke="' + c + '" stroke-width="2"';
-  const sv = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34" stroke-linejoin="round"><g' + op + ' transform="translate(17 17) rotate(160) translate(-12 -17)"><path d="M12 0 L15.6 13.5 L13.4 19.5 L10.6 19.5 L8.4 13.5 Z" fill="' + c + '"' + st + '/><rect x="10.6" y="19.5" width="2.8" height="7" fill="' + c + '"' + st + '/><circle cx="12" cy="29.6" r="2.7" fill="none" stroke="' + c + '" stroke-width="2.2"/></g>' +
-    (mode === 'flow' ? '<path d="M27 2 L28.4 6.6 L33 8 L28.4 9.4 L27 14 L25.6 9.4 L21 8 L25.6 6.6 Z" fill="#f2c230" stroke="#a87810" stroke-width=".8"/>' : '') + '</svg>';
+  const sv = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34" stroke-linejoin="round"><g' + op + ' transform="translate(17 17) rotate(160) translate(-12 -17)"><path d="M12 0 L15.6 13.5 L13.4 19.5 L10.6 19.5 L8.4 13.5 Z" fill="' + c + '"' + st + '>' + an + '</path><rect x="10.6" y="19.5" width="2.8" height="7" fill="' + c + '"' + st + '/><circle cx="12" cy="29.6" r="2.7" fill="none" stroke="' + c + '" stroke-width="2.2"/></g>' +
+    '</svg>';
   return KUNAI_ICON[k] = 'data:image/svg+xml,' + encodeURIComponent(sv);
 }
 let SHURI = null;
@@ -2591,7 +2626,7 @@ function calTrainDay(k) {
     const sk = skillById(x.skillId); idx[x.skillId] = (idx[x.skillId] || 0) + 1; n++;
     const nm = (sk ? esc(sk.name) : '（已刪除的忍術）') + (cnt[x.skillId] > 1 || (sk && slotsOn(sk, k) > 1) ? idx[x.skillId] : '');
     const goal = x.goal || (sk && sk.goal) || goalMin();
-    h += '<div class="log"><div>' + nm + '</div><div class="dim">預估 ' + goalText(goal) + '　實際 ' + goalText(Math.max(1, Math.round(x.sec / 60))) + '　' + hmOf(x.start) + '–' + hmOf(x.end) + (x.flow ? '　<span style="color:#a87810">心流</span>' : '') + (x.manual ? MANUAL_TAG : '') + '</div>' +
+    h += '<div class="log tapn" data-a="sesNote" data-v="' + x.id + '"><div>' + nm + '<span class="dim" style="float:right;font-size:12px">✎ 心得</span></div><div class="dim">預估 ' + goalText(goal) + '　實際 ' + goalText(Math.max(1, Math.round(x.sec / 60))) + '　' + hmOf(x.start) + '–' + hmOf(x.end) + (x.flow ? '　<span style="color:#a87810">心流</span>' : '') + (x.manual ? MANUAL_TAG : '') + '</div>' +
       (x.note ? '<div style="font-size:14px;margin-top:3px;white-space:pre-wrap">' + esc(x.note) + '</div>' : '') + (x.photo ? '<img data-a="bigPhoto" data-v="' + x.photo + '" data-pid="' + x.photo + '" src="' + (getPhoto(x.photo) || '') + '" alt="">' : '') + '</div>';
   }
   const rows = [];
@@ -2924,7 +2959,7 @@ function fsResult(r, questGems) {
     if (D.gems) it.push('<div class="fsi"><span class="mg big"></span><b>勾玉 ×' + D.gems + '</b></div>');
     if (D.frag) it.push('<div class="fsi"><img src="' + FRAG_IC + '"><b>剋星碎片 ×' + D.frag + '</b><i>' + esc(D.fam) + ' ' + dun().frag + '／' + FRAG_NEED + '</i></div>');
     if (D.ess) it.push('<div class="fsi"><img src="' + ESS_IC + '"><b>修練精華 ×' + D.ess + '</b><i>' + esc(D.fam) + '</i></div>');
-    if (D.unlocked) it.push('<div class="fsi"><span class="fsfx">' + esc(D.fam) + '</span><b>碎片集滿！</b><i>得到特效「' + esc(D.fam) + '」</i></div>');
+    if (D.unlocked) it.push('<div class="fsi"><span class="fsfx">券</span><b>碎片集滿！</b><i>得到「' + esc(D.fam) + '兌換券」，到外觀的道具欄兌換</i></div>');
     if (B) for (const w of B.rw) it.push('<div class="fsi"><span class="fsfx">賞</span><b>' + esc(w) + '</b></div>');
     if (it.length) pages.push('<div class="fsh">撿到的東西</div><div class="fsgrid">' + it.join('') + '</div>');
     const ach = [];
@@ -2970,6 +3005,17 @@ const A = {
   gal(v) { const i = v.indexOf(':'), k = v.slice(0, i), x = v.slice(i + 1); if (k === 'look') galLook = +x; else if (k === 'cat') galCat = x; else if (k === 'eyes') galEyes = x || null; else if (k === 'scarf') galScarf = x || null; else if (k === 'pet') galPet = x || null; else galTier = +x; render(); },
   item(v) { itemModal(v); petExtra(v); },
   lookFx(v) { lookFx = v; render(); },
+  ticketUse(v) { if (!(S.tickets || {})[v]) return; catPickModal(v + '兌換券', '要把「' + v + '」' + elTag(FX_EL[v]) + '做成哪一類的特效？<br><span class="dim">選了之後就不能改（可以用商店的轉換卷軸換）。打關卡會用最強的忍術，選那一類最划算。</span>', 'ticketCat', v); },
+  ticketCat(v) { const [f, c] = v.split('|'); confirmModal('確定把「' + f + '」做成' + c + '特效？選了之後就不能改。', 'ticketYes', '確定', '再想想', v); },
+  ticketYes(v) { const [f, c] = v.split('|'); if (!(S.tickets || {})[f]) return; S.tickets[f]--; S.fxOwn = S.fxOwn || {}; S.fxOwn[f] = 1; S.fxCatSel = S.fxCatSel || {}; S.fxCatSel[f] = c; save(); closeModal(); render(); toast('得到' + c + '特效「' + f + '」'); },
+  convPick() { const own = FX_FRAG.filter(f => fxOwned(f)); if (!own.length) return; if (own.length === 1) { A.convFx(own[0]); return; } modal('<h2>轉換哪個特效？</h2>' + own.map(f => '<button class="btn" data-a="convFx" data-v="' + f + '">' + f + '</button>').join('') + '<button class="btn alt" data-a="closeModal">取消</button>'); },
+  convFx(v) { catPickModal('特效轉換卷軸', '「' + v + '」現在是' + fxCatOf(v) + '特效，要換成哪一類？段位會保留。', 'convYes', v, fxCatOf(v)); },
+  convYes(v) { const [f, c] = v.split('|'); S.items = S.items || {}; if (!S.items.fxConv) return; S.items.fxConv--; S.fxCatSel[f] = c; save(); closeModal(); render(); toast('「' + f + '」換成' + c + '特效了'); },
+  buyConv() { shopBuy(CONV_PRICE, '特效轉換卷軸', 'buyConvYes', ''); },
+  buyConvYes() { if (S.gems < CONV_PRICE) return; S.items = S.items || {}; S.items.fxConv = (S.items.fxConv || 0) + 1; shopPaid(CONV_PRICE, '買到了特效轉換卷軸'); },
+  sesNote(v) { const x = S.sessions.find(z => z.id === v); if (!x) return; const sk = skillById(x.skillId);
+    modal('<h2>修練心得</h2><div class="dim" style="margin-bottom:6px">' + (sk ? esc(skillLabel(sk)) : '') + '　' + hmOf(x.start) + '–' + hmOf(x.end) + '</div><textarea id="snote" style="min-height:120px" placeholder="今天練了什麼、有什麼心得？">' + esc(x.note || '') + '</textarea><button class="btn" data-a="sesNoteSave" data-v="' + v + '">儲存</button><button class="btn alt" data-a="closeModal">取消</button>'); },
+  sesNoteSave(v) { const x = S.sessions.find(z => z.id === v); if (!x) return; x.note = (document.getElementById('snote').value || '').trim(); save(); closeModal(); render(); toast('已儲存心得'); },
   lookTab(v) { lookTab = v; render(); },
   gender(v) { S.gender = v === 'f' ? 'f' : 'm'; save(); render(); },
   trainTab(v) { trainTab = v; render(); window.scrollTo(0, 0); },
@@ -3049,7 +3095,7 @@ const A = {
     else { S.owned[rw.item] = 1; const it = itemById(rw.item); body = '<img class="eqimg" style="width:96px" src="' + itemIcon(it) + '"><div style="font-size:18px;margin:8px 0">' + esc(it.name) + '</div><div class="dim">已加入外觀裝備欄</div>'; }
     save(); render(); modal('<h2>首七日獎勵　第 ' + i + ' 天</h2><div style="text-align:center;margin:10px 0">' + body + '</div><button class="btn" data-a="closeModal">收下</button>'); Sfx.gem();
   },
-  simUnlock() { ITEMS.forEach(it => S.owned[it.id] = 1); save(); render(); settingsModal(); toast('已解鎖全部裝備'); },
+  simUnlock() { S.testOwned = S.testOwned || {}; ITEMS.forEach(it => { if (!S.owned[it.id]) S.testOwned[it.id] = 1; S.owned[it.id] = 1; }); save(); render(); settingsModal(); toast('已解鎖全部裝備'); },
   simGearReset() {
     S.owned = { dog: 1, cat: 1 }; S.equip = { eyes: null, scarf: null, pet: null }; S.login = { last: '', days: 0 }; S.first7 = {};
     S.gems = Math.max(0, (S.gems || 0) - (S.bonusGems || 0)); S.bonusGems = 0; save(); render(); settingsModal(); toast('已重置裝備、登入與七日獎勵');
@@ -3082,10 +3128,11 @@ const A = {
   scrollTab(v) { scrollTab = v; render(); },
   claim(v) { const r = claimableAch(S).concat(claimableQuest(S)).find(x => x.key === v); if (!r) return; const g = applyRewards(S, [r]); if (v.startsWith('login:')) { S.bonusGems = (S.bonusGems || 0) + g; S.loginPend = (S.loginPend || []).filter(k => 'login:' + k !== v); } save(); render(); Sfx.gem(); toast('獲得 ' + g + ' 勾玉'); },
   devToggle() {
-    if (S.dev) { S.dev = false; S.timeShift = 0; if (tab === 'gallery') tab = 'home'; save(); render(); settingsModal(); toast('已關閉開發者模式'); return; }
+    if (S.dev) { confirmModal('關閉開發者模式？<br>測試資料（模擬的修練紀錄、測試給的勾玉、測試解鎖的裝備、時間快轉）會一起清掉，真的修練紀錄不會動。', 'devOff', '關閉並清除', '取消'); return; }
     modal('<h2>開發者模式</h2><div class="dim" style="margin-bottom:6px">請輸入密碼</div><input type="password" id="devpw" inputmode="numeric" autocomplete="off"><button class="btn" data-a="devYes">確定</button><button class="btn alt" data-a="settingsBack">取消</button>');
     setTimeout(() => { const i = document.getElementById('devpw'); if (i) i.focus(); }, 50);
   },
+  devOff() { S.dev = false; devClear(); if (tab === 'gallery') tab = 'home'; save(); closeModal(); render(); settingsModal(); toast('已關閉開發者模式，測試資料已清除'); },
   async devYes() {
     const v = (document.getElementById('devpw') || {}).value || '';
     const h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v.trim())))).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -3170,7 +3217,7 @@ const A = {
   lbYes(v) { lbDo(v); },
   lbBuy(v) { const s = skillById(v), o = lbInfo(s); if ((S.gems || 0) < o.sc.price) { toast('勾玉不足'); return; } S.gems -= o.sc.price; S.items = S.items || {}; S.items[o.d.scroll] = (S.items[o.d.scroll] || 0) + 1; save(); lbDo(v); },
   lbNo(v) { modal('<h2>確認</h2><div style="margin:8px 0 14px">未突破忍術僅會累積時數，不會保留經驗值。</div><button class="btn" data-a="closeModal">確認</button><button class="btn alt" data-a="lbOpen" data-v="' + v + '">取消</button>'); },
-  simGems() { S.gems = (S.gems || 0) + 500; S.bonusGems = (S.bonusGems || 0) + 500; save(); render(); settingsModal(); toast('勾玉 +500（測試）'); },
+  simGems() { S.gems = (S.gems || 0) + 500; S.testGems = (S.testGems || 0) + 500; save(); render(); settingsModal(); toast('勾玉 +500（測試）'); },
   goalH(v) { tGoal = stepH(curGoal(), +v); render(); },
   goalSel() { curGoal(); tGoal = readGoal('tgH', 'tgM'); setGoalPick('tgH', 'tgM', tGoal); },
   goalM(v) { tGoal = stepM(curGoal(), +v); render(); },
@@ -3280,13 +3327,7 @@ const A = {
     if ((a.idx > b.idx || na > nb || ch) && await breakthroughs({ session: { skillId: id }, before: b, after: a, levelUp: a.idx > b.idx, rankUp: a.rank > b.rank, ninjaUp: na > nb, ninjaRank: na, capHit: ch, gems: 0 })) return;
     settingsModal();
   },
-  simClear() {
-    for (const x of S.sessions.filter(x => x.sim)) { const k = skillById(x.skillId); if (k) { k.xp = Math.max(0, skXp(k) - x.sec); k.sec = Math.max(0, k.sec - x.sec); } }
-    S.sessions = S.sessions.filter(x => !x.sim); S.timeShift = 0;
-    const all = pendingRewards({ sessions: S.sessions, claimed: {} }, nowTs()), keep = {}; let g = 0;
-    for (const r of all) { keep[r.key] = 1; g += r.gems; }
-    S.claimed = keep; S.gems = g + (S.bonusGems || 0); save(); render(); settingsModal(); toast('已清除模擬紀錄');
-  },
+  simClear() { devClear(); save(); render(); settingsModal(); toast('已清除測試資料'); },
   thSet(v) { const h = parseFloat((document.getElementById('th_' + v).value || '').trim()); if (isNaN(h)) { toast('請輸入小時數'); return; } setHours(v, h); },
   thAdd(v) { const [id, n] = v.split('|'), k = skillById(id); setHours(id, k.sec / 3600 + (+n)); },
   toggleSound() { S.settings.sound = !S.settings.sound; Sfx.on = S.settings.sound; save(); settingsModal(); },
